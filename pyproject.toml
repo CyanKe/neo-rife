@@ -1,0 +1,75 @@
+[build-system]
+requires = ["setuptools>=68.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "neo-rife"
+version = "0.1.0"
+description = "Zero-PyTorch, Zero-CuPy, dual-profile TensorRT FP16 + CUDA Graph RIFE video frame interpolation engine (Python SDK, CLI, and ComfyUI custom node)."
+readme = "README.md"
+license = {text = "MIT"}
+requires-python = ">=3.10"
+authors = [
+    {name = "CyanKe"},
+]
+keywords = [
+    "rife",
+    "video-frame-interpolation",
+    "vfi",
+    "tensorrt",
+    "cuda",
+    "cuda-graph",
+    "comfyui",
+    "fp16",
+]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Developers",
+    "Intended Audience :: End Users/Desktop",
+    "License :: OSI Approved :: MIT License",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Topic :: Multimedia :: Video",
+    "Topic :: Scientific/Engineering :: Image Processing",
+]
+dependencies = [
+    "numpy>=1.24",
+    "onnx>=1.14",
+]
+
+[project.optional-dependencies]
+cuda = [
+    "cuda-python>=12.4",
+    "tensorrt>=10.0",
+]
+cuda-bindings = [
+    "cuda-python>=12.4",
+    "tensorrt_bindings>=10.0",
+]
+all = [
+    "cuda-python>=12.4",
+    "tensorrt>=10.0",
+]
+dev = [
+    "onnxruntime>=1.16",
+]
+
+[project.scripts]
+neo-rife = "neo_rife.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/CyanKe/neo-rife"
+Repository = "https://github.com/CyanKe/neo-rife"
+Issues = "https://github.com/CyanKe/neo-rife/issues"
+
+[tool.setuptools]
+packages = ["neo_rife", "neo_rife.backends", "neo_rife.kernels"]
+include-package-data = true
+
+[tool.setuptools.package-data]
+"neo_rife.kernels" = ["*.fatbin", "*.cu"]
