@@ -1,4 +1,4 @@
-"""Backend factory for NeoRIFE (CUDA/TensorRT on NVIDIA; Metal/MLX planned for v0.2)."""
+"""Backend factory for NeoRIFE (CUDA/TensorRT on NVIDIA; native Metal/MPSGraph on Apple Silicon)."""
 
 from __future__ import annotations
 
@@ -40,10 +40,15 @@ def create_backend(
             use_cuda_graph=use_cuda_graph,
         )
 
-    if choice in ("metal", "mlx", "mps"):
-        raise NotImplementedError(
-            "Apple Metal / MLX backend is planned for NeoRIFE v0.2 and is not yet "
-            "implemented in v0.1.0. Please use an NVIDIA GPU with backend='cuda_trt'."
+    if choice in ("metal", "mps", "mpsgraph"):
+        from .metal import MetalBackend
+
+        return MetalBackend(
+            weights_path,
+            spec=spec,
+            scale=scale,
+            cache_dir=cache_dir,
+            use_cuda_graph=use_cuda_graph,
         )
 
     raise ValueError(

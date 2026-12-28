@@ -4,10 +4,10 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "neo-rife"
-version = "0.1.0"
-description = "Zero-PyTorch, Zero-CuPy, dual-profile TensorRT FP16 + CUDA Graph RIFE video frame interpolation engine (Python SDK, CLI, and ComfyUI custom node)."
+version = "0.2.0"
+description = "Zero-PyTorch, Zero-CuPy RIFE video frame interpolation engine (NVIDIA TensorRT FP16 + CUDA Graph & Apple Silicon native Metal/MPSGraph; Python SDK, CLI, and ComfyUI custom node)."
 readme = "README.md"
-license = {text = "MIT"}
+license = "MIT"
 requires-python = ">=3.10"
 authors = [
     {name = "CyanKe"},
@@ -26,7 +26,6 @@ classifiers = [
     "Development Status :: 4 - Beta",
     "Intended Audience :: Developers",
     "Intended Audience :: End Users/Desktop",
-    "License :: OSI Approved :: MIT License",
     "Operating System :: OS Independent",
     "Programming Language :: Python :: 3",
     "Programming Language :: Python :: 3.10",
@@ -72,4 +71,4 @@ packages = ["neo_rife", "neo_rife.backends", "neo_rife.kernels"]
 include-package-data = true
 
 [tool.setuptools.package-data]
-"neo_rife.kernels" = ["*.fatbin", "*.cu"]
+"neo_rife.kernels" = ["*.fatbin", "*.cu", "*.dylib", "*.mm"]

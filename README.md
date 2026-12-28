@@ -1,8 +1,8 @@
 # NeoRIFE
 
-**Zero-PyTorch · Zero-CuPy · Dual-Profile TensorRT FP16 + CUDA Graph RIFE Video Frame Interpolation**
+**Zero-PyTorch · Zero-CuPy · NVIDIA TensorRT FP16 + CUDA Graph & Apple Silicon Native Metal/MPSGraph**
 
-NeoRIFE is a lightweight, MIT-licensed RIFE (v4.17–v4.26+) inference engine engineered for maximum throughput, sub-pixel temporal stability, and minimal VRAM footprint. It ships precompiled multi-architecture CUDA kernels (`sm_75`, `sm_80`, `sm_86`, `sm_89`, `sm_120` + `compute_120` PTX) so users never need `nvcc` or Visual Studio.
+NeoRIFE is a lightweight, MIT-licensed RIFE (v4.17–v4.26+) inference engine engineered for maximum throughput, sub-pixel temporal stability, and minimal VRAM footprint across **NVIDIA GPUs (`sm_75`–`sm_120`)** and **Apple Silicon (M1–M4+, Metal / MPSGraph)**. It ships precompiled multi-architecture CUDA kernels (`sm_75`..`sm_120` + PTX) and a **73 KB** native `arm64` macOS Metal/MPSGraph library — so users never need `nvcc`, Visual Studio, Xcode, PyTorch, or MLX.
 
 - **Zero PyTorch / Zero CuPy runtime**: uses pure `cuda-python` (driver + runtime) + `tensorrt` bindings.
 - **Direct `.pth` / `.pkl` / `.safetensors` / `.onnx` loading**: strictly allow-listed zip unpickler and zero-dependency safetensors reader with automatic architecture detection (`c_enc`, `c_feat`, `n_blocks`, `scales`, `modulo`, `LeakyRelu`/`PRelu`).
@@ -29,6 +29,19 @@ NeoRIFE is a lightweight, MIT-licensed RIFE (v4.17–v4.26+) inference engine en
 | Inference throughput (1080p) | 1.0× | **4.83×** | **4.83× faster** |
 | Slow-pan temporal PSNR | baseline | **+11.1 dB** | Dramatically less shimmering |
 
+### Apple M3 MacBook Air (10-Core GPU, 16 GB, Fanless) — Native Metal/MPSGraph vs MLX
+
+| Model & Resolution | MLX + Custom Metal | **NeoRIFE Native MPSGraph + Metal (73 KB)** | Speedup vs MLX | 2× Output FPS |
+| --- | :---: | :---: | :---: | :---: |
+| `4.22_lite` 720p `s=1.0` | 43.48 ms | **20.60 ms** (`synth 19.01 ms`) | **2.11×** | **97.1 fps** |
+| `4.22_lite` 1080p `s=1.0` | 94.87 ms | **43.73 ms** (`synth 40.13 ms`) | **2.17×** | **45.7 fps** |
+| `4.22_lite` 1080p `s=0.5` | 25.01 ms | **12.50 ms** (`synth 11.59 ms`) | **2.00×** | **160.0 fps** |
+| `4.26` 1080p `s=1.0` | 93.89 ms | **41.15 ms** (`synth 37.65 ms`) | **2.28×** | **48.6 fps** |
+| `4.26` 1080p `s=0.5` | — | **11.14 ms** (`synth 10.34 ms`) | — | **179.5 fps** |
+| `4.26_heavy` 1080p `s=0.5` | — | **15.62 ms** (`synth 13.71 ms`) | — | **128.0 fps** |
+
+*(Compiles in `12–33 ms` on-device via macOS built-in `MetalPerformanceShadersGraph`; zero PyTorch, zero MLX, zero Xcode.)*
+
 *(No third-party weights are bundled. Supply your own MIT-licensed Practical-RIFE `.pth`, `.safetensors`, or `.onnx` files.)*
 
 ---
@@ -38,7 +51,11 @@ NeoRIFE is a lightweight, MIT-licensed RIFE (v4.17–v4.26+) inference engine en
 ### Python SDK & CLI
 
 ```bash
+# NVIDIA GPUs (Windows / Linux, sm_75 .. sm_120)
 pip install neo-rife[cuda]
+
+# Apple Silicon (macOS arm64 — zero extra ML deps!)
+pip install neo-rife
 ```
 
 On Windows, if TensorRT DLLs (`nvinfer_10.dll`, etc.) are stored outside `PATH` or `site-packages/tensorrt_libs`, set `NEO_RIFE_TRT_PATH` to a `;`-separated list of directories.
@@ -107,7 +124,7 @@ Any other RIFE v4.x checkpoint (including `PRelu` 4.15/4.16 variants) is auto-de
 ## Roadmap
 
 - **v0.1.0**: Pure `cuda-python` + TensorRT FP16 + CUDA Graph backend (`sm_75`–`sm_120`), Python SDK, CLI, ComfyUI node.
-- **v0.2.0**: Apple Silicon Metal / MLX backend.
+- **v0.2.0**: Native Apple Silicon Metal + MPSGraph backend (73 KB `arm64` dylib, zero MLX/PyTorch/Xcode).
 
 ## License
 

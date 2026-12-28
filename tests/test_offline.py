@@ -154,10 +154,14 @@ class TestSpecAlgebra(unittest.TestCase):
         self.assertEqual(compute_work_dims(1920, 1080, "auto", "4.22_lite"), (1920, 1088))
         self.assertEqual(compute_work_dims(1920, 1080, "auto", "4.26"), (1920, 1088))
 
-    def test_metal_placeholder(self):
-        with self.assertRaises(NotImplementedError) as ctx:
-            create_backend(__file__, backend="metal")
-        self.assertIn("v0.2", str(ctx.exception))
+    def test_metal_backend_platform_guard(self):
+        if sys.platform == "darwin":
+            with self.assertRaises((FileNotFoundError, ValueError)):
+                create_backend(__file__, backend="metal")
+        else:
+            with self.assertRaises(RuntimeError) as ctx:
+                create_backend(__file__, backend="metal")
+            self.assertIn("macOS", str(ctx.exception))
 
 
 class TestWeightsAndRewrites(unittest.TestCase):
