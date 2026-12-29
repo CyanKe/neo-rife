@@ -35,7 +35,7 @@ _LAND_BASE_MIN = (128, 128)
 _LAND_BASE_OPT = (1088, 1920)
 _LAND_BASE_MAX = (2304, 4096)
 
-_ENGINE_SCHEMA = 1
+_ENGINE_SCHEMA = 3
 _MIN_ENGINE_BYTES = 1024
 
 _FMT_NCHW_F32 = 0
@@ -331,15 +331,38 @@ def _choose_workspace_bytes(rt, target_bytes: int = 4 << 30) -> int:
 
 def _role_profile_hw(
     spec: RifeSpec, role: str
-) -> tuple[int, tuple[int, int], tuple[int, int], tuple[int, int]]:
+) -> tuple[int, bool, tuple[int, int], tuple[int, int], tuple[int, int]]:
     if role == "enc":
-        return 3, _LAND_BASE_MIN, _LAND_BASE_OPT, _LAND_BASE_MAX
+        return 3, False, _LAND_BASE_MIN, _LAND_BASE_OPT, _LAND_BASE_MAX
     idx = int(role[1:])
     div = spec.scales[idx]
     l_min = (_LAND_BASE_MIN[0] // div, _LAND_BASE_MIN[1] // div)
     l_opt = (_LAND_BASE_OPT[0] // div, _LAND_BASE_OPT[1] // div)
     l_max = (_LAND_BASE_MAX[0] // div, _LAND_BASE_MAX[1] // div)
-    return spec.block_in_channels(idx), l_min, l_opt, l_max
+    return spec.block_in_channels_padded(idx), spec.block_uses_nhwc_input(idx), l_min, l_opt, l_max
+
+
+def _convert_onnx_to_fp16_bytes(onnx_path: Path) -> bytes:
+    """Convert a pure-conv FP32 split ONNX subgraph to strongly-typed FP16 in memory (for TensorRT 11+)."""
+    import onnx
+    from onnx import TensorProto, numpy_helper
+
+    model = onnx.load(str(onnx_path))
+    g = model.graph
+    for vi in list(g.input) + list(g.output) + list(g.value_info):
+        if vi.type.HasField("tensor_type") and vi.type.tensor_type.elem_type == TensorProto.FLOAT:
+            vi.type.tensor_type.elem_type = TensorProto.FLOAT16
+    new_inits = []
+    for init in g.initializer:
+        if init.data_type == TensorProto.FLOAT:
+            arr = numpy_helper.to_array(init).astype(np.float32)
+            arr16 = np.clip(arr, -65504.0, 65504.0).astype(np.float16)
+            new_inits.append(numpy_helper.from_array(arr16, init.name))
+        else:
+            new_inits.append(init)
+    del g.initializer[:]
+    g.initializer.extend(new_inits)
+    return model.SerializeToString()
 
 
 def _build_sub_engine(
@@ -351,38 +374,61 @@ def _build_sub_engine(
     out_path: Path,
     timing_cache: Path,
 ) -> Path:
-    in_ch, l_min, l_opt, l_max = _role_profile_hw(spec, role)
+    in_ch, is_nhwc, l_min, l_opt, l_max = _role_profile_hw(spec, role)
     logger = _get_trt_logger(trt)
     builder = trt.Builder(logger)
-    network = builder.create_network(
-        1 << int(trt.NetworkDefinitionCreationFlag.EXPLICIT_BATCH)
-    )
+    use_strongly_typed = not hasattr(trt.BuilderFlag, "FP16")
+    if use_strongly_typed:
+        net_flags = (
+            1 << int(trt.NetworkDefinitionCreationFlag.STRONGLY_TYPED)
+            if hasattr(trt.NetworkDefinitionCreationFlag, "STRONGLY_TYPED")
+            else 0
+        )
+    else:
+        net_flags = (
+            1 << int(trt.NetworkDefinitionCreationFlag.EXPLICIT_BATCH)
+            if hasattr(trt.NetworkDefinitionCreationFlag, "EXPLICIT_BATCH")
+            else 0
+        )
+    network = builder.create_network(net_flags)
     parser = trt.OnnxParser(network, logger)
-    if not parser.parse_from_file(str(onnx_path)):
+    if use_strongly_typed:
+        ok = parser.parse(_convert_onnx_to_fp16_bytes(onnx_path))
+    else:
+        ok = parser.parse_from_file(str(onnx_path))
+    if not ok:
         errs = "\n".join(str(parser.get_error(i)) for i in range(parser.num_errors))
         raise RuntimeError(f"ONNX parse failed ({onnx_path.name}):\n{errs}")
 
     inp = network.get_input(0)
-    inp.dtype = trt.float16
     out = network.get_output(0)
-    out.dtype = trt.float16
+    if not use_strongly_typed:
+        inp.dtype = trt.float16
+        out.dtype = trt.float16
+    elif inp.dtype != trt.float16 or out.dtype != trt.float16:
+        raise RuntimeError(f"Expected FP16 strongly-typed I/O, got in={inp.dtype}, out={out.dtype}")
 
     ws_bytes = _choose_workspace_bytes(rt, 4 << 30)
     cfg = builder.create_builder_config()
-    cfg.set_flag(trt.BuilderFlag.FP16)
-    cfg.clear_flag(trt.BuilderFlag.TF32)
+    if not use_strongly_typed:
+        cfg.set_flag(trt.BuilderFlag.FP16)
+    if hasattr(trt.BuilderFlag, "TF32"):
+        cfg.clear_flag(trt.BuilderFlag.TF32)
     cfg.builder_optimization_level = 3
     cfg.set_memory_pool_limit(trt.MemoryPoolType.WORKSPACE, ws_bytes)
     tc_bytes = timing_cache.read_bytes() if timing_cache.is_file() else b""
     cfg.set_timing_cache(cfg.create_timing_cache(tc_bytes), ignore_mismatch=False)
 
+    def _shape4(h: int, w: int) -> tuple[int, int, int, int]:
+        return (1, h, w, in_ch) if is_nhwc else (1, in_ch, h, w)
+
     # Profile 0: landscape / square (H <= W)
     p0 = builder.create_optimization_profile()
     p0.set_shape(
         inp.name,
-        (1, in_ch, l_min[0], l_min[1]),
-        (1, in_ch, l_opt[0], l_opt[1]),
-        (1, in_ch, l_max[0], l_max[1]),
+        _shape4(l_min[0], l_min[1]),
+        _shape4(l_opt[0], l_opt[1]),
+        _shape4(l_max[0], l_max[1]),
     )
     cfg.add_optimization_profile(p0)
 
@@ -390,9 +436,9 @@ def _build_sub_engine(
     p1 = builder.create_optimization_profile()
     p1.set_shape(
         inp.name,
-        (1, in_ch, l_min[1], l_min[0]),
-        (1, in_ch, l_opt[1], l_opt[0]),
-        (1, in_ch, l_max[1], l_max[0]),
+        _shape4(l_min[1], l_min[0]),
+        _shape4(l_opt[1], l_opt[0]),
+        _shape4(l_max[1], l_max[0]),
     )
     cfg.add_optimization_profile(p1)
 
@@ -440,6 +486,7 @@ def _ensure_engines(
     sm_tag = _gpu_sm_tag(rt)
     meta_path = eng_dir / "_meta.json"
 
+    meta_valid = False
     if not force and meta_path.is_file():
         try:
             meta = json.loads(meta_path.read_text(encoding="utf-8"))
@@ -448,6 +495,7 @@ def _ensure_engines(
                 and str(meta.get("trt_version", "")) == str(getattr(trt, "__version__", ""))
                 and (sm_tag == "unknown" or str(meta.get("sm", "")) == sm_tag)
             ):
+                meta_valid = True
                 sp_dict = dict(meta["spec"])
                 sp_dict["scales"] = tuple(sp_dict["scales"])
                 sp = RifeSpec(**sp_dict)
@@ -476,7 +524,7 @@ def _ensure_engines(
 
     for role in sp.roles:
         dst = eng_paths[role]
-        if not force and meta_path.is_file() and dst.is_file() and dst.stat().st_size > _MIN_ENGINE_BYTES:
+        if not force and meta_valid and dst.is_file() and dst.stat().st_size > _MIN_ENGINE_BYTES:
             continue
         _build_sub_engine(rt, trt, sp, role, split_paths[role], dst, timing_cache)
 
@@ -512,8 +560,9 @@ def _ensure_engines(
 class _DualProfileRunner:
     """Zero-allocation TensorRT runner with landscape/portrait profiles and shared scratch."""
 
-    def __init__(self, engine_path: Path, runtime):
+    def __init__(self, engine_path: Path, runtime, *, is_nhwc: bool = False):
         self.path = engine_path
+        self.is_nhwc = bool(is_nhwc)
         self.engine = runtime.deserialize_cuda_engine(engine_path.read_bytes())
         if self.engine is None:
             raise RuntimeError(f"Failed to deserialize TRT engine: {engine_path}")
@@ -528,7 +577,8 @@ class _DualProfileRunner:
         self.scratch_bytes = 0
 
     def configure(self, in_shape: tuple[int, int, int, int], stream_ptr: int) -> None:
-        prof_idx = 1 if in_shape[2] > in_shape[3] else 0
+        h, w = (in_shape[1], in_shape[2]) if self.is_nhwc else (in_shape[2], in_shape[3])
+        prof_idx = 1 if h > w else 0
         self.context.set_optimization_profile_async(prof_idx, int(stream_ptr))
         if not self.context.set_input_shape(self.in_name, in_shape):
             raise RuntimeError(f"TRT set_input_shape failed on {self.path.name}: {in_shape}")
@@ -775,9 +825,13 @@ class CudaTrtBackend(VfiBackend):
         # Deserialize TensorRT runtime & sub-engines once; reconfigure cheaply on shape change
         self._trt_runtime = trt.Runtime(_get_trt_logger(trt))
         try:
-            self._r_enc = _DualProfileRunner(self._eng_paths["enc"], self._trt_runtime)
+            self._r_enc = _DualProfileRunner(self._eng_paths["enc"], self._trt_runtime, is_nhwc=False)
             self._r_blocks = [
-                _DualProfileRunner(self._eng_paths[f"b{i}"], self._trt_runtime)
+                _DualProfileRunner(
+                    self._eng_paths[f"b{i}"],
+                    self._trt_runtime,
+                    is_nhwc=self.spec.block_uses_nhwc_input(i),
+                )
                 for i in range(self.spec.n_blocks)
             ]
         except RuntimeError:
@@ -790,9 +844,13 @@ class CudaTrtBackend(VfiBackend):
                 cache_dir=self._cache_dir,
                 force=True,
             )
-            self._r_enc = _DualProfileRunner(self._eng_paths["enc"], self._trt_runtime)
+            self._r_enc = _DualProfileRunner(self._eng_paths["enc"], self._trt_runtime, is_nhwc=False)
             self._r_blocks = [
-                _DualProfileRunner(self._eng_paths[f"b{i}"], self._trt_runtime)
+                _DualProfileRunner(
+                    self._eng_paths[f"b{i}"],
+                    self._trt_runtime,
+                    is_nhwc=self.spec.block_uses_nhwc_input(i),
+                )
                 for i in range(self.spec.n_blocks)
             ]
 
@@ -877,27 +935,46 @@ class CudaTrtBackend(VfiBackend):
         self._k_ds_rgba_dual = k("rife_downsample_rgba_to_dual_f16")
 
         c_enc = self.spec.c_enc
-        self._feat_mode = "c4" if c_enc == 4 else ("c8" if c_enc == 8 else ("c16" if c_enc == 16 else "generic"))
+        can_vec_nhwc = self.spec.c_feat <= 8
+        self._feat_mode = (
+            "c4" if (c_enc == 4 and can_vec_nhwc) else (
+                "c8" if (c_enc == 8 and can_vec_nhwc) else (
+                    "c16" if (c_enc == 16 and can_vec_nhwc) else "generic"
+                )
+            )
+        )
         if self._feat_mode == "c4":
             self._k_pack_feat = k("rife_pack_feat4_f16")
-            self._k_pack_b0 = k("rife_pack_b0_c4_vec_f16")
-            self._k_warp_pack = k("rife_warp_pack_c4_vec_f16")
-            self._k_warp_pack_stcs = k("rife_warp_pack_c4_vec_stcs_f16")
+            self._k_pack_b0_nchw = k("rife_pack_b0_c4_vec_f16")
+            self._k_pack_b0_nhwc = k("rife_pack_b0_c4_nhwc_f16")
+            self._k_warp_pack_nchw = k("rife_warp_pack_c4_vec_f16")
+            self._k_warp_pack_nchw_stcs = k("rife_warp_pack_c4_vec_stcs_f16")
+            self._k_warp_pack_nhwc = k("rife_warp_pack_c4_nhwc_f16")
+            self._k_warp_pack_nhwc_stcs = k("rife_warp_pack_c4_nhwc_stcs_f16")
         elif self._feat_mode == "c8":
             self._k_pack_feat = k("rife_pack_feat8_f16")
-            self._k_pack_b0 = k("rife_pack_b0_c8_vec_f16")
-            self._k_warp_pack = k("rife_warp_pack_c8_vec_f16")
-            self._k_warp_pack_stcs = k("rife_warp_pack_c8_vec_stcs_f16")
+            self._k_pack_b0_nchw = k("rife_pack_b0_c8_vec_f16")
+            self._k_pack_b0_nhwc = k("rife_pack_b0_c8_nhwc_f16")
+            self._k_warp_pack_nchw = k("rife_warp_pack_c8_vec_f16")
+            self._k_warp_pack_nchw_stcs = k("rife_warp_pack_c8_vec_stcs_f16")
+            self._k_warp_pack_nhwc = k("rife_warp_pack_c8_nhwc_f16")
+            self._k_warp_pack_nhwc_stcs = k("rife_warp_pack_c8_nhwc_stcs_f16")
         elif self._feat_mode == "c16":
             self._k_pack_feat = k("rife_pack_feat16_f16")
-            self._k_pack_b0 = k("rife_pack_b0_c16_vec_f16")
-            self._k_warp_pack = k("rife_warp_pack_c16_vec_f16")
-            self._k_warp_pack_stcs = k("rife_warp_pack_c16_vec_stcs_f16")
+            self._k_pack_b0_nchw = k("rife_pack_b0_c16_vec_f16")
+            self._k_pack_b0_nhwc = k("rife_pack_b0_c16_nhwc_f16")
+            self._k_warp_pack_nchw = k("rife_warp_pack_c16_vec_f16")
+            self._k_warp_pack_nchw_stcs = k("rife_warp_pack_c16_vec_stcs_f16")
+            self._k_warp_pack_nhwc = k("rife_warp_pack_c16_nhwc_f16")
+            self._k_warp_pack_nhwc_stcs = k("rife_warp_pack_c16_nhwc_stcs_f16")
         else:
             self._k_pack_feat = None
-            self._k_pack_b0 = k("rife_pack_b0_generic_f16")
-            self._k_warp_pack = k("rife_warp_pack_generic_f16")
-            self._k_warp_pack_stcs = self._k_warp_pack
+            self._k_pack_b0_nchw = k("rife_pack_b0_generic_f16")
+            self._k_pack_b0_nhwc = k("rife_pack_b0_generic_nhwc_f16")
+            self._k_warp_pack_nchw = k("rife_warp_pack_generic_f16")
+            self._k_warp_pack_nchw_stcs = self._k_warp_pack_nchw
+            self._k_warp_pack_nhwc = k("rife_warp_pack_generic_nhwc_f16")
+            self._k_warp_pack_nhwc_stcs = self._k_warp_pack_nhwc
 
         self._k_final_blend = {
             _FMT_NCHW_F32: k("rife_final_warp_blend_nchw_f32"),
@@ -996,10 +1073,10 @@ class CudaTrtBackend(VfiBackend):
         self._r_enc.configure((1, 3, h_f, w_f), stream_ptr)
         for k, runner in enumerate(self._r_blocks):
             div = self.spec.scales[k]
-            runner.configure(
-                (1, self.spec.block_in_channels(k), h_f // div, w_f // div),
-                stream_ptr,
-            )
+            hk, wk = h_f // div, w_f // div
+            c_in_k = self.spec.block_in_channels_padded(k)
+            shape_k = (1, hk, wk, c_in_k) if runner.is_nhwc else (1, c_in_k, hk, wk)
+            runner.configure(shape_k, stream_ptr)
 
         all_runners = [self._r_enc] + self._r_blocks
         max_scratch = max((r.scratch_bytes for r in all_runners), default=0)
@@ -1043,26 +1120,34 @@ class CudaTrtBackend(VfiBackend):
             self._f1_p = self._f1
             self._f0_pb = self._f1_pb = None
 
+        last_nhwc = self.spec.block_uses_nhwc_input(self.spec.n_blocks - 1)
         for k in range(self.spec.n_blocks):
             div = self.spec.scales[k]
             hk, wk = h_f // div, w_f // div
-            in_bytes = self.spec.block_in_channels(k) * hk * wk * 2
+            is_nhwc_k = self.spec.block_uses_nhwc_input(k)
+            in_bytes = self.spec.block_in_channels_padded(k) * hk * wk * 2
             out_bytes = self.spec.block_out_channels(k) * hk * wk * 2
             self._b_in.append(_DeviceBuffer(rt, in_bytes))
             self._b_out.append(_DeviceBuffer(rt, out_bytes))
-            if 0 < k < self.spec.n_blocks - 1:
+            if (0 < k < self.spec.n_blocks - 1) or (k == self.spec.n_blocks - 1 and last_nhwc and k > 0):
                 self._fl_buf.append(_DeviceBuffer(rt, 4 * hk * wk * 2))
             else:
                 self._fl_buf.append(None)
-            self._grid_blocks.append(((wk + 15) // 16, (hk + 15) // 16))
+            if is_nhwc_k:
+                self._grid_blocks.append(((wk + 31) // 32, (hk + 3) // 4))
+            else:
+                self._grid_blocks.append(((wk + 15) // 16, (hk + 15) // 16))
             self._use_stcs_blocks.append(in_bytes > (36 << 20))
 
         self._grid_pad_2px = ((((w_pad + 1) // 2) + 31) // 32, (h_pad + 7) // 8)
         self._grid_work_16 = ((w_f + 15) // 16, (h_f + 15) // 16)
         self._grid_work_32x8 = ((w_f + 31) // 32, (h_f + 7) // 8)
         self._grid_orig_16 = ((w_orig + 15) // 16, (h_orig + 15) // 16)
-        ch_fl_last = 8 + 2 * self.spec.c_enc + self.spec.c_feat
-        self._last_fl_ptr = self._b_in[-1].ptr + ch_fl_last * h_f * w_f * 2
+        if last_nhwc and self._fl_buf[-1] is not None:
+            self._last_fl_ptr = self._fl_buf[-1].ptr
+        else:
+            ch_fl_last = 8 + 2 * self.spec.c_enc + self.spec.c_feat
+            self._last_fl_ptr = self._b_in[-1].ptr + ch_fl_last * h_f * w_f * 2
 
         self._cur_shape = (h_orig, w_orig)
         self._use_cuda_graph = self._use_cuda_graph_req
@@ -1274,11 +1359,15 @@ class CudaTrtBackend(VfiBackend):
         div0 = self.spec.scales[0]
         h0, w0 = self._h_f // div0, self._w_f // div0
 
+        b0_nhwc = self.spec.block_uses_nhwc_input(0)
+        b0_fn = self._k_pack_b0_nhwc if b0_nhwc else self._k_pack_b0_nchw
+        b0_blk = (32, 4) if b0_nhwc else (16, 16)
+
         if self._feat_mode in ("c4", "c8"):
             self._kmod.launch(
-                self._k_pack_b0,
+                b0_fn,
                 self._grid_blocks[0],
-                (16, 16),
+                b0_blk,
                 (
                     self._img0_work_rgba,
                     self._img1_work_rgba,
@@ -1296,9 +1385,9 @@ class CudaTrtBackend(VfiBackend):
         elif self._feat_mode == "c16":
             assert self._f0_pb is not None and self._f1_pb is not None
             self._kmod.launch(
-                self._k_pack_b0,
+                b0_fn,
                 self._grid_blocks[0],
-                (16, 16),
+                b0_blk,
                 (
                     self._img0_work_rgba,
                     self._img1_work_rgba,
@@ -1317,9 +1406,9 @@ class CudaTrtBackend(VfiBackend):
             )
         else:
             self._kmod.launch(
-                self._k_pack_b0,
+                b0_fn,
                 self._grid_blocks[0],
-                (16, 16),
+                b0_blk,
                 (
                     self._img0_work_rgba,
                     self._img1_work_rgba,
@@ -1347,13 +1436,19 @@ class CudaTrtBackend(VfiBackend):
             fl_next = np.uint64(0 if self._fl_buf[k + 1] is None else self._fl_buf[k + 1].ptr)
             df_scale = np.float32(float(div_cur))
             fl_in_scale = np.float32(1.0 / float(div_nxt))
-            wp_fn = self._k_warp_pack_stcs if self._use_stcs_blocks[k + 1] else self._k_warp_pack
+            nxt_nhwc = self.spec.block_uses_nhwc_input(k + 1)
+            if nxt_nhwc:
+                wp_fn = self._k_warp_pack_nhwc_stcs if self._use_stcs_blocks[k + 1] else self._k_warp_pack_nhwc
+                wp_blk = (32, 4)
+            else:
+                wp_fn = self._k_warp_pack_nchw_stcs if self._use_stcs_blocks[k + 1] else self._k_warp_pack_nchw
+                wp_blk = (16, 16)
 
             if self._feat_mode in ("c4", "c8"):
                 self._kmod.launch(
                     wp_fn,
                     self._grid_blocks[k + 1],
-                    (16, 16),
+                    wp_blk,
                     (
                         self._img0_work_rgba,
                         self._img1_work_rgba,
@@ -1381,7 +1476,7 @@ class CudaTrtBackend(VfiBackend):
                 self._kmod.launch(
                     wp_fn,
                     self._grid_blocks[k + 1],
-                    (16, 16),
+                    wp_blk,
                     (
                         self._img0_work_rgba,
                         self._img1_work_rgba,
@@ -1410,7 +1505,7 @@ class CudaTrtBackend(VfiBackend):
                 self._kmod.launch(
                     wp_fn,
                     self._grid_blocks[k + 1],
-                    (16, 16),
+                    wp_blk,
                     (
                         self._img0_work_rgba,
                         self._img1_work_rgba,

@@ -1,4 +1,4 @@
-"""Backend factory for NeoRIFE (CUDA/TensorRT on NVIDIA; native Metal/MPSGraph on Apple Silicon)."""
+"""Backend factory for NeoRIFE (Universal Tensor Core CUDA / TensorRT on NVIDIA; Metal/MPSGraph on Apple Silicon)."""
 
 from __future__ import annotations
 
@@ -27,7 +27,34 @@ def create_backend(
         if sys.platform == "darwin" and platform.machine() == "arm64":
             choice = "metal"
         else:
-            choice = "cuda_trt"
+            # Prefer zero-compile universal Tensor Core backend on sm_80+ for standard RIFE v4.x;
+            # seamlessly fall back to TensorRT on sm_75 or ONNX / non-standard architectures.
+            from .cuda_fused import CudaFusedBackend, FusedUnsupportedError
+
+            try:
+                return CudaFusedBackend(
+                    weights_path,
+                    spec=spec,
+                    scale=scale,
+                    cache_dir=cache_dir,
+                    use_cuda_graph=use_cuda_graph,
+                )
+            except (FusedUnsupportedError, FileNotFoundError) as exc:
+                # Re-raise if the weight file itself does not exist; fall back if fatbin or arch/model unsupported
+                if isinstance(exc, FileNotFoundError) and not Path(weights_path).expanduser().is_file():
+                    raise
+                choice = "cuda_trt"
+
+    if choice in ("fused", "cuda_fused", "tc"):
+        from .cuda_fused import CudaFusedBackend
+
+        return CudaFusedBackend(
+            weights_path,
+            spec=spec,
+            scale=scale,
+            cache_dir=cache_dir,
+            use_cuda_graph=use_cuda_graph,
+        )
 
     if choice in ("cuda", "trt", "cuda_trt", "tensorrt"):
         from .cuda_trt import CudaTrtBackend
@@ -52,5 +79,6 @@ def create_backend(
         )
 
     raise ValueError(
-        f"Unknown NeoRIFE backend {backend!r}. Expected 'auto', 'cuda_trt', or 'metal'."
+        f"Unknown NeoRIFE backend {backend!r}. "
+        "Expected 'auto', 'cuda_fused', 'cuda_trt', or 'metal'."
     )

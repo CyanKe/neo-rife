@@ -252,35 +252,54 @@ class MetalBackend(VfiBackend):
         is_prelu = self.spec.activation == "prelu"
 
         enc_list: list[_ConvLayerDesc] = []
-        for idx, st in ((0, 2), (1, 1), (2, 1)):
-            slope = (
-                _find_prelu_slope(
-                    sd,
-                    (
-                        f"encode.cnn{idx}.1.weight",
-                        f"encode.relu{'' if idx == 0 else f'_{idx}'}.weight",
-                        f"encode.relu{idx}.weight",
-                        "encode.relu.weight",
-                    ),
-                )
-                if is_prelu
-                else None
+        if self.spec.encode_kind == "seq2":
+            # RIFE 4.7 / 4.8.1 / 4.9: 2-layer linear Conv(s=2) -> ConvT(s=2).
+            # Represent with identity middle 3x3 convs and leaky_alpha=1.0 (linear pass-through)
+            # so the compiled Metal C ABI requires zero changes.
+            w0 = sd["encode.0.weight"]
+            b0 = sd["encode.0.bias"]
+            c_mid = int(w0.shape[0])
+            enc_list.append(_make_conv_desc(w0, b0, 2, 1, 1.0, self._weight_keep))
+            eye_w = np.zeros((c_mid, c_mid, 3, 3), dtype=np.float32)
+            for ch in range(c_mid):
+                eye_w[ch, ch, 1, 1] = 1.0
+            eye_b = np.zeros((c_mid,), dtype=np.float32)
+            enc_list.append(_make_conv_desc(eye_w, eye_b, 1, 1, 1.0, self._weight_keep))
+            enc_list.append(_make_conv_desc(eye_w, eye_b, 1, 1, 1.0, self._weight_keep))
+            w3, b3, bs3 = _ct4x4_s2_p1_to_conv3x3_d2s_weights(
+                sd["encode.1.weight"], sd["encode.1.bias"], fuse_d2s2_crd=False
             )
-            enc_list.append(
-                _make_conv_desc(
-                    sd[f"encode.cnn{idx}.weight"],
-                    sd[f"encode.cnn{idx}.bias"],
-                    st,
-                    1,
-                    alpha,
-                    self._weight_keep,
-                    slope,
+            enc_list.append(_make_conv_desc(w3, b3, 1, 1, alpha, self._weight_keep))
+        else:
+            for idx, st in ((0, 2), (1, 1), (2, 1)):
+                slope = (
+                    _find_prelu_slope(
+                        sd,
+                        (
+                            f"encode.cnn{idx}.1.weight",
+                            f"encode.relu{'' if idx == 0 else f'_{idx}'}.weight",
+                            f"encode.relu{idx}.weight",
+                            "encode.relu.weight",
+                        ),
+                    )
+                    if is_prelu
+                    else None
                 )
+                enc_list.append(
+                    _make_conv_desc(
+                        sd[f"encode.cnn{idx}.weight"],
+                        sd[f"encode.cnn{idx}.bias"],
+                        st,
+                        1,
+                        alpha,
+                        self._weight_keep,
+                        slope,
+                    )
+                )
+            w3, b3, bs3 = _ct4x4_s2_p1_to_conv3x3_d2s_weights(
+                sd["encode.cnn3.weight"], sd["encode.cnn3.bias"], fuse_d2s2_crd=False
             )
-        w3, b3, bs3 = _ct4x4_s2_p1_to_conv3x3_d2s_weights(
-            sd["encode.cnn3.weight"], sd["encode.cnn3.bias"], fuse_d2s2_crd=False
-        )
-        enc_list.append(_make_conv_desc(w3, b3, 1, 1, alpha, self._weight_keep))
+            enc_list.append(_make_conv_desc(w3, b3, 1, 1, alpha, self._weight_keep))
         self._enc_arr = (_ConvLayerDesc * 4)(*enc_list)
         self._enc_bs = int(bs3)
 

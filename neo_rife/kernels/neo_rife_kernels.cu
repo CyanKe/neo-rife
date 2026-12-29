@@ -50,6 +50,28 @@ __device__ __forceinline__ void _rife_stcs_u16(uint16_t* p, uint16_t v) {
     asm volatile("st.global.cs.u16 [%0], %1;" :: "l"(p), "h"(v));
 }
 
+__device__ __forceinline__ void _rife_stcs_u4(uint4* p, const uint4& v) {
+    asm volatile("st.global.cs.v4.u32 [%0], {%1, %2, %3, %4};"
+                 :: "l"(p), "r"(v.x), "r"(v.y), "r"(v.z), "r"(v.w));
+}
+
+template <bool STREAM_ST>
+__device__ __forceinline__ void _rife_flush_warp_u4(
+    const uint4* __restrict__ s_warp,
+    uint4* __restrict__ out_u4,
+    int y, int x_base, int Wt, int K_u4, int lane)
+{
+    __syncwarp();
+    const int valid_px = min(32, Wt - x_base);
+    const int total_u4 = valid_px * K_u4;
+    uint4* dst_row = out_u4 + ((size_t)((uint32_t)y * (uint32_t)Wt + (uint32_t)x_base)) * (size_t)K_u4;
+    for (int i = lane; i < total_u4; i += 32) {
+        const uint4 v = s_warp[i];
+        if constexpr (STREAM_ST) _rife_stcs_u4(dst_row + i, v);
+        else dst_row[i] = v;
+    }
+}
+
 __device__ __forceinline__ uint8_t _rife_f32_to_u8(float v) {
     // Round-to-nearest-even prevents -0.5 LSB luminance bias on interpolated frames.
     return (uint8_t)__float2int_rn(fminf(255.0f, fmaxf(0.0f, v * 255.0f)));
@@ -196,6 +218,101 @@ __device__ __forceinline__ void _rife_fetch_u4_f16x8(
     out[5] = t.w00 * a2.y + t.w10 * b2.y + t.w01 * c2.y + t.w11 * d2.y;
     out[6] = t.w00 * a3.x + t.w10 * b3.x + t.w01 * c3.x + t.w11 * d3.x;
     out[7] = t.w00 * a3.y + t.w10 * b3.y + t.w01 * c3.y + t.w11 * d3.y;
+}
+
+// Separable 3x3 tap computing the exact average of 4 bilinear samples at
+// (px +/- 0.5, py +/- 0.5). Cancels encode.cnn3's stride-2 2x2 checkerboard
+// phase when warping directly at coarse scales (Wt < W || Ht < H), matching
+// full-res warp + align_corners=False bilinear downsampling.
+struct _RifeTap3x3U32 {
+    uint32_t x[3];
+    uint32_t row[3];
+    float wx[3];
+    float wy[3];
+};
+
+__device__ __forceinline__ _RifeTap3x3U32 _rife_make_tap3x3_u32(int H, int W, float px, float py) {
+    px = fminf(fmaxf(px, -0.5f), (float)W - 0.5f);
+    py = fminf(fmaxf(py, -0.5f), (float)H - 0.5f);
+    const float ux = px - 0.5f;
+    const float uy = py - 0.5f;
+    const int ix = (int)floorf(ux);
+    const int iy = (int)floorf(uy);
+    const float fx = ux - (float)ix;
+    const float fy = uy - (float)iy;
+    _RifeTap3x3U32 t;
+    t.x[0] = (uint32_t)min(max(ix,     0), W - 1);
+    t.x[1] = (uint32_t)min(max(ix + 1, 0), W - 1);
+    t.x[2] = (uint32_t)min(max(ix + 2, 0), W - 1);
+    t.row[0] = (uint32_t)min(max(iy,     0), H - 1) * (uint32_t)W;
+    t.row[1] = (uint32_t)min(max(iy + 1, 0), H - 1) * (uint32_t)W;
+    t.row[2] = (uint32_t)min(max(iy + 2, 0), H - 1) * (uint32_t)W;
+    t.wx[0] = 0.5f * (1.0f - fx);
+    t.wx[1] = 0.5f;
+    t.wx[2] = 0.5f * fx;
+    t.wy[0] = 0.5f * (1.0f - fy);
+    t.wy[1] = 0.5f;
+    t.wy[2] = 0.5f * fy;
+    return t;
+}
+
+__device__ __forceinline__ float _rife_fetch_f16_ldg_box2x2(
+    const uint16_t* __restrict__ p, const _RifeTap3x3U32& t)
+{
+    float acc = 0.0f;
+    #pragma unroll
+    for (int r = 0; r < 3; ++r) {
+        const float row_v = t.wx[0] * f16_to_f32_ptx(__ldg(p + t.row[r] + t.x[0]))
+                          + t.wx[1] * f16_to_f32_ptx(__ldg(p + t.row[r] + t.x[1]))
+                          + t.wx[2] * f16_to_f32_ptx(__ldg(p + t.row[r] + t.x[2]));
+        acc += t.wy[r] * row_v;
+    }
+    return acc;
+}
+
+__device__ __forceinline__ void _rife_fetch_u2_f16x4_box2x2(
+    const uint2* __restrict__ p, const _RifeTap3x3U32& t, float out[4])
+{
+    out[0] = out[1] = out[2] = out[3] = 0.0f;
+    #pragma unroll
+    for (int r = 0; r < 3; ++r) {
+        const uint2 a = __ldg(p + t.row[r] + t.x[0]);
+        const uint2 b = __ldg(p + t.row[r] + t.x[1]);
+        const uint2 c = __ldg(p + t.row[r] + t.x[2]);
+        const float2 a0 = _rife_unpack_h2(a.x), a1 = _rife_unpack_h2(a.y);
+        const float2 b0 = _rife_unpack_h2(b.x), b1 = _rife_unpack_h2(b.y);
+        const float2 c0 = _rife_unpack_h2(c.x), c1 = _rife_unpack_h2(c.y);
+        const float wy = t.wy[r];
+        out[0] += wy * (t.wx[0] * a0.x + t.wx[1] * b0.x + t.wx[2] * c0.x);
+        out[1] += wy * (t.wx[0] * a0.y + t.wx[1] * b0.y + t.wx[2] * c0.y);
+        out[2] += wy * (t.wx[0] * a1.x + t.wx[1] * b1.x + t.wx[2] * c1.x);
+        out[3] += wy * (t.wx[0] * a1.y + t.wx[1] * b1.y + t.wx[2] * c1.y);
+    }
+}
+
+__device__ __forceinline__ void _rife_fetch_u4_f16x8_box2x2(
+    const uint4* __restrict__ p, const _RifeTap3x3U32& t, float out[8])
+{
+    #pragma unroll
+    for (int i = 0; i < 8; ++i) out[i] = 0.0f;
+    #pragma unroll
+    for (int r = 0; r < 3; ++r) {
+        const uint4 a = __ldg(p + t.row[r] + t.x[0]);
+        const uint4 b = __ldg(p + t.row[r] + t.x[1]);
+        const uint4 c = __ldg(p + t.row[r] + t.x[2]);
+        const float2 a0 = _rife_unpack_h2(a.x), a1 = _rife_unpack_h2(a.y), a2 = _rife_unpack_h2(a.z), a3 = _rife_unpack_h2(a.w);
+        const float2 b0 = _rife_unpack_h2(b.x), b1 = _rife_unpack_h2(b.y), b2 = _rife_unpack_h2(b.z), b3 = _rife_unpack_h2(b.w);
+        const float2 c0 = _rife_unpack_h2(c.x), c1 = _rife_unpack_h2(c.y), c2 = _rife_unpack_h2(c.z), c3 = _rife_unpack_h2(c.w);
+        const float wy = t.wy[r];
+        out[0] += wy * (t.wx[0] * a0.x + t.wx[1] * b0.x + t.wx[2] * c0.x);
+        out[1] += wy * (t.wx[0] * a0.y + t.wx[1] * b0.y + t.wx[2] * c0.y);
+        out[2] += wy * (t.wx[0] * a1.x + t.wx[1] * b1.x + t.wx[2] * c1.x);
+        out[3] += wy * (t.wx[0] * a1.y + t.wx[1] * b1.y + t.wx[2] * c1.y);
+        out[4] += wy * (t.wx[0] * a2.x + t.wx[1] * b2.x + t.wx[2] * c2.x);
+        out[5] += wy * (t.wx[0] * a2.y + t.wx[1] * b2.y + t.wx[2] * c2.y);
+        out[6] += wy * (t.wx[0] * a3.x + t.wx[1] * b3.x + t.wx[2] * c3.x);
+        out[7] += wy * (t.wx[0] * a3.y + t.wx[1] * b3.y + t.wx[2] * c3.y);
+    }
 }
 
 // -------------------------------------------------------------------------
@@ -748,8 +865,15 @@ __device__ __forceinline__ void _rife_warp_pack_c4_vec_impl(
         st((uint32_t)c, i0[c]);
         st((uint32_t)(3 + c), i1[c]);
     }
-    _rife_fetch_u2_f16x4(f0, tap0, g0);
-    _rife_fetch_u2_f16x4(f1, tap1, g1);
+    if (Wt < W || Ht < H) {
+        const _RifeTap3x3U32 ftap0 = _rife_make_tap3x3_u32(H, W, fx + fl[0], fy + fl[1]);
+        const _RifeTap3x3U32 ftap1 = _rife_make_tap3x3_u32(H, W, fx + fl[2], fy + fl[3]);
+        _rife_fetch_u2_f16x4_box2x2(f0, ftap0, g0);
+        _rife_fetch_u2_f16x4_box2x2(f1, ftap1, g1);
+    } else {
+        _rife_fetch_u2_f16x4(f0, tap0, g0);
+        _rife_fetch_u2_f16x4(f1, tap1, g1);
+    }
     #pragma unroll
     for (int c = 0; c < 4; ++c) {
         st((uint32_t)(6 + c), g0[c]);
@@ -851,8 +975,15 @@ __device__ __forceinline__ void _rife_warp_pack_c8_vec_impl(
         st((uint32_t)c, i0[c]);
         st((uint32_t)(3 + c), i1[c]);
     }
-    _rife_fetch_u4_f16x8(f0, tap0, g0);
-    _rife_fetch_u4_f16x8(f1, tap1, g1);
+    if (Wt < W || Ht < H) {
+        const _RifeTap3x3U32 ftap0 = _rife_make_tap3x3_u32(H, W, fx + fl[0], fy + fl[1]);
+        const _RifeTap3x3U32 ftap1 = _rife_make_tap3x3_u32(H, W, fx + fl[2], fy + fl[3]);
+        _rife_fetch_u4_f16x8_box2x2(f0, ftap0, g0);
+        _rife_fetch_u4_f16x8_box2x2(f1, ftap1, g1);
+    } else {
+        _rife_fetch_u4_f16x8(f0, tap0, g0);
+        _rife_fetch_u4_f16x8(f1, tap1, g1);
+    }
     #pragma unroll
     for (int c = 0; c < 8; ++c) {
         st((uint32_t)(6 + c), g0[c]);
@@ -955,19 +1086,38 @@ __device__ __forceinline__ void _rife_warp_pack_c16_vec_impl(
         st((uint32_t)c, i0[c]);
         st((uint32_t)(3 + c), i1[c]);
     }
-    _rife_fetch_u4_f16x8(f0a, tap0, g0);
-    _rife_fetch_u4_f16x8(f1a, tap1, g1);
-    #pragma unroll
-    for (int c = 0; c < 8; ++c) {
-        st((uint32_t)(6 + c), g0[c]);
-        st((uint32_t)(22 + c), g1[c]);
-    }
-    _rife_fetch_u4_f16x8(f0b, tap0, g0);
-    _rife_fetch_u4_f16x8(f1b, tap1, g1);
-    #pragma unroll
-    for (int c = 0; c < 8; ++c) {
-        st((uint32_t)(14 + c), g0[c]);
-        st((uint32_t)(30 + c), g1[c]);
+    if (Wt < W || Ht < H) {
+        const _RifeTap3x3U32 ftap0 = _rife_make_tap3x3_u32(H, W, fx + fl[0], fy + fl[1]);
+        const _RifeTap3x3U32 ftap1 = _rife_make_tap3x3_u32(H, W, fx + fl[2], fy + fl[3]);
+        _rife_fetch_u4_f16x8_box2x2(f0a, ftap0, g0);
+        _rife_fetch_u4_f16x8_box2x2(f1a, ftap1, g1);
+        #pragma unroll
+        for (int c = 0; c < 8; ++c) {
+            st((uint32_t)(6 + c), g0[c]);
+            st((uint32_t)(22 + c), g1[c]);
+        }
+        _rife_fetch_u4_f16x8_box2x2(f0b, ftap0, g0);
+        _rife_fetch_u4_f16x8_box2x2(f1b, ftap1, g1);
+        #pragma unroll
+        for (int c = 0; c < 8; ++c) {
+            st((uint32_t)(14 + c), g0[c]);
+            st((uint32_t)(30 + c), g1[c]);
+        }
+    } else {
+        _rife_fetch_u4_f16x8(f0a, tap0, g0);
+        _rife_fetch_u4_f16x8(f1a, tap1, g1);
+        #pragma unroll
+        for (int c = 0; c < 8; ++c) {
+            st((uint32_t)(6 + c), g0[c]);
+            st((uint32_t)(22 + c), g1[c]);
+        }
+        _rife_fetch_u4_f16x8(f0b, tap0, g0);
+        _rife_fetch_u4_f16x8(f1b, tap1, g1);
+        #pragma unroll
+        for (int c = 0; c < 8; ++c) {
+            st((uint32_t)(14 + c), g0[c]);
+            st((uint32_t)(30 + c), g1[c]);
+        }
     }
 
     st(38u, _rife_eval_t_param(params, x, y, Ht, Wt, idx));
@@ -1060,9 +1210,18 @@ extern "C" __global__ void rife_warp_pack_generic_f16(
         out_buf[(uint32_t)c * HWt + idx]       = f32_to_f16_ptx(i0[c]);
         out_buf[(uint32_t)(3 + c) * HWt + idx] = f32_to_f16_ptx(i1[c]);
     }
-    for (int c = 0; c < c_enc; ++c) {
-        out_buf[(uint32_t)(6 + c) * HWt + idx]         = f32_to_f16_ptx(_rife_fetch_f16_ldg(f0 + (uint32_t)c * HW, tap0));
-        out_buf[(uint32_t)(6 + c_enc + c) * HWt + idx] = f32_to_f16_ptx(_rife_fetch_f16_ldg(f1 + (uint32_t)c * HW, tap1));
+    if (Wt < W || Ht < H) {
+        const _RifeTap3x3U32 ftap0 = _rife_make_tap3x3_u32(H, W, fx + fl[0], fy + fl[1]);
+        const _RifeTap3x3U32 ftap1 = _rife_make_tap3x3_u32(H, W, fx + fl[2], fy + fl[3]);
+        for (int c = 0; c < c_enc; ++c) {
+            out_buf[(uint32_t)(6 + c) * HWt + idx]         = f32_to_f16_ptx(_rife_fetch_f16_ldg_box2x2(f0 + (uint32_t)c * HW, ftap0));
+            out_buf[(uint32_t)(6 + c_enc + c) * HWt + idx] = f32_to_f16_ptx(_rife_fetch_f16_ldg_box2x2(f1 + (uint32_t)c * HW, ftap1));
+        }
+    } else {
+        for (int c = 0; c < c_enc; ++c) {
+            out_buf[(uint32_t)(6 + c) * HWt + idx]         = f32_to_f16_ptx(_rife_fetch_f16_ldg(f0 + (uint32_t)c * HW, tap0));
+            out_buf[(uint32_t)(6 + c_enc + c) * HWt + idx] = f32_to_f16_ptx(_rife_fetch_f16_ldg(f1 + (uint32_t)c * HW, tap1));
+        }
     }
     const uint32_t ch_t = (uint32_t)(6 + 2 * c_enc);
     out_buf[ch_t * HWt + idx] = f32_to_f16_ptx(_rife_eval_t_param(params, x, y, Ht, Wt, idx));
@@ -1074,6 +1233,634 @@ extern "C" __global__ void rife_warp_pack_generic_f16(
     #pragma unroll
     for (int c = 0; c < 4; ++c) {
         out_buf[(ch_fl + (uint32_t)c) * HWt + idx] = f32_to_f16_ptx(fl[c] * flow_in_scale);
+    }
+}
+
+// -------------------------------------------------------------------------
+// NHWC (channel-last, padded to multiple of 8) warp-coalesced pack kernels
+// Block dims: (32, 4) = 4 warps/block; each warp stages 32 pixels in SMEM
+// and flushes 100% contiguous 16-byte uint4 (or streaming cs.v4) stores.
+// -------------------------------------------------------------------------
+
+extern "C" __global__ void rife_pack_b0_c4_nhwc_f16(
+    const uint2* __restrict__ img0,
+    const uint2* __restrict__ img1,
+    const uint2* __restrict__ f0,
+    const uint2* __restrict__ f1,
+    const RifeSynthParams* __restrict__ params,
+    uint16_t* __restrict__ out_buf,
+    int H, int W, int Ho, int Wo)
+{
+    const int lane = threadIdx.x;
+    const int wid = threadIdx.y;
+    const int x_base = blockIdx.x * 32;
+    const int y = blockIdx.y * 4 + wid;
+    if (y >= Ho || x_base >= Wo) return;
+
+    __shared__ uint4 smem[4][32 * 2];
+    const int x = x_base + lane;
+    if (x < Wo) {
+        const float sx = ((float)x + 0.5f) * ((float)W / (float)Wo) - 0.5f;
+        const float sy = ((float)y + 0.5f) * ((float)H / (float)Ho) - 0.5f;
+        const _RifeTapU32 tap = _rife_make_tap_u32(H, W, sx, sy);
+        const uint32_t idx = (uint32_t)y * (uint32_t)Wo + (uint32_t)x;
+
+        float i0[3], i1[3], g0[4], g1[4];
+        _rife_fetch_u2_f16x3(img0, tap, i0);
+        _rife_fetch_u2_f16x3(img1, tap, i1);
+        _rife_fetch_u2_f16x4(f0, tap, g0);
+        _rife_fetch_u2_f16x4(f1, tap, g1);
+
+        uint16_t* lp = reinterpret_cast<uint16_t*>(&smem[wid][lane * 2]);
+        lp[0] = f32_to_f16_ptx(i0[0]); lp[1] = f32_to_f16_ptx(i0[1]); lp[2] = f32_to_f16_ptx(i0[2]);
+        lp[3] = f32_to_f16_ptx(i1[0]); lp[4] = f32_to_f16_ptx(i1[1]); lp[5] = f32_to_f16_ptx(i1[2]);
+        #pragma unroll
+        for (int c = 0; c < 4; ++c) {
+            lp[6 + c]  = f32_to_f16_ptx(g0[c]);
+            lp[10 + c] = f32_to_f16_ptx(g1[c]);
+        }
+        lp[14] = f32_to_f16_ptx(_rife_eval_t_param(params, x, y, Ho, Wo, idx));
+        lp[15] = 0;
+    }
+    _rife_flush_warp_u4<false>(smem[wid], reinterpret_cast<uint4*>(out_buf), y, x_base, Wo, 2, lane);
+}
+
+extern "C" __global__ void rife_pack_b0_c8_nhwc_f16(
+    const uint2* __restrict__ img0,
+    const uint2* __restrict__ img1,
+    const uint4* __restrict__ f0,
+    const uint4* __restrict__ f1,
+    const RifeSynthParams* __restrict__ params,
+    uint16_t* __restrict__ out_buf,
+    int H, int W, int Ho, int Wo)
+{
+    const int lane = threadIdx.x;
+    const int wid = threadIdx.y;
+    const int x_base = blockIdx.x * 32;
+    const int y = blockIdx.y * 4 + wid;
+    if (y >= Ho || x_base >= Wo) return;
+
+    __shared__ uint4 smem[4][32 * 3];
+    const int x = x_base + lane;
+    if (x < Wo) {
+        const float sx = ((float)x + 0.5f) * ((float)W / (float)Wo) - 0.5f;
+        const float sy = ((float)y + 0.5f) * ((float)H / (float)Ho) - 0.5f;
+        const _RifeTapU32 tap = _rife_make_tap_u32(H, W, sx, sy);
+        const uint32_t idx = (uint32_t)y * (uint32_t)Wo + (uint32_t)x;
+
+        float i0[3], i1[3], g0[8], g1[8];
+        _rife_fetch_u2_f16x3(img0, tap, i0);
+        _rife_fetch_u2_f16x3(img1, tap, i1);
+        _rife_fetch_u4_f16x8(f0, tap, g0);
+        _rife_fetch_u4_f16x8(f1, tap, g1);
+
+        uint16_t* lp = reinterpret_cast<uint16_t*>(&smem[wid][lane * 3]);
+        lp[0] = f32_to_f16_ptx(i0[0]); lp[1] = f32_to_f16_ptx(i0[1]); lp[2] = f32_to_f16_ptx(i0[2]);
+        lp[3] = f32_to_f16_ptx(i1[0]); lp[4] = f32_to_f16_ptx(i1[1]); lp[5] = f32_to_f16_ptx(i1[2]);
+        #pragma unroll
+        for (int c = 0; c < 8; ++c) {
+            lp[6 + c]  = f32_to_f16_ptx(g0[c]);
+            lp[14 + c] = f32_to_f16_ptx(g1[c]);
+        }
+        lp[22] = f32_to_f16_ptx(_rife_eval_t_param(params, x, y, Ho, Wo, idx));
+        lp[23] = 0;
+    }
+    _rife_flush_warp_u4<false>(smem[wid], reinterpret_cast<uint4*>(out_buf), y, x_base, Wo, 3, lane);
+}
+
+extern "C" __global__ void rife_pack_b0_c16_nhwc_f16(
+    const uint2* __restrict__ img0,
+    const uint2* __restrict__ img1,
+    const uint4* __restrict__ f0a,
+    const uint4* __restrict__ f0b,
+    const uint4* __restrict__ f1a,
+    const uint4* __restrict__ f1b,
+    const RifeSynthParams* __restrict__ params,
+    uint16_t* __restrict__ out_buf,
+    int H, int W, int Ho, int Wo)
+{
+    const int lane = threadIdx.x;
+    const int wid = threadIdx.y;
+    const int x_base = blockIdx.x * 32;
+    const int y = blockIdx.y * 4 + wid;
+    if (y >= Ho || x_base >= Wo) return;
+
+    __shared__ uint4 smem[4][32 * 5];
+    const int x = x_base + lane;
+    if (x < Wo) {
+        const float sx = ((float)x + 0.5f) * ((float)W / (float)Wo) - 0.5f;
+        const float sy = ((float)y + 0.5f) * ((float)H / (float)Ho) - 0.5f;
+        const _RifeTapU32 tap = _rife_make_tap_u32(H, W, sx, sy);
+        const uint32_t idx = (uint32_t)y * (uint32_t)Wo + (uint32_t)x;
+
+        float i0[3], i1[3], g0[8], g1[8];
+        _rife_fetch_u2_f16x3(img0, tap, i0);
+        _rife_fetch_u2_f16x3(img1, tap, i1);
+
+        uint16_t* lp = reinterpret_cast<uint16_t*>(&smem[wid][lane * 5]);
+        lp[0] = f32_to_f16_ptx(i0[0]); lp[1] = f32_to_f16_ptx(i0[1]); lp[2] = f32_to_f16_ptx(i0[2]);
+        lp[3] = f32_to_f16_ptx(i1[0]); lp[4] = f32_to_f16_ptx(i1[1]); lp[5] = f32_to_f16_ptx(i1[2]);
+
+        _rife_fetch_u4_f16x8(f0a, tap, g0);
+        _rife_fetch_u4_f16x8(f1a, tap, g1);
+        #pragma unroll
+        for (int c = 0; c < 8; ++c) {
+            lp[6 + c]  = f32_to_f16_ptx(g0[c]);
+            lp[22 + c] = f32_to_f16_ptx(g1[c]);
+        }
+        _rife_fetch_u4_f16x8(f0b, tap, g0);
+        _rife_fetch_u4_f16x8(f1b, tap, g1);
+        #pragma unroll
+        for (int c = 0; c < 8; ++c) {
+            lp[14 + c] = f32_to_f16_ptx(g0[c]);
+            lp[30 + c] = f32_to_f16_ptx(g1[c]);
+        }
+        lp[38] = f32_to_f16_ptx(_rife_eval_t_param(params, x, y, Ho, Wo, idx));
+        lp[39] = 0;
+    }
+    _rife_flush_warp_u4<false>(smem[wid], reinterpret_cast<uint4*>(out_buf), y, x_base, Wo, 5, lane);
+}
+
+extern "C" __global__ void rife_pack_b0_generic_nhwc_f16(
+    const uint2* __restrict__ img0,
+    const uint2* __restrict__ img1,
+    const uint16_t* __restrict__ f0,
+    const uint16_t* __restrict__ f1,
+    const RifeSynthParams* __restrict__ params,
+    uint16_t* __restrict__ out_buf,
+    int H, int W, int Ho, int Wo, int c_enc)
+{
+    const int x = blockIdx.x * 32 + threadIdx.x;
+    const int y = blockIdx.y * 4 + threadIdx.y;
+    if (x >= Wo || y >= Ho) return;
+
+    const float sx = ((float)x + 0.5f) * ((float)W / (float)Wo) - 0.5f;
+    const float sy = ((float)y + 0.5f) * ((float)H / (float)Ho) - 0.5f;
+    const _RifeTapU32 tap = _rife_make_tap_u32(H, W, sx, sy);
+    const uint32_t HW = (uint32_t)H * (uint32_t)W;
+    const uint32_t idx = (uint32_t)y * (uint32_t)Wo + (uint32_t)x;
+    const int c_in = 7 + 2 * c_enc;
+    const int c_pad = ((c_in + 7) >> 3) << 3;
+    uint16_t* dst = out_buf + (size_t)idx * (size_t)c_pad;
+
+    float i0[3], i1[3];
+    _rife_fetch_u2_f16x3(img0, tap, i0);
+    _rife_fetch_u2_f16x3(img1, tap, i1);
+    dst[0] = f32_to_f16_ptx(i0[0]); dst[1] = f32_to_f16_ptx(i0[1]); dst[2] = f32_to_f16_ptx(i0[2]);
+    dst[3] = f32_to_f16_ptx(i1[0]); dst[4] = f32_to_f16_ptx(i1[1]); dst[5] = f32_to_f16_ptx(i1[2]);
+    for (int c = 0; c < c_enc; ++c) {
+        dst[6 + c]         = f32_to_f16_ptx(_rife_fetch_f16_ldg(f0 + (uint32_t)c * HW, tap));
+        dst[6 + c_enc + c] = f32_to_f16_ptx(_rife_fetch_f16_ldg(f1 + (uint32_t)c * HW, tap));
+    }
+    dst[6 + 2 * c_enc] = f32_to_f16_ptx(_rife_eval_t_param(params, x, y, Ho, Wo, idx));
+    for (int c = c_in; c < c_pad; ++c) {
+        dst[c] = 0;
+    }
+}
+
+template <bool STREAM_ST>
+__device__ __forceinline__ void _rife_warp_pack_c4_nhwc_impl(
+    const uint2* __restrict__ img0, const uint2* __restrict__ img1,
+    const uint2* __restrict__ f0,   const uint2* __restrict__ f1,
+    const uint16_t* __restrict__ flow_prev, const uint16_t* __restrict__ b_out,
+    const RifeSynthParams* __restrict__ params,
+    uint16_t* __restrict__ out_buf, uint16_t* __restrict__ flow_out,
+    int H, int W, int Hb, int Wb, int Ht, int Wt,
+    int c_feat, float df_scale, float flow_in_scale)
+{
+    const int lane = threadIdx.x;
+    const int wid = threadIdx.y;
+    const int x_base = blockIdx.x * 32;
+    const int y = blockIdx.y * 4 + wid;
+    if (y >= Ht || x_base >= Wt) return;
+
+    __shared__ uint4 smem[4][32 * 4];
+    const int c_in = 20 + c_feat;
+    const int K_u4 = (c_in + 7) >> 3;
+    const int c_pad = K_u4 << 3;
+    const int x = x_base + lane;
+
+    if (x < Wt) {
+        const uint32_t HWb = (uint32_t)Hb * (uint32_t)Wb;
+        const uint32_t HWt = (uint32_t)Ht * (uint32_t)Wt;
+        const uint32_t idx = (uint32_t)y * (uint32_t)Wt + (uint32_t)x;
+
+        const float bx = ((float)x + 0.5f) * ((float)Wb / (float)Wt) - 0.5f;
+        const float by = ((float)y + 0.5f) * ((float)Hb / (float)Ht) - 0.5f;
+        const _RifeTapU32 btap = _rife_make_tap_u32(Hb, Wb, bx, by);
+
+        float fl[4];
+        #pragma unroll
+        for (int c = 0; c < 4; ++c) {
+            float v = _rife_fetch_f16_ldg(b_out + (uint32_t)c * HWb, btap) * df_scale;
+            if (flow_prev != nullptr) {
+                v += _rife_fetch_f16_ldg(flow_prev + (uint32_t)c * HWb, btap);
+            }
+            fl[c] = v;
+            if (flow_out != nullptr) {
+                flow_out[(uint32_t)c * HWt + idx] = f32_to_f16_ptx(v);
+            }
+        }
+
+        const float fx = (Wt == W) ? (float)x : (((float)x + 0.5f) * ((float)W / (float)Wt) - 0.5f);
+        const float fy = (Ht == H) ? (float)y : (((float)y + 0.5f) * ((float)H / (float)Ht) - 0.5f);
+        const _RifeTapU32 tap0 = _rife_make_tap_u32(H, W, fx + fl[0], fy + fl[1]);
+        const _RifeTapU32 tap1 = _rife_make_tap_u32(H, W, fx + fl[2], fy + fl[3]);
+
+        float i0[3], i1[3], g0[4], g1[4];
+        _rife_fetch_u2_f16x3(img0, tap0, i0);
+        _rife_fetch_u2_f16x3(img1, tap1, i1);
+        if (Wt < W || Ht < H) {
+            const _RifeTap3x3U32 ftap0 = _rife_make_tap3x3_u32(H, W, fx + fl[0], fy + fl[1]);
+            const _RifeTap3x3U32 ftap1 = _rife_make_tap3x3_u32(H, W, fx + fl[2], fy + fl[3]);
+            _rife_fetch_u2_f16x4_box2x2(f0, ftap0, g0);
+            _rife_fetch_u2_f16x4_box2x2(f1, ftap1, g1);
+        } else {
+            _rife_fetch_u2_f16x4(f0, tap0, g0);
+            _rife_fetch_u2_f16x4(f1, tap1, g1);
+        }
+
+        uint16_t* lp = reinterpret_cast<uint16_t*>(&smem[wid][lane * K_u4]);
+        lp[0] = f32_to_f16_ptx(i0[0]); lp[1] = f32_to_f16_ptx(i0[1]); lp[2] = f32_to_f16_ptx(i0[2]);
+        lp[3] = f32_to_f16_ptx(i1[0]); lp[4] = f32_to_f16_ptx(i1[1]); lp[5] = f32_to_f16_ptx(i1[2]);
+        #pragma unroll
+        for (int c = 0; c < 4; ++c) {
+            lp[6 + c]  = f32_to_f16_ptx(g0[c]);
+            lp[10 + c] = f32_to_f16_ptx(g1[c]);
+        }
+        lp[14] = f32_to_f16_ptx(_rife_eval_t_param(params, x, y, Ht, Wt, idx));
+        const int n_mf = 1 + c_feat;
+        for (int c = 0; c < n_mf; ++c) {
+            lp[15 + c] = f32_to_f16_ptx(_rife_fetch_f16_ldg(b_out + (uint32_t)(4 + c) * HWb, btap));
+        }
+        const int ch_fl = 15 + n_mf;
+        #pragma unroll
+        for (int c = 0; c < 4; ++c) {
+            lp[ch_fl + c] = f32_to_f16_ptx(fl[c] * flow_in_scale);
+        }
+        for (int c = c_in; c < c_pad; ++c) {
+            lp[c] = 0;
+        }
+    }
+    _rife_flush_warp_u4<STREAM_ST>(smem[wid], reinterpret_cast<uint4*>(out_buf), y, x_base, Wt, K_u4, lane);
+}
+
+extern "C" __global__ void rife_warp_pack_c4_nhwc_f16(
+    const uint2* __restrict__ img0, const uint2* __restrict__ img1,
+    const uint2* __restrict__ f0,   const uint2* __restrict__ f1,
+    const uint16_t* __restrict__ flow_prev, const uint16_t* __restrict__ b_out,
+    const RifeSynthParams* __restrict__ params,
+    uint16_t* __restrict__ out_buf, uint16_t* __restrict__ flow_out,
+    int H, int W, int Hb, int Wb, int Ht, int Wt,
+    int c_feat, float df_scale, float flow_in_scale)
+{
+    _rife_warp_pack_c4_nhwc_impl<false>(
+        img0, img1, f0, f1, flow_prev, b_out, params, out_buf, flow_out,
+        H, W, Hb, Wb, Ht, Wt, c_feat, df_scale, flow_in_scale);
+}
+
+extern "C" __global__ void rife_warp_pack_c4_nhwc_stcs_f16(
+    const uint2* __restrict__ img0, const uint2* __restrict__ img1,
+    const uint2* __restrict__ f0,   const uint2* __restrict__ f1,
+    const uint16_t* __restrict__ flow_prev, const uint16_t* __restrict__ b_out,
+    const RifeSynthParams* __restrict__ params,
+    uint16_t* __restrict__ out_buf, uint16_t* __restrict__ flow_out,
+    int H, int W, int Hb, int Wb, int Ht, int Wt,
+    int c_feat, float df_scale, float flow_in_scale)
+{
+    _rife_warp_pack_c4_nhwc_impl<true>(
+        img0, img1, f0, f1, flow_prev, b_out, params, out_buf, flow_out,
+        H, W, Hb, Wb, Ht, Wt, c_feat, df_scale, flow_in_scale);
+}
+
+template <bool STREAM_ST>
+__device__ __forceinline__ void _rife_warp_pack_c8_nhwc_impl(
+    const uint2* __restrict__ img0, const uint2* __restrict__ img1,
+    const uint4* __restrict__ f0,   const uint4* __restrict__ f1,
+    const uint16_t* __restrict__ flow_prev, const uint16_t* __restrict__ b_out,
+    const RifeSynthParams* __restrict__ params,
+    uint16_t* __restrict__ out_buf, uint16_t* __restrict__ flow_out,
+    int H, int W, int Hb, int Wb, int Ht, int Wt,
+    int c_feat, float df_scale, float flow_in_scale)
+{
+    const int lane = threadIdx.x;
+    const int wid = threadIdx.y;
+    const int x_base = blockIdx.x * 32;
+    const int y = blockIdx.y * 4 + wid;
+    if (y >= Ht || x_base >= Wt) return;
+
+    __shared__ uint4 smem[4][32 * 5];
+    const int c_in = 28 + c_feat;
+    const int K_u4 = (c_in + 7) >> 3;
+    const int c_pad = K_u4 << 3;
+    const int x = x_base + lane;
+
+    if (x < Wt) {
+        const uint32_t HWb = (uint32_t)Hb * (uint32_t)Wb;
+        const uint32_t HWt = (uint32_t)Ht * (uint32_t)Wt;
+        const uint32_t idx = (uint32_t)y * (uint32_t)Wt + (uint32_t)x;
+
+        const float bx = ((float)x + 0.5f) * ((float)Wb / (float)Wt) - 0.5f;
+        const float by = ((float)y + 0.5f) * ((float)Hb / (float)Ht) - 0.5f;
+        const _RifeTapU32 btap = _rife_make_tap_u32(Hb, Wb, bx, by);
+
+        float fl[4];
+        #pragma unroll
+        for (int c = 0; c < 4; ++c) {
+            float v = _rife_fetch_f16_ldg(b_out + (uint32_t)c * HWb, btap) * df_scale;
+            if (flow_prev != nullptr) {
+                v += _rife_fetch_f16_ldg(flow_prev + (uint32_t)c * HWb, btap);
+            }
+            fl[c] = v;
+            if (flow_out != nullptr) {
+                flow_out[(uint32_t)c * HWt + idx] = f32_to_f16_ptx(v);
+            }
+        }
+
+        const float fx = (Wt == W) ? (float)x : (((float)x + 0.5f) * ((float)W / (float)Wt) - 0.5f);
+        const float fy = (Ht == H) ? (float)y : (((float)y + 0.5f) * ((float)H / (float)Ht) - 0.5f);
+        const _RifeTapU32 tap0 = _rife_make_tap_u32(H, W, fx + fl[0], fy + fl[1]);
+        const _RifeTapU32 tap1 = _rife_make_tap_u32(H, W, fx + fl[2], fy + fl[3]);
+
+        float i0[3], i1[3], g0[8], g1[8];
+        _rife_fetch_u2_f16x3(img0, tap0, i0);
+        _rife_fetch_u2_f16x3(img1, tap1, i1);
+        if (Wt < W || Ht < H) {
+            const _RifeTap3x3U32 ftap0 = _rife_make_tap3x3_u32(H, W, fx + fl[0], fy + fl[1]);
+            const _RifeTap3x3U32 ftap1 = _rife_make_tap3x3_u32(H, W, fx + fl[2], fy + fl[3]);
+            _rife_fetch_u4_f16x8_box2x2(f0, ftap0, g0);
+            _rife_fetch_u4_f16x8_box2x2(f1, ftap1, g1);
+        } else {
+            _rife_fetch_u4_f16x8(f0, tap0, g0);
+            _rife_fetch_u4_f16x8(f1, tap1, g1);
+        }
+
+        uint16_t* lp = reinterpret_cast<uint16_t*>(&smem[wid][lane * K_u4]);
+        lp[0] = f32_to_f16_ptx(i0[0]); lp[1] = f32_to_f16_ptx(i0[1]); lp[2] = f32_to_f16_ptx(i0[2]);
+        lp[3] = f32_to_f16_ptx(i1[0]); lp[4] = f32_to_f16_ptx(i1[1]); lp[5] = f32_to_f16_ptx(i1[2]);
+        #pragma unroll
+        for (int c = 0; c < 8; ++c) {
+            lp[6 + c]  = f32_to_f16_ptx(g0[c]);
+            lp[14 + c] = f32_to_f16_ptx(g1[c]);
+        }
+        lp[22] = f32_to_f16_ptx(_rife_eval_t_param(params, x, y, Ht, Wt, idx));
+        const int n_mf = 1 + c_feat;
+        for (int c = 0; c < n_mf; ++c) {
+            lp[23 + c] = f32_to_f16_ptx(_rife_fetch_f16_ldg(b_out + (uint32_t)(4 + c) * HWb, btap));
+        }
+        const int ch_fl = 23 + n_mf;
+        #pragma unroll
+        for (int c = 0; c < 4; ++c) {
+            lp[ch_fl + c] = f32_to_f16_ptx(fl[c] * flow_in_scale);
+        }
+        for (int c = c_in; c < c_pad; ++c) {
+            lp[c] = 0;
+        }
+    }
+    _rife_flush_warp_u4<STREAM_ST>(smem[wid], reinterpret_cast<uint4*>(out_buf), y, x_base, Wt, K_u4, lane);
+}
+
+extern "C" __global__ void rife_warp_pack_c8_nhwc_f16(
+    const uint2* __restrict__ img0, const uint2* __restrict__ img1,
+    const uint4* __restrict__ f0,   const uint4* __restrict__ f1,
+    const uint16_t* __restrict__ flow_prev, const uint16_t* __restrict__ b_out,
+    const RifeSynthParams* __restrict__ params,
+    uint16_t* __restrict__ out_buf, uint16_t* __restrict__ flow_out,
+    int H, int W, int Hb, int Wb, int Ht, int Wt,
+    int c_feat, float df_scale, float flow_in_scale)
+{
+    _rife_warp_pack_c8_nhwc_impl<false>(
+        img0, img1, f0, f1, flow_prev, b_out, params, out_buf, flow_out,
+        H, W, Hb, Wb, Ht, Wt, c_feat, df_scale, flow_in_scale);
+}
+
+extern "C" __global__ void rife_warp_pack_c8_nhwc_stcs_f16(
+    const uint2* __restrict__ img0, const uint2* __restrict__ img1,
+    const uint4* __restrict__ f0,   const uint4* __restrict__ f1,
+    const uint16_t* __restrict__ flow_prev, const uint16_t* __restrict__ b_out,
+    const RifeSynthParams* __restrict__ params,
+    uint16_t* __restrict__ out_buf, uint16_t* __restrict__ flow_out,
+    int H, int W, int Hb, int Wb, int Ht, int Wt,
+    int c_feat, float df_scale, float flow_in_scale)
+{
+    _rife_warp_pack_c8_nhwc_impl<true>(
+        img0, img1, f0, f1, flow_prev, b_out, params, out_buf, flow_out,
+        H, W, Hb, Wb, Ht, Wt, c_feat, df_scale, flow_in_scale);
+}
+
+template <bool STREAM_ST>
+__device__ __forceinline__ void _rife_warp_pack_c16_nhwc_impl(
+    const uint2* __restrict__ img0, const uint2* __restrict__ img1,
+    const uint4* __restrict__ f0a,  const uint4* __restrict__ f0b,
+    const uint4* __restrict__ f1a,  const uint4* __restrict__ f1b,
+    const uint16_t* __restrict__ flow_prev, const uint16_t* __restrict__ b_out,
+    const RifeSynthParams* __restrict__ params,
+    uint16_t* __restrict__ out_buf, uint16_t* __restrict__ flow_out,
+    int H, int W, int Hb, int Wb, int Ht, int Wt,
+    int c_feat, float df_scale, float flow_in_scale)
+{
+    const int lane = threadIdx.x;
+    const int wid = threadIdx.y;
+    const int x_base = blockIdx.x * 32;
+    const int y = blockIdx.y * 4 + wid;
+    if (y >= Ht || x_base >= Wt) return;
+
+    __shared__ uint4 smem[4][32 * 7];
+    const int c_in = 44 + c_feat;
+    const int K_u4 = (c_in + 7) >> 3;
+    const int c_pad = K_u4 << 3;
+    const int x = x_base + lane;
+
+    if (x < Wt) {
+        const uint32_t HWb = (uint32_t)Hb * (uint32_t)Wb;
+        const uint32_t HWt = (uint32_t)Ht * (uint32_t)Wt;
+        const uint32_t idx = (uint32_t)y * (uint32_t)Wt + (uint32_t)x;
+
+        const float bx = ((float)x + 0.5f) * ((float)Wb / (float)Wt) - 0.5f;
+        const float by = ((float)y + 0.5f) * ((float)Hb / (float)Ht) - 0.5f;
+        const _RifeTapU32 btap = _rife_make_tap_u32(Hb, Wb, bx, by);
+
+        float fl[4];
+        #pragma unroll
+        for (int c = 0; c < 4; ++c) {
+            float v = _rife_fetch_f16_ldg(b_out + (uint32_t)c * HWb, btap) * df_scale;
+            if (flow_prev != nullptr) {
+                v += _rife_fetch_f16_ldg(flow_prev + (uint32_t)c * HWb, btap);
+            }
+            fl[c] = v;
+            if (flow_out != nullptr) {
+                flow_out[(uint32_t)c * HWt + idx] = f32_to_f16_ptx(v);
+            }
+        }
+
+        const float fx = (Wt == W) ? (float)x : (((float)x + 0.5f) * ((float)W / (float)Wt) - 0.5f);
+        const float fy = (Ht == H) ? (float)y : (((float)y + 0.5f) * ((float)H / (float)Ht) - 0.5f);
+        const _RifeTapU32 tap0 = _rife_make_tap_u32(H, W, fx + fl[0], fy + fl[1]);
+        const _RifeTapU32 tap1 = _rife_make_tap_u32(H, W, fx + fl[2], fy + fl[3]);
+
+        uint16_t* lp = reinterpret_cast<uint16_t*>(&smem[wid][lane * K_u4]);
+
+        float i0[3], i1[3], g0[8], g1[8];
+        _rife_fetch_u2_f16x3(img0, tap0, i0);
+        _rife_fetch_u2_f16x3(img1, tap1, i1);
+        lp[0] = f32_to_f16_ptx(i0[0]); lp[1] = f32_to_f16_ptx(i0[1]); lp[2] = f32_to_f16_ptx(i0[2]);
+        lp[3] = f32_to_f16_ptx(i1[0]); lp[4] = f32_to_f16_ptx(i1[1]); lp[5] = f32_to_f16_ptx(i1[2]);
+
+        if (Wt < W || Ht < H) {
+            const _RifeTap3x3U32 ftap0 = _rife_make_tap3x3_u32(H, W, fx + fl[0], fy + fl[1]);
+            const _RifeTap3x3U32 ftap1 = _rife_make_tap3x3_u32(H, W, fx + fl[2], fy + fl[3]);
+            _rife_fetch_u4_f16x8_box2x2(f0a, ftap0, g0);
+            _rife_fetch_u4_f16x8_box2x2(f1a, ftap1, g1);
+            #pragma unroll
+            for (int c = 0; c < 8; ++c) {
+                lp[6 + c]  = f32_to_f16_ptx(g0[c]);
+                lp[22 + c] = f32_to_f16_ptx(g1[c]);
+            }
+            _rife_fetch_u4_f16x8_box2x2(f0b, ftap0, g0);
+            _rife_fetch_u4_f16x8_box2x2(f1b, ftap1, g1);
+            #pragma unroll
+            for (int c = 0; c < 8; ++c) {
+                lp[14 + c] = f32_to_f16_ptx(g0[c]);
+                lp[30 + c] = f32_to_f16_ptx(g1[c]);
+            }
+        } else {
+            _rife_fetch_u4_f16x8(f0a, tap0, g0);
+            _rife_fetch_u4_f16x8(f1a, tap1, g1);
+            #pragma unroll
+            for (int c = 0; c < 8; ++c) {
+                lp[6 + c]  = f32_to_f16_ptx(g0[c]);
+                lp[22 + c] = f32_to_f16_ptx(g1[c]);
+            }
+            _rife_fetch_u4_f16x8(f0b, tap0, g0);
+            _rife_fetch_u4_f16x8(f1b, tap1, g1);
+            #pragma unroll
+            for (int c = 0; c < 8; ++c) {
+                lp[14 + c] = f32_to_f16_ptx(g0[c]);
+                lp[30 + c] = f32_to_f16_ptx(g1[c]);
+            }
+        }
+
+        lp[38] = f32_to_f16_ptx(_rife_eval_t_param(params, x, y, Ht, Wt, idx));
+        const int n_mf = 1 + c_feat;
+        for (int c = 0; c < n_mf; ++c) {
+            lp[39 + c] = f32_to_f16_ptx(_rife_fetch_f16_ldg(b_out + (uint32_t)(4 + c) * HWb, btap));
+        }
+        const int ch_fl = 39 + n_mf;
+        #pragma unroll
+        for (int c = 0; c < 4; ++c) {
+            lp[ch_fl + c] = f32_to_f16_ptx(fl[c] * flow_in_scale);
+        }
+        for (int c = c_in; c < c_pad; ++c) {
+            lp[c] = 0;
+        }
+    }
+    _rife_flush_warp_u4<STREAM_ST>(smem[wid], reinterpret_cast<uint4*>(out_buf), y, x_base, Wt, K_u4, lane);
+}
+
+extern "C" __global__ void rife_warp_pack_c16_nhwc_f16(
+    const uint2* __restrict__ img0, const uint2* __restrict__ img1,
+    const uint4* __restrict__ f0a,  const uint4* __restrict__ f0b,
+    const uint4* __restrict__ f1a,  const uint4* __restrict__ f1b,
+    const uint16_t* __restrict__ flow_prev, const uint16_t* __restrict__ b_out,
+    const RifeSynthParams* __restrict__ params,
+    uint16_t* __restrict__ out_buf, uint16_t* __restrict__ flow_out,
+    int H, int W, int Hb, int Wb, int Ht, int Wt,
+    int c_feat, float df_scale, float flow_in_scale)
+{
+    _rife_warp_pack_c16_nhwc_impl<false>(
+        img0, img1, f0a, f0b, f1a, f1b, flow_prev, b_out, params, out_buf, flow_out,
+        H, W, Hb, Wb, Ht, Wt, c_feat, df_scale, flow_in_scale);
+}
+
+extern "C" __global__ void rife_warp_pack_c16_nhwc_stcs_f16(
+    const uint2* __restrict__ img0, const uint2* __restrict__ img1,
+    const uint4* __restrict__ f0a,  const uint4* __restrict__ f0b,
+    const uint4* __restrict__ f1a,  const uint4* __restrict__ f1b,
+    const uint16_t* __restrict__ flow_prev, const uint16_t* __restrict__ b_out,
+    const RifeSynthParams* __restrict__ params,
+    uint16_t* __restrict__ out_buf, uint16_t* __restrict__ flow_out,
+    int H, int W, int Hb, int Wb, int Ht, int Wt,
+    int c_feat, float df_scale, float flow_in_scale)
+{
+    _rife_warp_pack_c16_nhwc_impl<true>(
+        img0, img1, f0a, f0b, f1a, f1b, flow_prev, b_out, params, out_buf, flow_out,
+        H, W, Hb, Wb, Ht, Wt, c_feat, df_scale, flow_in_scale);
+}
+
+extern "C" __global__ void rife_warp_pack_generic_nhwc_f16(
+    const uint2* __restrict__ img0, const uint2* __restrict__ img1,
+    const uint16_t* __restrict__ f0, const uint16_t* __restrict__ f1,
+    const uint16_t* __restrict__ flow_prev, const uint16_t* __restrict__ b_out,
+    const RifeSynthParams* __restrict__ params,
+    uint16_t* __restrict__ out_buf, uint16_t* __restrict__ flow_out,
+    int H, int W, int Hb, int Wb, int Ht, int Wt,
+    int c_enc, int c_feat, float df_scale, float flow_in_scale)
+{
+    const int x = blockIdx.x * 32 + threadIdx.x;
+    const int y = blockIdx.y * 4 + threadIdx.y;
+    if (x >= Wt || y >= Ht) return;
+
+    const uint32_t HW = (uint32_t)H * (uint32_t)W;
+    const uint32_t HWb = (uint32_t)Hb * (uint32_t)Wb;
+    const uint32_t HWt = (uint32_t)Ht * (uint32_t)Wt;
+    const uint32_t idx = (uint32_t)y * (uint32_t)Wt + (uint32_t)x;
+    const int c_in = 12 + 2 * c_enc + c_feat;
+    const int c_pad = ((c_in + 7) >> 3) << 3;
+    uint16_t* dst = out_buf + (size_t)idx * (size_t)c_pad;
+
+    const float bx = ((float)x + 0.5f) * ((float)Wb / (float)Wt) - 0.5f;
+    const float by = ((float)y + 0.5f) * ((float)Hb / (float)Ht) - 0.5f;
+    const _RifeTapU32 btap = _rife_make_tap_u32(Hb, Wb, bx, by);
+
+    float fl[4];
+    #pragma unroll
+    for (int c = 0; c < 4; ++c) {
+        float v = _rife_fetch_f16_ldg(b_out + (uint32_t)c * HWb, btap) * df_scale;
+        if (flow_prev != nullptr) {
+            v += _rife_fetch_f16_ldg(flow_prev + (uint32_t)c * HWb, btap);
+        }
+        fl[c] = v;
+        if (flow_out != nullptr) {
+            flow_out[(uint32_t)c * HWt + idx] = f32_to_f16_ptx(v);
+        }
+    }
+
+    const float fx = (Wt == W) ? (float)x : (((float)x + 0.5f) * ((float)W / (float)Wt) - 0.5f);
+    const float fy = (Ht == H) ? (float)y : (((float)y + 0.5f) * ((float)H / (float)Ht) - 0.5f);
+    const _RifeTapU32 tap0 = _rife_make_tap_u32(H, W, fx + fl[0], fy + fl[1]);
+    const _RifeTapU32 tap1 = _rife_make_tap_u32(H, W, fx + fl[2], fy + fl[3]);
+
+    float i0[3], i1[3];
+    _rife_fetch_u2_f16x3(img0, tap0, i0);
+    _rife_fetch_u2_f16x3(img1, tap1, i1);
+    dst[0] = f32_to_f16_ptx(i0[0]); dst[1] = f32_to_f16_ptx(i0[1]); dst[2] = f32_to_f16_ptx(i0[2]);
+    dst[3] = f32_to_f16_ptx(i1[0]); dst[4] = f32_to_f16_ptx(i1[1]); dst[5] = f32_to_f16_ptx(i1[2]);
+    if (Wt < W || Ht < H) {
+        const _RifeTap3x3U32 ftap0 = _rife_make_tap3x3_u32(H, W, fx + fl[0], fy + fl[1]);
+        const _RifeTap3x3U32 ftap1 = _rife_make_tap3x3_u32(H, W, fx + fl[2], fy + fl[3]);
+        for (int c = 0; c < c_enc; ++c) {
+            dst[6 + c]         = f32_to_f16_ptx(_rife_fetch_f16_ldg_box2x2(f0 + (uint32_t)c * HW, ftap0));
+            dst[6 + c_enc + c] = f32_to_f16_ptx(_rife_fetch_f16_ldg_box2x2(f1 + (uint32_t)c * HW, ftap1));
+        }
+    } else {
+        for (int c = 0; c < c_enc; ++c) {
+            dst[6 + c]         = f32_to_f16_ptx(_rife_fetch_f16_ldg(f0 + (uint32_t)c * HW, tap0));
+            dst[6 + c_enc + c] = f32_to_f16_ptx(_rife_fetch_f16_ldg(f1 + (uint32_t)c * HW, tap1));
+        }
+    }
+    const int ch_t = 6 + 2 * c_enc;
+    dst[ch_t] = f32_to_f16_ptx(_rife_eval_t_param(params, x, y, Ht, Wt, idx));
+    const int n_mf = 1 + c_feat;
+    for (int c = 0; c < n_mf; ++c) {
+        dst[ch_t + 1 + c] = f32_to_f16_ptx(_rife_fetch_f16_ldg(b_out + (uint32_t)(4 + c) * HWb, btap));
+    }
+    const int ch_fl = ch_t + 1 + n_mf;
+    #pragma unroll
+    for (int c = 0; c < 4; ++c) {
+        dst[ch_fl + c] = f32_to_f16_ptx(fl[c] * flow_in_scale);
+    }
+    for (int c = c_in; c < c_pad; ++c) {
+        dst[c] = 0;
     }
 }
 

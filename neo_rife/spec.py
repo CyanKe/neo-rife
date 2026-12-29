@@ -54,6 +54,7 @@ class RifeSpec:
     n_convblocks: int = 8
     activation: str = "leaky_relu"
     leaky_alpha: float = 0.2
+    encode_kind: str = "head"  # "head" (4-layer cnn0..3) or "seq2" (4.7-4.9 2-layer encode.0->1)
 
     @property
     def n_blocks(self) -> int:
@@ -76,6 +77,15 @@ class RifeSpec:
     def block_in_channels(self, idx: int) -> int:
         return self.b0_in_channels if idx == 0 else self.b_mid_in_channels
 
+    def block_uses_nhwc_input(self, idx: int) -> bool:
+        """Use 8-aligned NHWC input on full-res wide blocks (>32 ch) where TRT NCHW Move thrashes TLB."""
+        return self.scales[idx] == 1 and self.block_in_channels(idx) > 32
+
+    def block_in_channels_padded(self, idx: int) -> int:
+        """Effective block input channel count (8-aligned when NHWC, exact when NCHW)."""
+        c = self.block_in_channels(idx)
+        return ((c + 7) // 8) * 8 if self.block_uses_nhwc_input(idx) else c
+
     def should_prune_block(self, idx: int) -> bool:
         """Whether dead output channels of block ``idx`` are pruned to 5 (df[4] + mask[1])."""
         return self.prune_all_blocks or (self.c_feat == 0) or (idx == self.n_blocks - 1)
@@ -85,6 +95,49 @@ class RifeSpec:
 
 
 MODEL_SPECS: dict[str, RifeSpec] = {
+    "4.7": RifeSpec(
+        name="4.7",
+        c_enc=4,
+        c_feat=0,
+        scales=(8, 4, 2, 1),
+        modulo=32,
+        prune_all_blocks=True,
+        encode_kind="seq2",
+    ),
+    "4.8.1": RifeSpec(
+        name="4.8.1",
+        c_enc=4,
+        c_feat=0,
+        scales=(8, 4, 2, 1),
+        modulo=32,
+        prune_all_blocks=True,
+        encode_kind="seq2",
+    ),
+    "4.9": RifeSpec(
+        name="4.9",
+        c_enc=4,
+        c_feat=0,
+        scales=(8, 4, 2, 1),
+        modulo=32,
+        prune_all_blocks=True,
+        encode_kind="seq2",
+    ),
+    "4.13_lite": RifeSpec(
+        name="4.13_lite",
+        c_enc=4,
+        c_feat=0,
+        scales=(8, 4, 2, 1),
+        modulo=32,
+        prune_all_blocks=True,
+    ),
+    "4.15_lite": RifeSpec(
+        name="4.15_lite",
+        c_enc=4,
+        c_feat=0,
+        scales=(8, 4, 2, 1),
+        modulo=32,
+        prune_all_blocks=True,
+    ),
     "4.17_lite": RifeSpec(
         name="4.17_lite",
         c_enc=4,
@@ -152,6 +205,24 @@ MODEL_SPECS: dict[str, RifeSpec] = {
 }
 
 _ALIASES: dict[str, str] = {
+    "rife47": "4.7",
+    "rife_v4.7": "4.7",
+    "47": "4.7",
+    "rife48": "4.8.1",
+    "rife481": "4.8.1",
+    "4.8": "4.8.1",
+    "rife_v4.8": "4.8.1",
+    "rife_v4.8.1": "4.8.1",
+    "48": "4.8.1",
+    "rife49": "4.9",
+    "rife_v4.9": "4.9",
+    "49": "4.9",
+    "rife413_lite": "4.13_lite",
+    "rife_v4.13_lite": "4.13_lite",
+    "413_lite": "4.13_lite",
+    "rife415_lite": "4.15_lite",
+    "rife_v4.15_lite": "4.15_lite",
+    "415_lite": "4.15_lite",
     "rife417_lite": "4.17_lite",
     "rife_v4.17_lite": "4.17_lite",
     "417_lite": "4.17_lite",
@@ -204,10 +275,25 @@ def infer_spec_from_state_dict(
         for k, v in state_dict.items()
     }
 
-    if "encode.cnn3.bias" not in keys:
-        raise ValueError("Missing 'encode.cnn3.bias' in state_dict — not a supported RIFE v4 model.")
-    c_enc = int(keys["encode.cnn3.bias"].shape[0])
-    c_mid = int(keys["encode.cnn0.weight"].shape[0]) if "encode.cnn0.weight" in keys else 16
+    if "encode.cnn3.bias" in keys:
+        encode_kind = "head"
+        c_enc = int(keys["encode.cnn3.bias"].shape[0])
+        c_mid = int(keys["encode.cnn0.weight"].shape[0]) if "encode.cnn0.weight" in keys else 16
+    elif "encode.6.bias" in keys:
+        # RIFE 4.13_lite: nn.Sequential(Conv, LReLU, Conv, LReLU, Conv, LReLU, ConvT)
+        encode_kind = "head"
+        c_enc = int(keys["encode.6.bias"].shape[0])
+        c_mid = int(keys["encode.0.weight"].shape[0]) if "encode.0.weight" in keys else 16
+    elif "encode.1.bias" in keys and "encode.0.weight" in keys:
+        # RIFE 4.7 / 4.8.1 / 4.9: nn.Sequential(Conv(3->c0, s=2), ConvTranspose(c0->c_enc, s=2))
+        encode_kind = "seq2"
+        c_enc = int(keys["encode.1.bias"].shape[0])
+        c_mid = int(keys["encode.0.weight"].shape[0])
+    else:
+        raise ValueError(
+            "Missing supported encoder keys ('encode.cnn3.bias', 'encode.6.bias', or 'encode.1.bias') "
+            "in state_dict — not a supported RIFE v4 model."
+        )
 
     block_ids = sorted(
         int(m.group(1))
@@ -274,6 +360,7 @@ def infer_spec_from_state_dict(
         n_convblocks=n_convblocks,
         activation=activation,
         leaky_alpha=0.2,
+        encode_kind=encode_kind,
     )
 
 

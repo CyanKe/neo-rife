@@ -67,6 +67,49 @@ inline float fetch_nhwc(const device half* p, const Tap t, uint C, uint c) {
          + t.w11 * float(p[t.o11 * C + c]);
 }
 
+struct Tap3x3 {
+    uint x[3];
+    uint row[3];
+    float wx[3];
+    float wy[3];
+};
+
+inline Tap3x3 make_tap3x3(int H, int W, float px, float py) {
+    px = clamp(px, -0.5f, float(W) - 0.5f);
+    py = clamp(py, -0.5f, float(H) - 0.5f);
+    float ux = px - 0.5f;
+    float uy = py - 0.5f;
+    int ix = int(floor(ux));
+    int iy = int(floor(uy));
+    float fx = ux - float(ix);
+    float fy = uy - float(iy);
+    Tap3x3 t;
+    t.x[0] = uint(clamp(ix,     0, W - 1));
+    t.x[1] = uint(clamp(ix + 1, 0, W - 1));
+    t.x[2] = uint(clamp(ix + 2, 0, W - 1));
+    t.row[0] = uint(clamp(iy,     0, H - 1)) * uint(W);
+    t.row[1] = uint(clamp(iy + 1, 0, H - 1)) * uint(W);
+    t.row[2] = uint(clamp(iy + 2, 0, H - 1)) * uint(W);
+    t.wx[0] = 0.5f * (1.0f - fx);
+    t.wx[1] = 0.5f;
+    t.wx[2] = 0.5f * fx;
+    t.wy[0] = 0.5f * (1.0f - fy);
+    t.wy[1] = 0.5f;
+    t.wy[2] = 0.5f * fy;
+    return t;
+}
+
+inline float fetch_nhwc_box2x2(const device half* p, const Tap3x3 t, uint C, uint c) {
+    float acc = 0.0f;
+    for (int r = 0; r < 3; ++r) {
+        float rv = t.wx[0] * float(p[(t.row[r] + t.x[0]) * C + c])
+                 + t.wx[1] * float(p[(t.row[r] + t.x[1]) * C + c])
+                 + t.wx[2] * float(p[(t.row[r] + t.x[2]) * C + c]);
+        acc += t.wy[r] * rv;
+    }
+    return acc;
+}
+
 inline float fetch_f32_2d(const device float* p, const Tap t) {
     return t.w00 * p[t.o00] + t.w10 * p[t.o10] + t.w01 * p[t.o01] + t.w11 * p[t.o11];
 }
@@ -252,9 +295,18 @@ kernel void neo_rife_warp_pack(
         out[base + c] = half(fetch_nhwc(img0, tap0, 3, c));
         out[base + 3 + c] = half(fetch_nhwc(img1, tap1, 3, c));
     }
-    for (uint c = 0; c < ce; ++c) {
-        out[base + 6 + c] = half(fetch_nhwc(f0, tap0, ce, c));
-        out[base + 6 + ce + c] = half(fetch_nhwc(f1, tap1, ce, c));
+    if (p.Wt < p.W || p.Ht < p.H) {
+        Tap3x3 ftap0 = make_tap3x3(p.H, p.W, fx + fl[0], fy + fl[1]);
+        Tap3x3 ftap1 = make_tap3x3(p.H, p.W, fx + fl[2], fy + fl[3]);
+        for (uint c = 0; c < ce; ++c) {
+            out[base + 6 + c] = half(fetch_nhwc_box2x2(f0, ftap0, ce, c));
+            out[base + 6 + ce + c] = half(fetch_nhwc_box2x2(f1, ftap1, ce, c));
+        }
+    } else {
+        for (uint c = 0; c < ce; ++c) {
+            out[base + 6 + c] = half(fetch_nhwc(f0, tap0, ce, c));
+            out[base + 6 + ce + c] = half(fetch_nhwc(f1, tap1, ce, c));
+        }
     }
     uint ch = 6u + 2u * ce;
     out[base + ch] = half(eval_t(t_map, p.ht_map, p.wt_map, p.t_val, x, y, p.Ht, p.Wt, idx));

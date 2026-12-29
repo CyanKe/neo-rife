@@ -38,7 +38,7 @@ __all__ = [
     "file_sha256",
 ]
 
-SUBGRAPH_SCHEMA = 1
+SUBGRAPH_SCHEMA = 3
 
 
 def _bf16_bytes_to_f32(raw: bytes, numel: int) -> np.ndarray:
@@ -52,6 +52,13 @@ def _strip_module_prefix(sd: dict[str, np.ndarray]) -> dict[str, np.ndarray]:
     for k, v in sd.items():
         nk = k[7:] if k.startswith("module.") else k
         out[nk] = v
+    # Normalize RIFE 4.13_lite nn.Sequential encoder keys (encode.{0,2,4,6}) to encode.cnn{0,1,2,3}
+    if "encode.cnn3.bias" not in out and "encode.6.bias" in out:
+        for seq_i, cnn_i in ((0, 0), (2, 1), (4, 2), (6, 3)):
+            for suf in ("weight", "bias"):
+                src = f"encode.{seq_i}.{suf}"
+                if src in out:
+                    out[f"encode.cnn{cnn_i}.{suf}"] = out[src]
     return out
 
 
@@ -541,51 +548,73 @@ def export_state_dict_to_split_onnx(
 
     target_dir.mkdir(parents=True, exist_ok=True)
 
-    # 1) encode subgraph (algebraically rewrites cnn3 ConvTranspose -> Conv(3x3) + DepthToSpace(2, CRD))
+    # 1) encode subgraph (algebraically rewrites final ConvTranspose -> Conv(3x3) + DepthToSpace(2, CRD))
     enc_nodes = []
     enc_inits = []
     cur = "input"
-    for idx, stride in ((0, 2), (1, 1), (2, 1)):
-        wk = f"encode.cnn{idx}.weight"
-        bk = f"encode.cnn{idx}.bias"
-        enc_inits.append(numpy_helper.from_array(sd[wk], wk))
-        enc_inits.append(numpy_helper.from_array(sd[bk], bk))
-        conv_out = f"enc_c{idx}"
+    if resolved_spec.encode_kind == "seq2":
+        # RIFE 4.7 / 4.8.1 / 4.9: Conv(3->c_mid, k=3, s=2, p=1) -> ConvT(c_mid->c_enc, k=4, s=2, p=1), no activation
+        wk0, bk0 = "encode.0.weight", "encode.0.bias"
+        enc_inits.append(numpy_helper.from_array(sd[wk0], wk0))
+        enc_inits.append(numpy_helper.from_array(sd[bk0], bk0))
         enc_nodes.append(
             helper.make_node(
                 "Conv",
-                [cur, wk, bk],
-                [conv_out],
-                name=f"/encode/cnn{idx}/Conv",
+                [cur, wk0, bk0],
+                ["enc_c0"],
+                name="/encode/seq0/Conv",
                 kernel_shape=[3, 3],
                 pads=[1, 1, 1, 1],
-                strides=[stride, stride],
+                strides=[2, 2],
                 dilations=[1, 1],
                 group=1,
             )
         )
-        act_out = f"enc_a{idx}"
-        enc_nodes.append(
-            _make_act_node(
-                helper,
-                conv_out,
-                act_out,
-                f"/encode/relu_{idx}",
-                sd,
-                enc_inits,
-                resolved_spec,
-                (
-                    f"encode.cnn{idx}.1.weight",
-                    f"encode.relu{'' if idx == 0 else f'_{idx}'}.weight",
-                    f"encode.relu{idx}.weight",
-                    "encode.relu.weight",
-                ),
+        cur = "enc_c0"
+        w3_ct = sd["encode.1.weight"]
+        b3_ct = sd["encode.1.bias"]
+    else:
+        for idx, stride in ((0, 2), (1, 1), (2, 1)):
+            wk = f"encode.cnn{idx}.weight"
+            bk = f"encode.cnn{idx}.bias"
+            enc_inits.append(numpy_helper.from_array(sd[wk], wk))
+            enc_inits.append(numpy_helper.from_array(sd[bk], bk))
+            conv_out = f"enc_c{idx}"
+            enc_nodes.append(
+                helper.make_node(
+                    "Conv",
+                    [cur, wk, bk],
+                    [conv_out],
+                    name=f"/encode/cnn{idx}/Conv",
+                    kernel_shape=[3, 3],
+                    pads=[1, 1, 1, 1],
+                    strides=[stride, stride],
+                    dilations=[1, 1],
+                    group=1,
+                )
             )
-        )
-        cur = act_out
+            act_out = f"enc_a{idx}"
+            enc_nodes.append(
+                _make_act_node(
+                    helper,
+                    conv_out,
+                    act_out,
+                    f"/encode/relu_{idx}",
+                    sd,
+                    enc_inits,
+                    resolved_spec,
+                    (
+                        f"encode.cnn{idx}.1.weight",
+                        f"encode.relu{'' if idx == 0 else f'_{idx}'}.weight",
+                        f"encode.relu{idx}.weight",
+                        "encode.relu.weight",
+                    ),
+                )
+            )
+            cur = act_out
 
-    w3_ct = sd["encode.cnn3.weight"]
-    b3_ct = sd["encode.cnn3.bias"]
+        w3_ct = sd["encode.cnn3.weight"]
+        b3_ct = sd["encode.cnn3.bias"]
     w3_new, b3_new, bs = _ct4x4_s2_p1_to_conv3x3_d2s_weights(w3_ct, b3_ct, fuse_d2s2_crd=False)
     enc_inits.append(numpy_helper.from_array(w3_new, "encode.cnn3.ct2conv_W"))
     enc_inits.append(numpy_helper.from_array(b3_new, "encode.cnn3.ct2conv_b"))
@@ -621,17 +650,39 @@ def export_state_dict_to_split_onnx(
     )
     _save_checked_onnx(enc_graph, out_paths["enc"])
 
-    # 2) block0 .. block{N-1} subgraphs
+    # 2) block0 .. block{N-1} subgraphs (rewritten Conv3x3+D2S4 lastconv; NHWC on full-res wide blocks)
     for k in range(resolved_spec.n_blocks):
         b_nodes = []
         b_inits = []
-        cur = "input"
+        in_ch = resolved_spec.block_in_channels(k)
+        use_nhwc = resolved_spec.block_uses_nhwc_input(k)
+        in_ch_pad = resolved_spec.block_in_channels_padded(k)
+        out_ch = resolved_spec.block_out_channels(k)
 
-        # conv0: two stride-2 3x3 convolutions
+        if use_nhwc:
+            cur = f"b{k}_in_nchw"
+            b_nodes.append(
+                helper.make_node(
+                    "Transpose",
+                    ["input"],
+                    [cur],
+                    name=f"/block{k}/in_nhwc_to_nchw",
+                    perm=[0, 3, 1, 2],
+                )
+            )
+        else:
+            cur = "input"
+
+        # conv0: two stride-2 3x3 convolutions (pad first conv input channels to multiple of 8 with zeros)
         for j in range(2):
             wk = f"block{k}.conv0.{j}.0.weight"
             bk = f"block{k}.conv0.{j}.0.bias"
-            b_inits.append(numpy_helper.from_array(sd[wk], wk))
+            w0 = sd[wk].astype(np.float32)
+            if j == 0 and in_ch_pad > w0.shape[1]:
+                w0_pad = np.zeros((w0.shape[0], in_ch_pad, w0.shape[2], w0.shape[3]), dtype=np.float32)
+                w0_pad[:, : w0.shape[1], :, :] = w0
+                w0 = w0_pad
+            b_inits.append(numpy_helper.from_array(np.ascontiguousarray(w0), wk))
             b_inits.append(numpy_helper.from_array(sd[bk], bk))
             c_out = f"b{k}_c0_{j}"
             b_nodes.append(
@@ -717,7 +768,8 @@ def export_state_dict_to_split_onnx(
             cur = cb_act_out
             cb_idx += 1
 
-        # lastconv: ConvTranspose(4x4, s=2, p=1) + DepthToSpace(2, CRD), optionally pruned to 20 ch
+        # lastconv: algebraically rewrite ConvTranspose(4x4, s=2, p=1) + D2S(2, CRD)
+        # into Conv(3x3, s=1, p=1) + D2S(4, CRD), optionally pruned to 20 ch (5 final ch)
         lwk = f"block{k}.lastconv.0.weight"
         lbk = f"block{k}.lastconv.0.bias"
         lw = sd[lwk].astype(np.float32)
@@ -728,41 +780,71 @@ def export_state_dict_to_split_onnx(
             lw = np.ascontiguousarray(lw[:, :20, :, :])
             lb = np.ascontiguousarray(lb[:20])
 
-        lw_name = f"b{k}.lastconv.W"
-        lb_name = f"b{k}.lastconv.b"
-        b_inits.append(numpy_helper.from_array(lw, lw_name))
-        b_inits.append(numpy_helper.from_array(lb, lb_name))
-        lc_out = f"b{k}_lc_ct"
-        b_nodes.append(
-            helper.make_node(
-                "ConvTranspose",
-                [cur, lw_name, lb_name],
-                [lc_out],
-                name=f"/block{k}/lastconv/lastconv.0/ConvTranspose",
-                kernel_shape=[4, 4],
-                pads=[1, 1, 1, 1],
-                strides=[2, 2],
-                dilations=[1, 1],
-                group=1,
+        if lw.shape[1] % 4 == 0:
+            lw_new, lb_new, out_bs = _ct4x4_s2_p1_to_conv3x3_d2s_weights(lw, lb, fuse_d2s2_crd=True)
+            lw_name = f"b{k}.lastconv.ct2conv_W"
+            lb_name = f"b{k}.lastconv.ct2conv_b"
+            b_inits.append(numpy_helper.from_array(np.ascontiguousarray(lw_new), lw_name))
+            b_inits.append(numpy_helper.from_array(np.ascontiguousarray(lb_new), lb_name))
+            lc_out = f"b{k}_lc_conv"
+            b_nodes.append(
+                helper.make_node(
+                    "Conv",
+                    [cur, lw_name, lb_name],
+                    [lc_out],
+                    name=f"/block{k}/lastconv/lastconv.0/ct2conv",
+                    kernel_shape=[3, 3],
+                    pads=[1, 1, 1, 1],
+                    strides=[1, 1],
+                    dilations=[1, 1],
+                    group=1,
+                )
             )
-        )
-        b_nodes.append(
-            helper.make_node(
-                "DepthToSpace",
-                [lc_out],
-                ["output"],
-                name=f"/block{k}/lastconv/lastconv.1/DepthToSpace",
-                blocksize=2,
-                mode="CRD",
+            b_nodes.append(
+                helper.make_node(
+                    "DepthToSpace",
+                    [lc_out],
+                    ["output"],
+                    name=f"/block{k}/lastconv/lastconv.1/d2s{out_bs}",
+                    blocksize=out_bs,
+                    mode="CRD",
+                )
             )
-        )
+        else:
+            lw_name = f"b{k}.lastconv.W"
+            lb_name = f"b{k}.lastconv.b"
+            b_inits.append(numpy_helper.from_array(lw, lw_name))
+            b_inits.append(numpy_helper.from_array(lb, lb_name))
+            lc_out = f"b{k}_lc_ct"
+            b_nodes.append(
+                helper.make_node(
+                    "ConvTranspose",
+                    [cur, lw_name, lb_name],
+                    [lc_out],
+                    name=f"/block{k}/lastconv/lastconv.0/ConvTranspose",
+                    kernel_shape=[4, 4],
+                    pads=[1, 1, 1, 1],
+                    strides=[2, 2],
+                    dilations=[1, 1],
+                    group=1,
+                )
+            )
+            b_nodes.append(
+                helper.make_node(
+                    "DepthToSpace",
+                    [lc_out],
+                    ["output"],
+                    name=f"/block{k}/lastconv/lastconv.1/DepthToSpace",
+                    blocksize=2,
+                    mode="CRD",
+                )
+            )
 
-        in_ch = resolved_spec.block_in_channels(k)
-        out_ch = resolved_spec.block_out_channels(k)
+        in_dims = [1, "H", "W", in_ch_pad] if use_nhwc else [1, in_ch, "H", "W"]
         b_graph = helper.make_graph(
             b_nodes,
             out_paths[f"b{k}"].stem,
-            [helper.make_tensor_value_info("input", TensorProto.FLOAT, [1, in_ch, "H", "W"])],
+            [helper.make_tensor_value_info("input", TensorProto.FLOAT, in_dims)],
             [helper.make_tensor_value_info("output", TensorProto.FLOAT, [1, out_ch, "H", "W"])],
             initializer=b_inits,
         )
@@ -859,6 +941,8 @@ def _extract_sub_onnx(
     init_overrides: dict | None = None,
     *,
     rewrite_deconv: bool = False,
+    nhwc_in: bool = False,
+    in_ch_pad: int | None = None,
 ) -> Path:
     import onnx
     from onnx import TensorProto, helper, numpy_helper
@@ -872,6 +956,33 @@ def _extract_sub_onnx(
     if rewrite_deconv:
         opt_nodes, opt_arrays = rewrite_conv_transpose_to_conv_d2s(opt_nodes, opt_arrays)
 
+    eff_in_ch = in_ch_pad if (in_ch_pad is not None and in_ch_pad >= in_ch) else in_ch
+    if eff_in_ch > in_ch:
+        for node in opt_nodes:
+            if node.op_type == "Conv" and node.input and node.input[0] == in_name and node.input[1] in opt_arrays:
+                w = opt_arrays[node.input[1]].astype(np.float32)
+                if w.shape[1] < eff_in_ch:
+                    w_pad = np.zeros((w.shape[0], eff_in_ch, w.shape[2], w.shape[3]), dtype=np.float32)
+                    w_pad[:, : w.shape[1], :, :] = w
+                    opt_arrays[node.input[1]] = w_pad
+
+    if nhwc_in:
+        nchw_in = in_name + "_nchw"
+        rewired = []
+        for node in opt_nodes:
+            if in_name in node.input:
+                n_copy = onnx.NodeProto()
+                n_copy.CopyFrom(node)
+                for idx_i, x_nm in enumerate(n_copy.input):
+                    if x_nm == in_name:
+                        n_copy.input[idx_i] = nchw_in
+                rewired.append(n_copy)
+            else:
+                rewired.append(node)
+        opt_nodes = [
+            helper.make_node("Transpose", [in_name], [nchw_in], name=f"{save_path.stem}_nhwc_to_nchw", perm=[0, 3, 1, 2])
+        ] + rewired
+
     used_inits = []
     seen: set[str] = set()
     for node in opt_nodes:
@@ -884,10 +995,11 @@ def _extract_sub_onnx(
                 ):
                     used_inits.append(all_inits[inp])
                 else:
-                    used_inits.append(numpy_helper.from_array(opt_arrays[inp], inp))
+                    used_inits.append(numpy_helper.from_array(np.ascontiguousarray(opt_arrays[inp]), inp))
                 seen.add(inp)
 
-    inp_vi = helper.make_tensor_value_info(in_name, TensorProto.FLOAT, [1, in_ch, "H", "W"])
+    in_dims = [1, "H", "W", eff_in_ch] if nhwc_in else [1, eff_in_ch, "H", "W"]
+    inp_vi = helper.make_tensor_value_info(in_name, TensorProto.FLOAT, in_dims)
     out_vi = helper.make_tensor_value_info(out_name, TensorProto.FLOAT, [1, out_ch, "H", "W"])
     graph = helper.make_graph(opt_nodes, save_path.stem, [inp_vi], [out_vi], initializer=used_inits)
     sub = helper.make_model(graph, opset_imports=src_model.opset_import)
@@ -989,6 +1101,7 @@ def split_rife_onnx(
                 b_name: numpy_helper.from_array(b_arr[:20].copy(), b_name),
             }
 
+        use_nhwc = resolved_spec.block_uses_nhwc_input(k)
         _extract_sub_onnx(
             model,
             sub_nodes,
@@ -998,6 +1111,9 @@ def split_rife_onnx(
             resolved_spec.block_out_channels(k),
             out_paths[f"b{k}"],
             init_overrides=overrides,
+            rewrite_deconv=True,
+            nhwc_in=use_nhwc,
+            in_ch_pad=resolved_spec.block_in_channels_padded(k),
         )
 
     try:

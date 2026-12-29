@@ -263,12 +263,28 @@ class TestWeightsAndRewrites(unittest.TestCase):
             enc_m = onnx.load(str(paths["enc"]))
             self.assertEqual([n.op_type for n in enc_m.graph.node][-2:], ["Conv", "DepthToSpace"])
             b3_m = onnx.load(str(paths["b3"]))
-            # No Mul nodes left (beta folded!)
-            self.assertNotIn("Mul", [n.op_type for n in b3_m.graph.node])
-            # Dead channels pruned to 20
-            b3_lc = [n for n in b3_m.graph.node if n.op_type == "ConvTranspose"][0]
+            # 4.22_lite b3 has 28ch (<=32) so input stays NCHW [1, 28, H, W]; lastconv rewritten to Conv3x3 + D2S(4)
+            self.assertEqual(b3_m.graph.input[0].type.tensor_type.shape.dim[1].dim_value, 28)
+            op_types = [n.op_type for n in b3_m.graph.node]
+            self.assertNotIn("Mul", op_types)
+            self.assertNotIn("ConvTranspose", op_types)
+            self.assertEqual(op_types[-2:], ["Conv", "DepthToSpace"])
+            self.assertEqual(helper.get_attribute_value(b3_m.graph.node[-1].attribute[0]), 4)
+            # Dead channels pruned to 5 final channels (5 * 16 = 80 conv outputs before D2S4)
+            b3_lc = b3_m.graph.node[-2]
             inits = {x.name: numpy_helper.to_array(x) for x in b3_m.graph.initializer}
-            self.assertEqual(inits[b3_lc.input[1]].shape[1], 20)
+            self.assertEqual(inits[b3_lc.input[1]].shape[0], 80)
+
+        with tempfile.TemporaryDirectory() as tmp_h:
+            sp_h, paths_h = load_weights_to_split_onnx(WEIGHTS_DIR / "rife426_heavy.pth", out_dir=tmp_h)
+            b4_h = onnx.load(str(paths_h["b4"]))
+            # 4.26_heavy b4 has 52ch (>32) at scale=1 -> 8-aligned NHWC [1, H, W, 56] with leading Transpose
+            self.assertEqual(b4_h.graph.input[0].type.tensor_type.shape.dim[3].dim_value, 56)
+            self.assertEqual(b4_h.graph.node[0].op_type, "Transpose")
+            self.assertEqual([n.op_type for n in b4_h.graph.node][-2:], ["Conv", "DepthToSpace"])
+            # Coarse block b3 stays NCHW [1, 52, H, W]
+            b3_h = onnx.load(str(paths_h["b3"]))
+            self.assertEqual(b3_h.graph.input[0].type.tensor_type.shape.dim[1].dim_value, 52)
 
     def test_prelu_auto_detection(self):
         # Synthetic minimal RIFE 4.15-like state_dict with PRelu slopes
@@ -290,6 +306,137 @@ class TestWeightsAndRewrites(unittest.TestCase):
         self.assertEqual(sp.n_blocks, 3)
         self.assertEqual(sp.scales, (4, 2, 1))
         self.assertEqual(sp.modulo, 32)
+
+
+class TestCudaFusedOffline(unittest.TestCase):
+    def test_pack_w_tap_u32_exact_layout_and_padding(self):
+        from neo_rife.backends.cuda_fused import _pack_w_tap_u32
+
+        rng = np.random.default_rng(123)
+        w = rng.uniform(-1.0, 1.0, size=(12, 24, 3, 3)).astype(np.float32)
+        packed = _pack_w_tap_u32(w, n_pad=16, k_pad=32)
+        self.assertEqual(packed.shape, (2, 9, 2, 64))
+        self.assertEqual(packed.dtype, np.uint32)
+
+        w16 = w.astype(np.float16)
+        for kt in range(2):
+            for ky in range(3):
+                for kx in range(3):
+                    tap = ky * 3 + kx
+                    for nt in range(2):
+                        for lane in range(32):
+                            gid = lane >> 2
+                            tg = lane & 3
+                            n = nt * 8 + gid
+                            for half_idx in (0, 1):
+                                u = packed[kt, tap, nt, half_idx * 32 + lane]
+                                pair = np.array([u], dtype=np.uint32).view(np.float16)
+                                k0 = kt * 16 + half_idx * 8 + tg * 2
+                                exp0 = w16[n, k0, ky, kx] if (n < 12 and k0 < 24) else np.float16(0.0)
+                                exp1 = w16[n, k0 + 1, ky, kx] if (n < 12 and k0 + 1 < 24) else np.float16(0.0)
+                                self.assertEqual(pair[0], exp0)
+                                self.assertEqual(pair[1], exp1)
+
+    def test_pack_enc_conv0_rgba_u32_exact_layout(self):
+        from neo_rife.backends.cuda_fused import _pack_enc_conv0_rgba_u32
+
+        rng = np.random.default_rng(456)
+        w = rng.uniform(-1.0, 1.0, size=(12, 3, 3, 3)).astype(np.float32)
+        packed = _pack_enc_conv0_rgba_u32(w, n_pad=16)
+        self.assertEqual(packed.shape, (16, 24))
+        self.assertEqual(packed.dtype, np.uint32)
+        unpacked = packed.view(np.float16).reshape(16, 12, 4)
+        w16 = w.astype(np.float16)
+        for ky in range(3):
+            for kx in range(3):
+                np.testing.assert_array_equal(unpacked[:12, ky * 3 + kx, :3], w16[:, :, ky, kx])
+                np.testing.assert_array_equal(unpacked[:12, ky * 3 + kx, 3], np.zeros((12,), dtype=np.float16))
+        np.testing.assert_array_equal(unpacked[:, 9:, :], np.zeros((16, 3, 4), dtype=np.float16))
+        np.testing.assert_array_equal(unpacked[12:, :, :], np.zeros((4, 12, 4), dtype=np.float16))
+
+    def test_pack_warp_conv0_c16_k_permutation(self):
+        from neo_rife.backends.cuda_fused import _pack_warp_conv0_c16_u32
+
+        for c_feat in (0, 8):
+            k_orig = 44 + c_feat
+            # Encode K-channel index directly in values so permutation is unambiguously verified
+            w = np.zeros((16, k_orig, 3, 3), dtype=np.float32)
+            for k in range(k_orig):
+                w[:, k, :, :] = float(k + 1)
+            packed = _pack_warp_conv0_c16_u32(w, n_pad=16, c_feat=c_feat)
+            self.assertEqual(packed.shape, (4, 9, 2, 64))
+            # Reconstruct permuted K vector at (n=0, tap=0)
+            rec = np.zeros((64,), dtype=np.float16)
+            for kt in range(4):
+                for half_idx in (0, 1):
+                    for tg in range(4):
+                        u = packed[kt, 0, 0, half_idx * 32 + tg]
+                        pair = np.array([u], dtype=np.uint32).view(np.float16)
+                        rec[kt * 16 + half_idx * 8 + tg * 2] = pair[0]
+                        rec[kt * 16 + half_idx * 8 + tg * 2 + 1] = pair[1]
+            # [0..29] -> orig 0..29; [30..31] -> orig 38..39 (t, mask); [32..39] -> orig 30..37 (f1b)
+            np.testing.assert_array_equal(rec[0:30], np.arange(1, 31, dtype=np.float16))
+            np.testing.assert_array_equal(rec[30:32], np.array([39, 40], dtype=np.float16))
+            np.testing.assert_array_equal(rec[32:40], np.arange(31, 39, dtype=np.float16))
+            if c_feat == 8:
+                np.testing.assert_array_equal(rec[40:48], np.arange(41, 49, dtype=np.float16))
+                np.testing.assert_array_equal(rec[48:52], np.arange(49, 53, dtype=np.float16))
+                np.testing.assert_array_equal(rec[52:64], np.zeros((12,), dtype=np.float16))
+            else:
+                np.testing.assert_array_equal(rec[40:44], np.arange(41, 45, dtype=np.float16))
+                np.testing.assert_array_equal(rec[44:64], np.zeros((20,), dtype=np.float16))
+
+    def test_validate_compatibility_and_auto_fallback(self):
+        from unittest import mock
+        from neo_rife.backends.cuda_fused import (
+            FusedUnsupportedError,
+            _load_state_dict,
+            _validate_fused_compatibility,
+        )
+
+        # .onnx rejected cleanly by _load_state_dict
+        with self.assertRaises(FusedUnsupportedError):
+            _load_state_dict(Path("model.onnx"))
+
+        # Valid synthetic head checkpoint passes, mismatched spec fails cleanly
+        sd = {
+            "encode.cnn0.weight": np.zeros((16, 3, 3, 3), dtype=np.float32),
+            "encode.cnn1.weight": np.zeros((16, 16, 3, 3), dtype=np.float32),
+            "encode.cnn2.weight": np.zeros((16, 16, 3, 3), dtype=np.float32),
+            "encode.cnn3.weight": np.zeros((16, 4, 4, 4), dtype=np.float32),
+            "encode.cnn3.bias": np.zeros((4,), dtype=np.float32),
+            "block0.conv0.0.0.weight": np.zeros((32, 15, 3, 3), dtype=np.float32),
+            "block0.conv0.1.0.weight": np.zeros((64, 32, 3, 3), dtype=np.float32),
+            "block0.lastconv.0.weight": np.zeros((64, 52, 4, 4), dtype=np.float32),
+            "block1.conv0.0.0.weight": np.zeros((16, 28, 3, 3), dtype=np.float32),
+            "block1.conv0.1.0.weight": np.zeros((32, 16, 3, 3), dtype=np.float32),
+            "block1.lastconv.0.weight": np.zeros((32, 52, 4, 4), dtype=np.float32),
+        }
+        sp = infer_spec_from_state_dict(sd, name="synth")
+        _validate_fused_compatibility(sd, sp)
+        with self.assertRaises(FusedUnsupportedError):
+            _validate_fused_compatibility(sd, spec_for("4.26_heavy"))
+
+        # backend="auto" falls back cleanly to CudaTrtBackend on FusedUnsupportedError
+        sentinel = object()
+        with tempfile.TemporaryDirectory() as tmp:
+            dummy = Path(tmp) / "dummy.onnx"
+            dummy.write_bytes(b"onnx")
+            with mock.patch("neo_rife.backends.cuda_fused.CudaFusedBackend", side_effect=FusedUnsupportedError("sm_75")), \
+                 mock.patch("neo_rife.backends.cuda_trt.CudaTrtBackend", return_value=sentinel) as m_trt:
+                out = create_backend(dummy, backend="auto")
+                self.assertIs(out, sentinel)
+                m_trt.assert_called_once()
+
+            # Non-existent weights file must raise FileNotFoundError instead of silently falling back
+            missing = Path(tmp) / "missing.pth"
+            with mock.patch("neo_rife.backends.cuda_fused.CudaFusedBackend", side_effect=FileNotFoundError("no weights")):
+                with self.assertRaises(FileNotFoundError):
+                    create_backend(missing, backend="auto")
+
+        self.assertNotIn("torch", sys.modules)
+        self.assertNotIn("cupy", sys.modules)
+        self.assertNotIn("tensorrt", sys.modules)
 
 
 class TestRootComfyImport(unittest.TestCase):
