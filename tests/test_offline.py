@@ -438,6 +438,36 @@ class TestCudaFusedOffline(unittest.TestCase):
         self.assertNotIn("cupy", sys.modules)
         self.assertNotIn("tensorrt", sys.modules)
 
+    def test_acc_mode_and_splitk_selection(self):
+        from unittest import mock
+        from neo_rife.backends.cuda_fused import _resolve_acc_mode, _select_resconv_ksplit
+
+        with mock.patch.dict(os.environ, {}, clear=False):
+            os.environ.pop("NEO_RIFE_ACC_MODE", None)
+            self.assertEqual(_resolve_acc_mode(None), "fp16")
+            self.assertEqual(_resolve_acc_mode("auto"), "fp16")
+            self.assertEqual(_resolve_acc_mode("fp16"), "fp16")
+            self.assertEqual(_resolve_acc_mode("fp32"), "fp32")
+            with self.assertRaises(ValueError):
+                _resolve_acc_mode("int4")
+
+        with mock.patch.dict(os.environ, {"NEO_RIFE_ACC_MODE": "fp32"}):
+            self.assertEqual(_resolve_acc_mode(None), "fp32")
+            self.assertEqual(_resolve_acc_mode("fp16"), "fp16")
+
+        # RTX 5070 Ti (46 SMs) at 1080p: b0 (17x30 C=192) -> ks=3, b1 (34x60 C=128) -> ks=2, b2 -> ks=1
+        self.assertEqual(_select_resconv_ksplit(17, 30, 192, 46), 3)
+        self.assertEqual(_select_resconv_ksplit(34, 60, 128, 46), 2)
+        self.assertEqual(_select_resconv_ksplit(68, 120, 96, 46), 1)
+        # Disabled when fp32 or without CUDA Graph
+        self.assertEqual(_select_resconv_ksplit(17, 30, 192, 46, acc_f16=False), 1)
+        self.assertEqual(_select_resconv_ksplit(17, 30, 192, 46, use_cuda_graph=False), 1)
+        # Scales automatically to high-SM GPUs (e.g. RTX 5090 170 SMs, 200+ SMs)
+        self.assertEqual(_select_resconv_ksplit(17, 30, 192, 170), 6)
+        self.assertEqual(_select_resconv_ksplit(34, 60, 128, 170), 4)
+        self.assertEqual(_select_resconv_ksplit(68, 120, 96, 170), 1)
+        self.assertEqual(_select_resconv_ksplit(68, 120, 96, 200), 3)
+
 
 class TestRootComfyImport(unittest.TestCase):
     def test_root_init_exports_node_mappings(self):

@@ -20,8 +20,16 @@ def create_backend(
     scale: str | float = "auto",
     cache_dir: str | Path | None = None,
     use_cuda_graph: bool = True,
+    acc_mode: str | None = None,
 ) -> VfiBackend:
-    """Create the appropriate hardware backend for the current platform."""
+    """Create the appropriate hardware backend for the current platform.
+
+    On NVIDIA ``sm_80+`` GPUs (RTX 30/40/50 series, L4, A100, H100 and newer),
+    ``backend='auto'`` selects ``CudaFusedBackend`` (default ``acc_mode='fp16'``
+    MMA accumulation with exact FP32 warp/blend; pass ``acc_mode='fp32'`` or set
+    ``NEO_RIFE_ACC_MODE=fp32`` for strict FP32 MMA accumulation). Turing
+    ``sm_75`` (RTX 20 / T4) and ``.onnx`` inputs fall back to ``CudaTrtBackend``.
+    """
     choice = str(backend or "auto").strip().lower()
     if choice == "auto":
         if sys.platform == "darwin" and platform.machine() == "arm64":
@@ -38,6 +46,7 @@ def create_backend(
                     scale=scale,
                     cache_dir=cache_dir,
                     use_cuda_graph=use_cuda_graph,
+                    acc_mode=acc_mode,
                 )
             except (FusedUnsupportedError, FileNotFoundError) as exc:
                 # Re-raise if the weight file itself does not exist; fall back if fatbin or arch/model unsupported
@@ -54,6 +63,7 @@ def create_backend(
             scale=scale,
             cache_dir=cache_dir,
             use_cuda_graph=use_cuda_graph,
+            acc_mode=acc_mode,
         )
 
     if choice in ("cuda", "trt", "cuda_trt", "tensorrt"):

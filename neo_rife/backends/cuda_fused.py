@@ -1,14 +1,27 @@
 """Zero-TensorRT, zero-PyTorch universal Tensor Core FP16 + CUDA Graph backend for NeoRIFE.
 
-Runs natively on NVIDIA Ampere / Ada / Hopper / Blackwell GPUs (``sm_80+``)
-directly from precompiled ``neo_rife_tc_kernels.fatbin`` + ``neo_rife_kernels.fatbin``
-with zero runtime compilation and zero TensorRT/ONNX dependency.
+Hardware & precision notes:
+  * Runs natively on NVIDIA Ampere / Ada / Hopper / Blackwell GPUs (``sm_80+``,
+    i.e. GeForce RTX 30/40/50 series, Ada L4/L40S, A100, H100, B200 and newer)
+    directly from precompiled ``neo_rife_tc_kernels.fatbin`` + ``neo_rife_kernels.fatbin``
+    with zero runtime compilation and zero TensorRT/ONNX dependency.
+  * Turing ``sm_75`` (RTX 20 series / Tesla T4) does not support ``sm_80+``
+    ``mma.m16n8k16`` / ``cp.async`` and automatically falls back to ``CudaTrtBackend``.
+  * Default accumulation mode (``acc_mode="fp16"``, requires ``sm_80+`` / RTX 30+):
+    uses FP16-accumulate MMA (2x Tensor Core throughput on GeForce RTX 30/40/50 &
+    Ada L4/L40S; 0.5x accumulator registers across all ``sm_80+``) with ``ldmatrix.x4``,
+    ``cp.async``, single-wave 320-thread ``FusedWarpConv0``, and dynamic Split-K for
+    coarse pyramid blocks, while preserving exact FP32 warp coordinates, optical-flow
+    accumulation, epilogues, Split-K reductions, and final warp/blend.
+  * Pass ``acc_mode="fp32"`` or set ``NEO_RIFE_ACC_MODE=fp32`` for strict FP32 MMA
+    accumulation.
 """
 
 from __future__ import annotations
 
 import ctypes
 from dataclasses import dataclass
+import os
 from pathlib import Path
 from typing import Any, Sequence
 
@@ -49,6 +62,50 @@ __all__ = ["CudaFusedBackend", "FusedUnsupportedError"]
 
 class FusedUnsupportedError(RuntimeError):
     """Raised when a GPU or weight file requires falling back to ``CudaTrtBackend``."""
+
+
+def _resolve_acc_mode(acc_mode: str | None = None) -> str:
+    """Resolve Tensor Core MMA accumulation mode (``'fp16'`` default on sm_80+, or ``'fp32'``)."""
+    raw = os.environ.get("NEO_RIFE_ACC_MODE", "fp16") if acc_mode is None else str(acc_mode)
+    norm = raw.strip().lower()
+    if norm in ("", "auto", "fp16", "f16", "1", "true"):
+        return "fp16"
+    if norm in ("fp32", "f32", "0", "false"):
+        return "fp32"
+    raise ValueError(
+        f"Invalid acc_mode={acc_mode!r}. Expected 'auto', 'fp16' (RTX 30+/sm_80+ default), or 'fp32'."
+    )
+
+
+def _select_resconv_ksplit(
+    h: int,
+    w: int,
+    c: int,
+    sm_count: int,
+    *,
+    acc_f16: bool = True,
+    use_cuda_graph: bool = True,
+) -> int:
+    """Choose dynamic Split-K factor for coarse ResConv blocks based on (H, W, C, sm_count)."""
+    if not acc_f16 or not use_cuda_graph or (c % 32) != 0 or c < 96:
+        return 1
+    gx = (w + 15) // 16
+    gy = (h + 3) // 4
+    n_k32 = c // 32
+    base_ctas = gx * gy * n_k32
+    sm = max(1, int(sm_count))
+    if base_ctas >= 4 * sm:
+        return 1
+    cap = 7 * sm
+    best = 1
+    for ks in range(2, min(8, n_k32) + 1):
+        if (n_k32 % ks) == 0 and base_ctas * ks <= cap:
+            best = ks
+    if best == 1 and base_ctas < 2 * sm:
+        for ks in range(2, min(8, n_k32) + 1):
+            if (n_k32 % ks) == 0:
+                return ks
+    return best
 
 
 def _pad16(n: int) -> int:
@@ -436,6 +493,7 @@ class CudaFusedBackend(VfiBackend):
         scale: str | float = "auto",
         cache_dir: str | Path | None = None,
         use_cuda_graph: bool = True,
+        acc_mode: str | None = None,
     ):
         drv, rt = _import_cuda()
         self._drv = drv
@@ -445,8 +503,17 @@ class CudaFusedBackend(VfiBackend):
         major, minor = _gpu_sm_version(rt)
         if major < 8:
             raise FusedUnsupportedError(
-                f"CudaFusedBackend requires NVIDIA sm_80+ (Ampere or newer), detected sm_{major}{minor}."
+                f"CudaFusedBackend (including sm_80+ FP16-accumulate Tensor Core MMA) requires "
+                f"NVIDIA Ampere sm_80+ (RTX 30 series or newer), detected sm_{major}{minor}."
             )
+        self._sm_version = (int(major), int(minor))
+        err, dev_id = rt.cudaGetDevice()
+        _check_rt(rt, err, "cudaGetDevice")
+        err, sm_cnt = rt.cudaDeviceGetAttribute(
+            rt.cudaDeviceAttr.cudaDevAttrMultiProcessorCount, int(dev_id)
+        )
+        _check_rt(rt, err, "query sm count")
+        self._sm_count = max(1, int(sm_cnt))
 
         self.weights_path = Path(weights_path).expanduser().resolve()
         if not self.weights_path.is_file():
@@ -454,6 +521,13 @@ class CudaFusedBackend(VfiBackend):
 
         self._scale_setting = normalize_scale(scale)
         self._use_cuda_graph_req = bool(use_cuda_graph)
+        # Accumulation precision (requires sm_80+ / RTX 30 series or newer):
+        #   "fp16" (default): FP16 MMA accumulation (2x Tensor Core throughput on GeForce
+        #                     RTX 30/40/50 & Ada L4/L40S; warp coords, flow, epilogues &
+        #                     final blend remain exact FP32).
+        #   "fp32":           Strict FP32 MMA accumulation across all convolutions.
+        self._acc_mode = _resolve_acc_mode(acc_mode)
+        self._acc_f16 = self._acc_mode == "fp16"
 
         sd = _load_state_dict(self.weights_path)
         spec_override = spec_for(spec) if spec is not None else None
@@ -505,6 +579,7 @@ class CudaFusedBackend(VfiBackend):
         self._act_a: _DeviceBuffer | None = None
         self._act_b: _DeviceBuffer | None = None
         self._b0_in: _DeviceBuffer | None = None
+        self._splitk_ws: _DeviceBuffer | None = None
         self._b_out: list[_DeviceBuffer] = []
         self._fl_buf: list[_DeviceBuffer | None] = []
 
@@ -569,6 +644,7 @@ class CudaFusedBackend(VfiBackend):
         self._k_enc_conv0_nt1 = tc("tc_enc_conv0_rgba_s2_nt1")
         self._k_enc_conv0_nt2 = tc("tc_enc_conv0_rgba_s2_nt2")
         self._k_enc_d2s2 = tc(f"tc_enc_d2s2_packed_c{self.spec.c_enc}")
+        self._k_enc_d2s2_f16 = tc(f"tc_enc_d2s2_packed_c{self.spec.c_enc}_f16")
 
         # Block 0 pack
         self._k_pack_b0 = tc(f"tc_pack_b0_nhwc_c{self.spec.c_enc}")
@@ -586,12 +662,29 @@ class CudaFusedBackend(VfiBackend):
             3: tc(f"tc_fused_warp_conv0_{tag}_box_nt3"),
             4: tc(f"tc_fused_warp_conv0_{tag}_box_nt4"),
         }
+        self._k_warp_nobox_f16 = {
+            1: tc(f"tc_fused_warp_conv0_{tag}_f16_nobox_nt1"),
+            2: tc(f"tc_fused_warp_conv0_{tag}_f16_nobox_nt2"),
+            4: tc(f"tc_fused_warp_conv0_{tag}_f16_nobox_nt4"),
+        }
+        self._k_warp_box_f16 = {
+            1: tc(f"tc_fused_warp_conv0_{tag}_f16_box_nt1"),
+            2: tc(f"tc_fused_warp_conv0_{tag}_f16_box_nt2"),
+            3: tc(f"tc_fused_warp_conv0_{tag}_f16_box_nt3"),
+            4: tc(f"tc_fused_warp_conv0_{tag}_f16_box_nt4"),
+            6: tc(f"tc_fused_warp_conv0_{tag}_f16_box_nt6"),
+            8: tc(f"tc_fused_warp_conv0_{tag}_f16_box_nt8"),
+        }
 
         # Conv0.1, ResConv, LastConv
         self._k_conv_s2_16to32 = tc("tc_conv3x3_s2_16to32")
         self._k_conv_s2_32to48 = tc("tc_conv3x3_s2_32to48")
         self._k_conv_s2_32to64 = tc("tc_conv3x3_s2_32to64")
         self._k_conv_s2_gen = tc("tc_conv3x3_s2_general")
+        self._k_conv_s2_16to32_f16 = tc("tc_conv3x3_s2_16to32_f16")
+        self._k_conv_s2_32to48_f16 = tc("tc_conv3x3_s2_32to48_f16")
+        self._k_conv_s2_32to64_f16 = tc("tc_conv3x3_s2_32to64_f16")
+        self._k_conv_s2_gen_f16 = tc("tc_conv3x3_s2_general_f16")
         self._k_conv_s1_16 = tc("tc_conv3x3_s1_16")
         self._k_conv_s1_32 = tc("tc_conv3x3_s1_32")
         self._k_conv_s1_wide32 = tc("tc_conv3x3_s1_wide32")
@@ -602,8 +695,20 @@ class CudaFusedBackend(VfiBackend):
         self._k_resconv_wide32 = tc("tc_resconv_wide32")
         self._k_resconv_wide64 = tc("tc_resconv_wide64")
         self._k_resconv_m16 = tc("tc_resconv_m16")
+        self._k_conv_s1_16_f16 = tc("tc_conv3x3_s1_16_f16")
+        self._k_conv_s1_32_f16 = tc("tc_conv3x3_s1_32_f16")
+        self._k_conv_s1_wide32_f16 = tc("tc_conv3x3_s1_wide32_f16")
+        self._k_resconv_32_f16 = tc("tc_resconv_32_f16")
+        self._k_resconv_48_f16 = tc("tc_resconv_48_f16")
+        self._k_resconv_64_f16 = tc("tc_resconv_64_f16")
+        self._k_resconv_wide32_f16 = tc("tc_resconv_wide32_f16")
+        self._k_resconv_wide32_f16_splitk = tc("tc_resconv_wide32_f16_splitk")
+        self._k_splitk_reduce_res = tc("tc_splitk_reduce_res")
         self._k_lastconv_32to5 = tc("tc_lastconv_32to5_d2s4")
         self._k_lastconv_gen = tc("tc_lastconv_d2s4_general")
+        self._k_lastconv_32to5_f16 = tc("tc_lastconv_32to5_d2s4_f16")
+        self._k_lastconv_c5_f16 = tc("tc_lastconv_c5_d2s4_f16")
+        self._k_lastconv_gen_f16 = tc("tc_lastconv_d2s4_general_f16")
 
     def _clear_graphs(self) -> None:
         for _key, (g_exec, graph) in self._graph_cache.items():
@@ -641,6 +746,7 @@ class CudaFusedBackend(VfiBackend):
             self._act_a,
             self._act_b,
             self._b0_in,
+            self._splitk_ws,
         ):
             if buf is not None:
                 buf.close()
@@ -658,7 +764,7 @@ class CudaFusedBackend(VfiBackend):
         self._img0_work_rgba = self._img1_work_rgba = None
         self._f0_p = self._f1_p = None
         self._f0_pb = self._f1_pb = None
-        self._act_a = self._act_b = self._b0_in = None
+        self._act_a = self._act_b = self._b0_in = self._splitk_ws = None
         self._b_out.clear()
         self._fl_buf.clear()
         self._f0_id = self._f1_id = None
@@ -726,6 +832,17 @@ class CudaFusedBackend(VfiBackend):
         k0_pad = _pad16(self._blk_w[0].c_in_raw)
         self._b0_in = _DeviceBuffer(rt, h0 * w0 * k0_pad * 2)
 
+        # Optional tiny Split-K workspace for coarse ResConv blocks (fits in L2 cache!)
+        max_sk_bytes = 0
+        for k, bw in enumerate(self._blk_w):
+            div = self.spec.scales[k]
+            hq, wq = (h_f // div) >> 2, (w_f // div) >> 2
+            ks = self._choose_resconv_ksplit(hq, wq, bw.c_main)
+            if ks > 1:
+                max_sk_bytes = max(max_sk_bytes, ks * hq * wq * bw.c_main * 2)
+        if max_sk_bytes > 0:
+            self._splitk_ws = _DeviceBuffer(rt, max_sk_bytes)
+
         # Block outputs [C_out, Hk, Wk] and intermediate flows [4, Hk, Wk]
         for k, bw in enumerate(self._blk_w):
             div = self.spec.scales[k]
@@ -764,9 +881,34 @@ class CudaFusedBackend(VfiBackend):
             self._stage_in1_host = _PinnedBuffer(self._rt, nbytes)
             self._stage_out_host = _PinnedBuffer(self._rt, nbytes)
 
+    @property
+    def acc_mode(self) -> str:
+        """Tensor Core MMA accumulation mode: ``'fp16'`` (RTX 30+/sm_80+ default) or ``'fp32'``."""
+        return self._acc_mode
+
+    @property
+    def sm_version(self) -> tuple[int, int]:
+        """Detected NVIDIA GPU compute capability ``(major, minor)``."""
+        return self._sm_version
+
+    @property
+    def sm_count(self) -> int:
+        """Detected streaming multiprocessor count."""
+        return self._sm_count
+
     def invalidate_cache(self) -> None:
         self._f0_id = None
         self._f1_id = None
+
+    def _choose_resconv_ksplit(self, h: int, w: int, c: int) -> int:
+        return _select_resconv_ksplit(
+            h,
+            w,
+            c,
+            self._sm_count,
+            acc_f16=self._acc_f16,
+            use_cuda_graph=self._use_cuda_graph_req,
+        )
 
     def _launch_conv3x3_s1(
         self,
@@ -795,6 +937,59 @@ class CudaFusedBackend(VfiBackend):
                     (in_buf, lw.w, lw.b, prelu_ptr, out_buf, h, w, c, alpha), stream_ptr,
                 )
             return
+
+        if self._acc_f16:
+            if c == 16 and not has_skip:
+                self._tcmod.launch(
+                    self._k_conv_s1_16_f16, (gx, (h + 7) // 8), (128,),
+                    (in_buf, lw.w, lw.b, out_buf, h, w, alpha), stream_ptr,
+                )
+                return
+            if c == 32:
+                fn = self._k_resconv_32_f16 if has_skip else self._k_conv_s1_32_f16
+                self._tcmod.launch(
+                    fn, (gx, (h + 7) // 8), (128,),
+                    (in_buf, lw.w, lw.b, out_buf, h, w, alpha), stream_ptr,
+                )
+                return
+            if c == 48 and has_skip:
+                self._tcmod.launch(
+                    self._k_resconv_48_f16, (gx, (h + 7) // 8), (192,),
+                    (in_buf, lw.w, lw.b, out_buf, h, w, alpha), stream_ptr,
+                )
+                return
+            if c == 64 and has_skip:
+                self._tcmod.launch(
+                    self._k_resconv_64_f16, (gx, (h + 7) // 8), (256,),
+                    (in_buf, lw.w, lw.b, out_buf, h, w, alpha), stream_ptr,
+                )
+                return
+            if (c % 32) == 0:
+                if has_skip and self._splitk_ws is not None:
+                    ks = self._choose_resconv_ksplit(h, w, c)
+                    if ks > 1:
+                        self._tcmod.launch(
+                            self._k_resconv_wide32_f16_splitk,
+                            (gx, (h + 3) // 4, (c // 32) * ks),
+                            (128,),
+                            (in_buf, lw.w, self._splitk_ws, h, w, c, ks),
+                            stream_ptr,
+                        )
+                        total_u4 = h * w * (c >> 3)
+                        self._tcmod.launch(
+                            self._k_splitk_reduce_res,
+                            ((total_u4 + 255) // 256,),
+                            (256,),
+                            (self._splitk_ws, in_buf, lw.b, out_buf, h * w, c, ks, alpha),
+                            stream_ptr,
+                        )
+                        return
+                fn = self._k_resconv_wide32_f16 if has_skip else self._k_conv_s1_wide32_f16
+                self._tcmod.launch(
+                    fn, (gx, (h + 3) // 4, c // 32), (128,),
+                    (in_buf, lw.w, lw.b, out_buf, h, w, c, alpha), stream_ptr,
+                )
+                return
 
         if c == 16 and not has_skip:
             self._tcmod.launch(
@@ -863,6 +1058,29 @@ class CudaFusedBackend(VfiBackend):
         prelu_ptr = np.uint64(0 if lw.prelu is None else lw.prelu.ptr)
         alpha = np.float32(self.spec.leaky_alpha)
         gx, gy = (ow + 15) // 16, (oh + 3) // 4
+        if self._acc_f16:
+            if c_in == 16 and c_out == 32:
+                self._tcmod.launch(
+                    self._k_conv_s2_16to32_f16, (gx, gy), (128,),
+                    (in_buf, lw.w, lw.b, prelu_ptr, out_buf, ih, iw, alpha), stream_ptr,
+                )
+            elif c_in == 32 and c_out == 48:
+                self._tcmod.launch(
+                    self._k_conv_s2_32to48_f16, (gx, gy), (256,),
+                    (in_buf, lw.w, lw.b, prelu_ptr, out_buf, ih, iw, alpha), stream_ptr,
+                )
+            elif c_in == 32 and c_out == 64:
+                self._tcmod.launch(
+                    self._k_conv_s2_32to64_f16, (gx, gy), (256,),
+                    (in_buf, lw.w, lw.b, prelu_ptr, out_buf, ih, iw, alpha), stream_ptr,
+                )
+            else:
+                gz = (c_out + 63) // 64
+                self._tcmod.launch(
+                    self._k_conv_s2_gen_f16, (gx, gy, gz), (256,),
+                    (in_buf, lw.w, lw.b, prelu_ptr, out_buf, ih, iw, c_in, c_out, alpha), stream_ptr,
+                )
+            return
         if c_in == 16 and c_out == 32:
             self._tcmod.launch(
                 self._k_conv_s2_16to32,
@@ -940,11 +1158,13 @@ class CudaFusedBackend(VfiBackend):
             cur = self._act_a
 
         # 2) cnn3 + D2S(2) -> direct packed feat_pa (/ feat_pb)
-        gx3, gy3 = (wh + 15) // 16, (hh + 3) // 4
+        gx3 = (wh + 15) // 16
+        gy3 = (hh + 7) // 8 if self._acc_f16 else (hh + 3) // 4
+        fn_enc3 = self._k_enc_d2s2_f16 if self._acc_f16 else self._k_enc_d2s2
         if ew.c_enc == 16:
             assert feat_pb is not None
             self._tcmod.launch(
-                self._k_enc_d2s2,
+                fn_enc3,
                 (gx3, gy3),
                 (256,),
                 (cur, ew.cnn3.w, ew.cnn3.b, feat_pa, feat_pb, hh, wh, ew.c_mid),
@@ -952,7 +1172,7 @@ class CudaFusedBackend(VfiBackend):
             )
         else:
             self._tcmod.launch(
-                self._k_enc_d2s2,
+                fn_enc3,
                 (gx3, gy3),
                 (256,),
                 (cur, ew.cnn3.w, ew.cnn3.b, feat_pa, hh, wh, ew.c_mid),
@@ -1134,11 +1354,37 @@ class CudaFusedBackend(VfiBackend):
             cur, nxt = nxt, cur
 
         # lastconv: [hq, wq, c_main] -> planar [c_out, hk, wk]
-        gx_lc, gy_lc = (wq + 15) // 16, (hq + 3) // 4
-        if bw.c_main == 32 and bw.c_out == 5:
+        gx_lc = (wq + 15) // 16
+        if self._acc_f16:
+            if bw.c_main == 32 and bw.c_out == 5:
+                self._tcmod.launch(
+                    self._k_lastconv_32to5_f16,
+                    (gx_lc, (hq + 7) // 8),
+                    (256,),
+                    (cur, bw.lastconv.w, bw.lastconv.b, self._b_out[k], hq, wq),
+                    stream_ptr,
+                )
+            elif bw.c_out == 5:
+                self._tcmod.launch(
+                    self._k_lastconv_c5_f16,
+                    (gx_lc, (hq + 7) // 8),
+                    (256,),
+                    (cur, bw.lastconv.w, bw.lastconv.b, self._b_out[k], hq, wq, bw.c_main),
+                    stream_ptr,
+                )
+            else:
+                gz_lc = (bw.c_out + 3) // 4
+                self._tcmod.launch(
+                    self._k_lastconv_gen_f16,
+                    (gx_lc, (hq + 3) // 4, gz_lc),
+                    (128,),
+                    (cur, bw.lastconv.w, bw.lastconv.b, self._b_out[k], hq, wq, bw.c_main, bw.c_out),
+                    stream_ptr,
+                )
+        elif bw.c_main == 32 and bw.c_out == 5:
             self._tcmod.launch(
                 self._k_lastconv_32to5,
-                (gx_lc, gy_lc),
+                (gx_lc, (hq + 3) // 4),
                 (256,),
                 (cur, bw.lastconv.w, bw.lastconv.b, self._b_out[k], hq, wq),
                 stream_ptr,
@@ -1147,7 +1393,7 @@ class CudaFusedBackend(VfiBackend):
             gz_lc = (bw.c_out + 3) // 4
             self._tcmod.launch(
                 self._k_lastconv_gen,
-                (gx_lc, gy_lc, gz_lc),
+                (gx_lc, (hq + 3) // 4, gz_lc),
                 (256,),
                 (cur, bw.lastconv.w, bw.lastconv.b, self._b_out[k], hq, wq, bw.c_main, bw.c_out),
                 stream_ptr,
@@ -1216,22 +1462,46 @@ class CudaFusedBackend(VfiBackend):
             bw = self._blk_w[nxt_idx]
             use_box = (wt < self._w_f) or (ht < self._h_f)
             c_out0 = bw.c_half
-            if use_box:
-                if c_out0 == 16:
-                    nt, fn = 1, self._k_warp_box[1]
-                elif c_out0 == 32:
-                    nt, fn = 2, self._k_warp_box[2]
-                elif c_out0 == 48:
-                    nt, fn = 3, self._k_warp_box[3]
+            if self._acc_f16:
+                blk_w = (320,)
+                if use_box:
+                    if c_out0 == 16:
+                        nt, fn = 1, self._k_warp_box_f16[1]
+                    elif c_out0 == 32:
+                        nt, fn = 2, self._k_warp_box_f16[2]
+                    elif c_out0 == 48:
+                        nt, fn = 3, self._k_warp_box_f16[3]
+                    elif c_out0 == 64:
+                        nt, fn = 4, self._k_warp_box_f16[4]
+                    elif c_out0 == 96:
+                        nt, fn = 6, self._k_warp_box_f16[6]
+                    else:
+                        nt, fn = 8, self._k_warp_box_f16[8]
                 else:
-                    nt, fn = 4, self._k_warp_box[4]
+                    if c_out0 == 16:
+                        nt, fn = 1, self._k_warp_nobox_f16[1]
+                    elif c_out0 == 32:
+                        nt, fn = 2, self._k_warp_nobox_f16[2]
+                    else:
+                        nt, fn = 4, self._k_warp_nobox_f16[4]
             else:
-                if c_out0 == 16:
-                    nt, fn = 1, self._k_warp_nobox[1]
-                elif c_out0 == 32:
-                    nt, fn = 2, self._k_warp_nobox[2]
+                blk_w = (256,)
+                if use_box:
+                    if c_out0 == 16:
+                        nt, fn = 1, self._k_warp_box[1]
+                    elif c_out0 == 32:
+                        nt, fn = 2, self._k_warp_box[2]
+                    elif c_out0 == 48:
+                        nt, fn = 3, self._k_warp_box[3]
+                    else:
+                        nt, fn = 4, self._k_warp_box[4]
                 else:
-                    nt, fn = 4, self._k_warp_nobox[4]
+                    if c_out0 == 16:
+                        nt, fn = 1, self._k_warp_nobox[1]
+                    elif c_out0 == 32:
+                        nt, fn = 2, self._k_warp_nobox[2]
+                    else:
+                        nt, fn = 4, self._k_warp_nobox[4]
 
             gz = (c_out0 + nt * 16 - 1) // (nt * 16)
             grid_w = ((ow + 15) // 16, (oh + 3) // 4, gz)
@@ -1242,7 +1512,7 @@ class CudaFusedBackend(VfiBackend):
                 self._tcmod.launch(
                     fn,
                     grid_w,
-                    (256,),
+                    blk_w,
                     (
                         self._img0_work_rgba, self._img1_work_rgba,
                         self._f0_p, self._f0_pb, self._f1_p, self._f1_pb,
@@ -1258,7 +1528,7 @@ class CudaFusedBackend(VfiBackend):
                 self._tcmod.launch(
                     fn,
                     grid_w,
-                    (256,),
+                    blk_w,
                     (
                         self._img0_work_rgba, self._img1_work_rgba,
                         self._f0_p, self._f1_p,
