@@ -592,12 +592,12 @@ with NeonRife("weights/rife426.pth", scale="auto") as rife:
   function backendInfo(id) { return (data.backends || []).filter(function (b) { return b.hardware === state.hw && b.id === id; })[0]; }
   function backendName(id) { var b = backendInfo(id); return b ? b.name : id; }
   function backendColor(id) {
-    if (id === 'neo_rife_fused' || id === 'neo_rife_metal') return cssVar('--teal');
+    if (id === 'neo_rife_fused' || id === 'neo_rife_metal') return cssVar('--purple');
     if (id === 'neo_rife') return cssVar('--accent');
     if (id === 'torch_fp16' || id === 'torch_mps') return cssVar('--blue');
     if (id === 'vsmlrt' || id === 'mlx') return cssVar('--amber');
     if (id === 'tas_kernel') return cssVar('--brick');
-    if (id === 'libaji_cuda') return cssVar('--purple');
+    if (id === 'libaji_cuda') return cssVar('--teal');
     return cssVar('--ink');
   }
   function shortName(n) {
