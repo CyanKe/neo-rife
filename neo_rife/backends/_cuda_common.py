@@ -30,6 +30,7 @@ __all__ = [
     "_KernelModule",
     "_gpu_sm_version",
     "_gpu_sm_tag",
+    "_gpu_device_info",
     "_ArrayDesc",
     "_inspect_array",
     "_inspect_t_map",
@@ -217,13 +218,45 @@ class _KernelModule:
         self._mod = mod
         self._funcs: dict[str, Any] = {}
 
-    def get_function(self, name: str):
+    def get_function(self, name: str, *, preferred_smem_carveout: int | None = None):
         fn = self._funcs.get(name)
         if fn is None:
             err, fn = self._drv.cuModuleGetFunction(self._mod, name.encode("ascii"))
             _check_drv(self._drv, err, f"cuModuleGetFunction({name})")
             self._funcs[name] = fn
+            if preferred_smem_carveout is not None:
+                self.set_preferred_smem_carveout(fn, preferred_smem_carveout)
         return fn
+
+    def get_function_smem_bytes(self, fn) -> int:
+        try:
+            attr = self._drv.CUfunction_attribute.CU_FUNC_ATTRIBUTE_SHARED_SIZE_BYTES
+            err, val = self._drv.cuFuncGetAttribute(attr, fn)
+            if int(err) == 0:
+                return int(val)
+        except Exception:
+            pass
+        return 0
+
+    def set_preferred_smem_carveout(self, fn, pct: int = 100) -> bool:
+        """Hint preferred SMEM carveout percentage (e.g. 100 -> 100 KB SMEM on sm_86/89/120)."""
+        try:
+            attr = self._drv.CUfunction_attribute.CU_FUNC_ATTRIBUTE_PREFERRED_SHARED_MEMORY_CARVEOUT
+            err = self._drv.cuFuncSetAttribute(fn, attr, int(pct))
+            return int(err) == 0
+        except Exception:
+            return False
+
+    def max_active_blocks(self, fn, block_threads: int, dynamic_smem: int = 0) -> int:
+        try:
+            err, blocks = self._drv.cuOccupancyMaxActiveBlocksPerMultiprocessor(
+                fn, int(block_threads), int(dynamic_smem)
+            )
+            if int(err) == 0:
+                return int(blocks)
+        except Exception:
+            pass
+        return 0
 
     def launch(
         self,
@@ -301,6 +334,38 @@ def _gpu_sm_version(rt) -> tuple[int, int]:
 def _gpu_sm_tag(rt) -> str:
     major, minor = _gpu_sm_version(rt)
     return f"{major}.{minor}" if major > 0 else "unknown"
+
+
+def _gpu_device_info(rt) -> dict[str, Any]:
+    """Query compact GPU identity metadata for Micro-Autotuner cache keys."""
+    info: dict[str, Any] = {
+        "name": "unknown",
+        "sm": (0, 0),
+        "sm_count": 0,
+        "l2_bytes": 0,
+        "driver_version": 0,
+    }
+    try:
+        err, props = rt.cudaGetDeviceProperties(0)
+        if int(err) == 0:
+            raw_name = getattr(props, "name", b"unknown")
+            if isinstance(raw_name, (bytes, bytearray)):
+                name = raw_name.split(b"\x00", 1)[0].decode("utf-8", errors="replace").strip()
+            else:
+                name = str(raw_name).strip()
+            info["name"] = name or "unknown"
+            info["sm"] = (int(props.major), int(props.minor))
+            info["sm_count"] = int(getattr(props, "multiProcessorCount", 0))
+            info["l2_bytes"] = int(getattr(props, "l2CacheSize", 0))
+    except Exception:
+        pass
+    try:
+        err, drv_ver = rt.cudaDriverGetVersion()
+        if int(err) == 0:
+            info["driver_version"] = int(drv_ver)
+    except Exception:
+        pass
+    return info
 
 
 @dataclass(slots=True)

@@ -37,10 +37,19 @@ from ._cuda_common import (
     _KernelModule,
     _PinnedBuffer,
     _check_rt,
+    _gpu_device_info,
     _gpu_sm_version,
     _import_cuda,
     _inspect_array,
     _inspect_t_map,
+)
+from ._tactics import (
+    TacticCache,
+    benchmark_candidates,
+    fatbin_fingerprint,
+    make_device_key,
+    resolve_autotune_mode,
+    resolve_tactics_cache_path,
 )
 from ..kernels import load_fatbin_bytes, load_tc_fatbin_bytes
 from ..spec import (
@@ -86,8 +95,14 @@ def _select_resconv_ksplit(
     acc_f16: bool = True,
     use_cuda_graph: bool = True,
 ) -> int:
-    """Choose dynamic Split-K factor for coarse ResConv blocks based on (H, W, C, sm_count)."""
-    if not acc_f16 or not use_cuda_graph or (c % 32) != 0 or c < 96:
+    """Choose dynamic Split-K factor for coarse ResConv blocks based on (H, W, C, sm_count).
+
+    Universal Roofline invariants across all SM counts (24..188 SMs):
+      * Each split must process at least 2 K-chunks (64 channels) so reduce overhead
+        never dominates (prevents ks=6 micro-splitting on L4/A100/H100/G4).
+      * Capped at ks <= 4 and total CTAs <= 7 * sm_count.
+    """
+    if not acc_f16 or not use_cuda_graph or (c % 32) != 0 or c < 128:
         return 1
     gx = (w + 15) // 16
     gy = (h + 3) // 4
@@ -97,15 +112,64 @@ def _select_resconv_ksplit(
     if base_ctas >= 4 * sm:
         return 1
     cap = 7 * sm
+    max_ks = min(4, n_k32 // 2)
     best = 1
-    for ks in range(2, min(8, n_k32) + 1):
+    for ks in range(2, max_ks + 1):
         if (n_k32 % ks) == 0 and base_ctas * ks <= cap:
             best = ks
     if best == 1 and base_ctas < 2 * sm:
-        for ks in range(2, min(8, n_k32) + 1):
+        for ks in range(2, max_ks + 1):
             if (n_k32 % ks) == 0:
                 return ks
     return best
+
+
+def _analytical_resconv_wide_tactic(
+    h: int,
+    w: int,
+    c: int,
+    sm_count: int,
+    *,
+    acc_f16: bool = True,
+    use_cuda_graph: bool = True,
+) -> str:
+    """Zero-cost universal Roofline tactic for wide ResConv (C % 32 == 0, C >= 96)."""
+    if not acc_f16:
+        return "wide32"
+    ks = _select_resconv_ksplit(h, w, c, sm_count, acc_f16=True, use_cuda_graph=use_cuda_graph)
+    if ks > 1:
+        return f"splitk_{ks}"
+    sm = max(1, int(sm_count))
+    gx = (w + 15) // 16
+    gy8 = (h + 7) // 8
+    gy4 = (h + 3) // 4
+    if (c % 64) == 0 and gx * gy8 * (c // 64) >= 3 * sm:
+        return "wide64_8x16"
+    if (c % 48) == 0 and gx * gy8 * (c // 48) >= 3 * sm:
+        return "wide48_8x16"
+    if (c % 64) == 0 and gx * gy4 * (c // 64) >= 3 * sm:
+        return "wide64_4x16"
+    return "wide32"
+
+
+def _analytical_conv_s2_tactic(
+    ih: int,
+    iw: int,
+    c_in: int,
+    c_out: int,
+    sm_count: int,
+    *,
+    acc_f16: bool = True,
+) -> str:
+    """Zero-cost universal Roofline tactic for Conv3x3_s2."""
+    if not acc_f16:
+        return "f32"
+    if (c_in, c_out) in ((16, 32), (32, 48), (32, 64)):
+        return "f16"
+    oh, ow = ih >> 1, iw >> 1
+    gx, gy = (ow + 15) // 16, (oh + 3) // 4
+    ctas64 = gx * gy * ((c_out + 63) // 64)
+    return "f16_64" if ctas64 >= 2 * max(1, int(sm_count)) else "f16_32"
 
 
 def _pad16(n: int) -> int:
@@ -494,6 +558,7 @@ class CudaFusedBackend(VfiBackend):
         cache_dir: str | Path | None = None,
         use_cuda_graph: bool = True,
         acc_mode: str | None = None,
+        autotune: bool | str | None = None,
     ):
         drv, rt = _import_cuda()
         self._drv = drv
@@ -514,6 +579,9 @@ class CudaFusedBackend(VfiBackend):
         )
         _check_rt(rt, err, "query sm count")
         self._sm_count = max(1, int(sm_cnt))
+        self._dev_info = _gpu_device_info(rt)
+        self._dev_info["sm"] = self._sm_version
+        self._dev_info["sm_count"] = self._sm_count
 
         self.weights_path = Path(weights_path).expanduser().resolve()
         if not self.weights_path.is_file():
@@ -528,6 +596,8 @@ class CudaFusedBackend(VfiBackend):
         #   "fp32":           Strict FP32 MMA accumulation across all convolutions.
         self._acc_mode = _resolve_acc_mode(acc_mode)
         self._acc_f16 = self._acc_mode == "fp16"
+        self._autotune_mode = resolve_autotune_mode(autotune)
+        self._cache_dir = cache_dir
 
         sd = _load_state_dict(self.weights_path)
         spec_override = spec_for(spec) if spec is not None else None
@@ -535,9 +605,25 @@ class CudaFusedBackend(VfiBackend):
         _validate_fused_compatibility(sd, self.spec)
 
         # Load both precompiled multi-arch fatbins (0 runtime compilation!)
+        tc_bytes = load_tc_fatbin_bytes()
         self._kmod = _KernelModule(drv, load_fatbin_bytes())
-        self._tcmod = _KernelModule(drv, load_tc_fatbin_bytes())
+        self._tcmod = _KernelModule(drv, tc_bytes)
         self._bind_kernels()
+
+        self._tactic_cache_path = resolve_tactics_cache_path(cache_dir)
+        self._device_key = make_device_key(
+            self._dev_info,
+            fatbin_fingerprint(tc_bytes),
+            self._acc_mode,
+            self._use_cuda_graph_req,
+        )
+        self._tactic_cache = TacticCache(
+            self._tactic_cache_path,
+            self._device_key,
+            ignore_existing=(self._autotune_mode == "force"),
+        )
+        self._tactics: dict[str, str] = {}
+        self._last_autotune_ms: float = 0.0
 
         # Upload prepared FP16 Tensor Core weights (~50 ms total, zero disk cache!)
         self._enc_w, self._blk_w = _upload_all_weights(rt, sd, self.spec)
@@ -609,7 +695,14 @@ class CudaFusedBackend(VfiBackend):
 
     def _bind_kernels(self) -> None:
         k = self._kmod.get_function
-        tc = self._tcmod.get_function
+
+        def tc(name: str):
+            fn = self._tcmod.get_function(name)
+            # Unlock 100 KB SMEM on sm_86/89/120 (and 164/228 KB on sm_80/90) for
+            # kernels using >=14 KB SMEM, boosting occupancy by +33% to +50%.
+            if self._tcmod.get_function_smem_bytes(fn) >= 14000:
+                self._tcmod.set_preferred_smem_carveout(fn, 100)
+            return fn
 
         self._k_set_params = k("rife_set_synth_params")
         self._k_pad_rgba = {
@@ -684,6 +777,7 @@ class CudaFusedBackend(VfiBackend):
         self._k_conv_s2_16to32_f16 = tc("tc_conv3x3_s2_16to32_f16")
         self._k_conv_s2_32to48_f16 = tc("tc_conv3x3_s2_32to48_f16")
         self._k_conv_s2_32to64_f16 = tc("tc_conv3x3_s2_32to64_f16")
+        self._k_conv_s2_gen32_f16 = tc("tc_conv3x3_s2_general_32_f16")
         self._k_conv_s2_gen_f16 = tc("tc_conv3x3_s2_general_f16")
         self._k_conv_s1_16 = tc("tc_conv3x3_s1_16")
         self._k_conv_s1_32 = tc("tc_conv3x3_s1_32")
@@ -702,6 +796,9 @@ class CudaFusedBackend(VfiBackend):
         self._k_resconv_48_f16 = tc("tc_resconv_48_f16")
         self._k_resconv_64_f16 = tc("tc_resconv_64_f16")
         self._k_resconv_wide32_f16 = tc("tc_resconv_wide32_f16")
+        self._k_resconv_wide64_4x16_f16 = tc("tc_resconv_wide64_4x16_f16")
+        self._k_resconv_wide48_8x16_f16 = tc("tc_resconv_wide48_8x16_f16")
+        self._k_resconv_wide64_8x16_f16 = tc("tc_resconv_wide64_8x16_f16")
         self._k_resconv_wide32_f16_splitk = tc("tc_resconv_wide32_f16_splitk")
         self._k_splitk_reduce_res = tc("tc_splitk_reduce_res")
         self._k_lastconv_32to5 = tc("tc_lastconv_32to5_d2s4")
@@ -834,12 +931,20 @@ class CudaFusedBackend(VfiBackend):
 
         # Optional tiny Split-K workspace for coarse ResConv blocks (fits in L2 cache!)
         max_sk_bytes = 0
-        for k, bw in enumerate(self._blk_w):
-            div = self.spec.scales[k]
-            hq, wq = (h_f // div) >> 2, (w_f // div) >> 2
-            ks = self._choose_resconv_ksplit(hq, wq, bw.c_main)
-            if ks > 1:
-                max_sk_bytes = max(max_sk_bytes, ks * hq * wq * bw.c_main * 2)
+        if self._acc_f16 and self._use_cuda_graph_req:
+            for k, bw in enumerate(self._blk_w):
+                div = self.spec.scales[k]
+                hq, wq = (h_f // div) >> 2, (w_f // div) >> 2
+                c = bw.c_main
+                if (c % 32) == 0 and c >= 128:
+                    n_k32 = c // 32
+                    base_ctas = ((wq + 15) // 16) * ((hq + 3) // 4) * n_k32
+                    if base_ctas < 4 * self._sm_count:
+                        max_ks = min(4, n_k32 // 2)
+                        for ks in range(max_ks, 1, -1):
+                            if (n_k32 % ks) == 0:
+                                max_sk_bytes = max(max_sk_bytes, ks * hq * wq * c * 2)
+                                break
         if max_sk_bytes > 0:
             self._splitk_ws = _DeviceBuffer(rt, max_sk_bytes)
 
@@ -861,6 +966,7 @@ class CudaFusedBackend(VfiBackend):
         self._cur_shape = (h_orig, w_orig)
         self._use_cuda_graph = self._use_cuda_graph_req
         self._f0_id = self._f1_id = None
+        self._resolve_shape_tactics(stream_ptr)
 
     def _ensure_stage_buffers(self, nbytes: int) -> None:
         if self._stage_in0_dev is None or self._stage_in0_dev.nbytes < nbytes:
@@ -896,6 +1002,26 @@ class CudaFusedBackend(VfiBackend):
         """Detected streaming multiprocessor count."""
         return self._sm_count
 
+    @property
+    def autotune_mode(self) -> str:
+        """Micro-Autotuner mode: ``'auto'``, ``'off'``, or ``'force'``."""
+        return self._autotune_mode
+
+    @property
+    def tactics(self) -> dict[str, str]:
+        """Active per-shape kernel tactics for the current resolution."""
+        return dict(self._tactics)
+
+    @property
+    def last_autotune_ms(self) -> float:
+        """Wall-clock milliseconds spent in Micro-Autotuner on the last shape change (0 if cached/off)."""
+        return self._last_autotune_ms
+
+    @property
+    def tactics_cache_path(self) -> Path:
+        """Path to the persistent per-GPU tactics JSON cache."""
+        return self._tactic_cache_path
+
     def invalidate_cache(self) -> None:
         self._f0_id = None
         self._f1_id = None
@@ -908,6 +1034,98 @@ class CudaFusedBackend(VfiBackend):
             self._sm_count,
             acc_f16=self._acc_f16,
             use_cuda_graph=self._use_cuda_graph_req,
+        )
+
+    def _launch_resconv_wide_tactic(
+        self,
+        tactic: str,
+        lw: _LayerWeights,
+        in_buf: _DeviceBuffer,
+        out_buf: _DeviceBuffer,
+        h: int,
+        w: int,
+        c: int,
+        has_skip: bool,
+        stream_ptr: int,
+    ) -> None:
+        alpha = np.float32(self.spec.leaky_alpha)
+        gx = (w + 15) // 16
+        if not self._acc_f16:
+            if tactic == "wide64" and has_skip and (c % 64) == 0:
+                self._tcmod.launch(
+                    self._k_resconv_wide64,
+                    (gx, (h + 3) // 4, c // 64),
+                    (256,),
+                    (in_buf, lw.w, lw.b, out_buf, h, w, c, alpha),
+                    stream_ptr,
+                )
+            else:
+                fn = self._k_resconv_wide32 if has_skip else self._k_conv_s1_wide32
+                self._tcmod.launch(
+                    fn,
+                    (gx, (h + 3) // 4, c // 32),
+                    (128,),
+                    (in_buf, lw.w, lw.b, out_buf, h, w, c, alpha),
+                    stream_ptr,
+                )
+            return
+
+        if has_skip and tactic.startswith("splitk_") and self._splitk_ws is not None:
+            ks = int(tactic.split("_", 1)[1])
+            need_bytes = ks * h * w * c * 2
+            if ks > 1 and (c // 32) % ks == 0 and self._splitk_ws.nbytes >= need_bytes:
+                self._tcmod.launch(
+                    self._k_resconv_wide32_f16_splitk,
+                    (gx, (h + 3) // 4, (c // 32) * ks),
+                    (128,),
+                    (in_buf, lw.w, self._splitk_ws, h, w, c, ks),
+                    stream_ptr,
+                )
+                total_u4 = h * w * (c >> 3)
+                self._tcmod.launch(
+                    self._k_splitk_reduce_res,
+                    ((total_u4 + 255) // 256,),
+                    (256,),
+                    (self._splitk_ws, in_buf, lw.b, out_buf, h * w, c, ks, alpha),
+                    stream_ptr,
+                )
+                return
+
+        if has_skip and tactic == "wide64_8x16" and (c % 64) == 0:
+            self._tcmod.launch(
+                self._k_resconv_wide64_8x16_f16,
+                (gx, (h + 7) // 8, c // 64),
+                (256,),
+                (in_buf, lw.w, lw.b, out_buf, h, w, c, alpha),
+                stream_ptr,
+            )
+            return
+        if has_skip and tactic == "wide48_8x16" and (c % 48) == 0:
+            self._tcmod.launch(
+                self._k_resconv_wide48_8x16_f16,
+                (gx, (h + 7) // 8, c // 48),
+                (192,),
+                (in_buf, lw.w, lw.b, out_buf, h, w, c, alpha),
+                stream_ptr,
+            )
+            return
+        if has_skip and tactic == "wide64_4x16" and (c % 64) == 0:
+            self._tcmod.launch(
+                self._k_resconv_wide64_4x16_f16,
+                (gx, (h + 3) // 4, c // 64),
+                (128,),
+                (in_buf, lw.w, lw.b, out_buf, h, w, c, alpha),
+                stream_ptr,
+            )
+            return
+
+        fn = self._k_resconv_wide32_f16 if has_skip else self._k_conv_s1_wide32_f16
+        self._tcmod.launch(
+            fn,
+            (gx, (h + 3) // 4, c // 32),
+            (128,),
+            (in_buf, lw.w, lw.b, out_buf, h, w, c, alpha),
+            stream_ptr,
         )
 
     def _launch_conv3x3_s1(
@@ -938,7 +1156,22 @@ class CudaFusedBackend(VfiBackend):
                 )
             return
 
-        if self._acc_f16:
+        if (c % 32) == 0 and c >= 96:
+            key = f"rcw:{h}x{w}x{c}"
+            tactic = self._tactics.get(key) if has_skip else "wide32"
+            if tactic is None:
+                tactic = _analytical_resconv_wide_tactic(
+                    h, w, c, self._sm_count,
+                    acc_f16=self._acc_f16, use_cuda_graph=self._use_cuda_graph_req,
+                )
+            self._launch_resconv_wide_tactic(tactic, lw, in_buf, out_buf, h, w, c, has_skip, stream_ptr)
+            return
+
+        use_f16 = self._acc_f16
+        if use_f16 and has_skip and c in (32, 48, 64):
+            use_f16 = self._tactics.get(f"rcs:{h}x{w}x{c}", "f16") == "f16"
+
+        if use_f16:
             if c == 16 and not has_skip:
                 self._tcmod.launch(
                     self._k_conv_s1_16_f16, (gx, (h + 7) // 8), (128,),
@@ -962,32 +1195,6 @@ class CudaFusedBackend(VfiBackend):
                 self._tcmod.launch(
                     self._k_resconv_64_f16, (gx, (h + 7) // 8), (256,),
                     (in_buf, lw.w, lw.b, out_buf, h, w, alpha), stream_ptr,
-                )
-                return
-            if (c % 32) == 0:
-                if has_skip and self._splitk_ws is not None:
-                    ks = self._choose_resconv_ksplit(h, w, c)
-                    if ks > 1:
-                        self._tcmod.launch(
-                            self._k_resconv_wide32_f16_splitk,
-                            (gx, (h + 3) // 4, (c // 32) * ks),
-                            (128,),
-                            (in_buf, lw.w, self._splitk_ws, h, w, c, ks),
-                            stream_ptr,
-                        )
-                        total_u4 = h * w * (c >> 3)
-                        self._tcmod.launch(
-                            self._k_splitk_reduce_res,
-                            ((total_u4 + 255) // 256,),
-                            (256,),
-                            (self._splitk_ws, in_buf, lw.b, out_buf, h * w, c, ks, alpha),
-                            stream_ptr,
-                        )
-                        return
-                fn = self._k_resconv_wide32_f16 if has_skip else self._k_conv_s1_wide32_f16
-                self._tcmod.launch(
-                    fn, (gx, (h + 3) // 4, c // 32), (128,),
-                    (in_buf, lw.w, lw.b, out_buf, h, w, c, alpha), stream_ptr,
                 )
                 return
 
@@ -1024,15 +1231,6 @@ class CudaFusedBackend(VfiBackend):
                 (in_buf, lw.w, lw.b, out_buf, h, w, alpha),
                 stream_ptr,
             )
-        elif (c % 32) == 0:
-            fn = self._k_resconv_wide32 if has_skip else self._k_conv_s1_wide32
-            self._tcmod.launch(
-                fn,
-                (gx, (h + 3) // 4, c // 32),
-                (128,),
-                (in_buf, lw.w, lw.b, out_buf, h, w, c, alpha),
-                stream_ptr,
-            )
         else:
             fn = self._k_resconv_m16 if has_skip else self._k_conv_s1_m16
             self._tcmod.launch(
@@ -1043,8 +1241,9 @@ class CudaFusedBackend(VfiBackend):
                 stream_ptr,
             )
 
-    def _launch_conv3x3_s2(
+    def _launch_conv3x3_s2_tactic(
         self,
+        tactic: str,
         lw: _LayerWeights,
         in_buf: _DeviceBuffer,
         out_buf: _DeviceBuffer,
@@ -1058,62 +1257,384 @@ class CudaFusedBackend(VfiBackend):
         prelu_ptr = np.uint64(0 if lw.prelu is None else lw.prelu.ptr)
         alpha = np.float32(self.spec.leaky_alpha)
         gx, gy = (ow + 15) // 16, (oh + 3) // 4
-        if self._acc_f16:
-            if c_in == 16 and c_out == 32:
-                self._tcmod.launch(
-                    self._k_conv_s2_16to32_f16, (gx, gy), (128,),
-                    (in_buf, lw.w, lw.b, prelu_ptr, out_buf, ih, iw, alpha), stream_ptr,
-                )
-            elif c_in == 32 and c_out == 48:
-                self._tcmod.launch(
-                    self._k_conv_s2_32to48_f16, (gx, gy), (256,),
-                    (in_buf, lw.w, lw.b, prelu_ptr, out_buf, ih, iw, alpha), stream_ptr,
-                )
-            elif c_in == 32 and c_out == 64:
-                self._tcmod.launch(
-                    self._k_conv_s2_32to64_f16, (gx, gy), (256,),
-                    (in_buf, lw.w, lw.b, prelu_ptr, out_buf, ih, iw, alpha), stream_ptr,
-                )
-            else:
-                gz = (c_out + 63) // 64
-                self._tcmod.launch(
-                    self._k_conv_s2_gen_f16, (gx, gy, gz), (256,),
-                    (in_buf, lw.w, lw.b, prelu_ptr, out_buf, ih, iw, c_in, c_out, alpha), stream_ptr,
-                )
+        if (c_in, c_out) == (16, 32):
+            fn = self._k_conv_s2_16to32_f16 if tactic == "f16" else self._k_conv_s2_16to32
+            self._tcmod.launch(
+                fn, (gx, gy), (128,),
+                (in_buf, lw.w, lw.b, prelu_ptr, out_buf, ih, iw, alpha), stream_ptr,
+            )
             return
-        if c_in == 16 and c_out == 32:
+        if (c_in, c_out) == (32, 48):
+            fn = self._k_conv_s2_32to48_f16 if tactic == "f16" else self._k_conv_s2_32to48
             self._tcmod.launch(
-                self._k_conv_s2_16to32,
-                (gx, gy),
-                (128,),
-                (in_buf, lw.w, lw.b, prelu_ptr, out_buf, ih, iw, alpha),
-                stream_ptr,
+                fn, (gx, gy), (256,),
+                (in_buf, lw.w, lw.b, prelu_ptr, out_buf, ih, iw, alpha), stream_ptr,
             )
-        elif c_in == 32 and c_out == 48:
+            return
+        if (c_in, c_out) == (32, 64):
+            fn = self._k_conv_s2_32to64_f16 if tactic == "f16" else self._k_conv_s2_32to64
             self._tcmod.launch(
-                self._k_conv_s2_32to48,
-                (gx, gy),
-                (256,),
-                (in_buf, lw.w, lw.b, prelu_ptr, out_buf, ih, iw, alpha),
-                stream_ptr,
+                fn, (gx, gy), (256,),
+                (in_buf, lw.w, lw.b, prelu_ptr, out_buf, ih, iw, alpha), stream_ptr,
             )
-        elif c_in == 32 and c_out == 64:
+            return
+
+        if tactic == "f16_64":
+            gz = (c_out + 63) // 64
             self._tcmod.launch(
-                self._k_conv_s2_32to64,
-                (gx, gy),
-                (256,),
-                (in_buf, lw.w, lw.b, prelu_ptr, out_buf, ih, iw, alpha),
-                stream_ptr,
+                self._k_conv_s2_gen_f16, (gx, gy, gz), (256,),
+                (in_buf, lw.w, lw.b, prelu_ptr, out_buf, ih, iw, c_in, c_out, alpha), stream_ptr,
+            )
+        elif tactic == "f16_32":
+            gz = (c_out + 31) // 32
+            self._tcmod.launch(
+                self._k_conv_s2_gen32_f16, (gx, gy, gz), (256,),
+                (in_buf, lw.w, lw.b, prelu_ptr, out_buf, ih, iw, c_in, c_out, alpha), stream_ptr,
             )
         else:
             gz = (c_out + 31) // 32
             self._tcmod.launch(
-                self._k_conv_s2_gen,
-                (gx, gy, gz),
-                (256,),
-                (in_buf, lw.w, lw.b, prelu_ptr, out_buf, ih, iw, c_in, c_out, alpha),
+                self._k_conv_s2_gen, (gx, gy, gz), (256,),
+                (in_buf, lw.w, lw.b, prelu_ptr, out_buf, ih, iw, c_in, c_out, alpha), stream_ptr,
+            )
+
+    def _launch_conv3x3_s2(
+        self,
+        lw: _LayerWeights,
+        in_buf: _DeviceBuffer,
+        out_buf: _DeviceBuffer,
+        ih: int,
+        iw: int,
+        c_in: int,
+        c_out: int,
+        stream_ptr: int,
+    ) -> None:
+        key = f"s2:{ih}x{iw}x{c_in}x{c_out}"
+        tactic = self._tactics.get(key)
+        if tactic is None:
+            tactic = _analytical_conv_s2_tactic(
+                ih, iw, c_in, c_out, self._sm_count, acc_f16=self._acc_f16
+            )
+        self._launch_conv3x3_s2_tactic(tactic, lw, in_buf, out_buf, ih, iw, c_in, c_out, stream_ptr)
+
+    def _launch_warp_conv0_tactic(
+        self,
+        tactic: str,
+        k: int,
+        hb: int,
+        wb: int,
+        ht: int,
+        wt: int,
+        df_scale: np.float32,
+        fl_in_scale: np.float32,
+        stream_ptr: int,
+    ) -> None:
+        assert self._img0_work_rgba is not None and self._img1_work_rgba is not None
+        assert self._f0_p is not None and self._f1_p is not None
+        assert self._act_a is not None
+        nxt_idx = k + 1
+        bw = self._blk_w[nxt_idx]
+        oh, ow = ht >> 1, wt >> 1
+        fl_prev = np.uint64(0 if self._fl_buf[k] is None else self._fl_buf[k].ptr)
+        fl_next_buf = self._fl_buf[nxt_idx]
+        assert fl_next_buf is not None
+        fl_next = np.uint64(fl_next_buf.ptr)
+        p_ptr = np.uint64(self._params_dev.ptr)
+        c_feat = np.int32(self.spec.c_feat)
+        alpha = np.float32(self.spec.leaky_alpha)
+        c_enc = self.spec.c_enc
+        use_box = (wt < self._w_f) or (ht < self._h_f)
+        c_out0 = bw.c_half
+
+        if tactic == "f16":
+            blk_w = (320,)
+            if use_box:
+                if c_out0 == 16:
+                    nt, fn = 1, self._k_warp_box_f16[1]
+                elif c_out0 == 32:
+                    nt, fn = 2, self._k_warp_box_f16[2]
+                elif c_out0 == 48:
+                    nt, fn = 3, self._k_warp_box_f16[3]
+                elif c_out0 == 64:
+                    nt, fn = 4, self._k_warp_box_f16[4]
+                elif c_out0 == 96:
+                    nt, fn = 6, self._k_warp_box_f16[6]
+                else:
+                    nt, fn = 8, self._k_warp_box_f16[8]
+            else:
+                if c_out0 == 16:
+                    nt, fn = 1, self._k_warp_nobox_f16[1]
+                elif c_out0 == 32:
+                    nt, fn = 2, self._k_warp_nobox_f16[2]
+                else:
+                    nt, fn = 4, self._k_warp_nobox_f16[4]
+        else:
+            blk_w = (256,)
+            if use_box:
+                if c_out0 == 16:
+                    nt, fn = 1, self._k_warp_box[1]
+                elif c_out0 == 32:
+                    nt, fn = 2, self._k_warp_box[2]
+                elif c_out0 == 48:
+                    nt, fn = 3, self._k_warp_box[3]
+                else:
+                    nt, fn = 4, self._k_warp_box[4]
+            else:
+                if c_out0 == 16:
+                    nt, fn = 1, self._k_warp_nobox[1]
+                elif c_out0 == 32:
+                    nt, fn = 2, self._k_warp_nobox[2]
+                else:
+                    nt, fn = 4, self._k_warp_nobox[4]
+
+        gz = (c_out0 + nt * 16 - 1) // (nt * 16)
+        grid_w = ((ow + 15) // 16, (oh + 3) // 4, gz)
+        prelu0 = np.uint64(0 if bw.conv0_0.prelu is None else bw.conv0_0.prelu.ptr)
+
+        if c_enc == 16:
+            assert self._f0_pb is not None and self._f1_pb is not None
+            self._tcmod.launch(
+                fn,
+                grid_w,
+                blk_w,
+                (
+                    self._img0_work_rgba, self._img1_work_rgba,
+                    self._f0_p, self._f0_pb, self._f1_p, self._f1_pb,
+                    fl_prev, self._b_out[k], p_ptr,
+                    bw.conv0_0.w, bw.conv0_0.b, prelu0,
+                    self._act_a, fl_next,
+                    self._h_f, self._w_f, hb, wb, ht, wt,
+                    c_out0, c_feat, df_scale, fl_in_scale, alpha,
+                ),
                 stream_ptr,
             )
+        else:
+            self._tcmod.launch(
+                fn,
+                grid_w,
+                blk_w,
+                (
+                    self._img0_work_rgba, self._img1_work_rgba,
+                    self._f0_p, self._f1_p,
+                    fl_prev, self._b_out[k], p_ptr,
+                    bw.conv0_0.w, bw.conv0_0.b, prelu0,
+                    self._act_a, fl_next,
+                    self._h_f, self._w_f, hb, wb, ht, wt,
+                    c_out0, c_feat, df_scale, fl_in_scale, alpha,
+                ),
+                stream_ptr,
+            )
+
+    def _resolve_shape_tactics(self, stream_ptr: int) -> None:
+        """Resolve per-(op, shape) optimal precompiled tactics (analytical or ~50 ms Micro-Autotuner)."""
+        import time as _time
+
+        assert self._act_a is not None and self._act_b is not None and self._b0_in is not None
+        self._tactics.clear()
+        self._last_autotune_ms = 0.0
+
+        # Collect unique tactic tasks needed for this (model, resolution)
+        tasks: list[tuple[str, str, Any]] = []
+        seen: set[str] = set()
+
+        def add_task(key: str, kind: str, meta: Any) -> None:
+            if key not in seen:
+                seen.add(key)
+                tasks.append((key, kind, meta))
+
+        # Block 0 conv0.0 (Conv3x3_s2)
+        div0 = self.spec.scales[0]
+        h0, w0 = self._h_f // div0, self._w_f // div0
+        bw0 = self._blk_w[0]
+        k0_pad = _pad16(bw0.c_in_raw)
+        if self._acc_f16:
+            add_task(f"s2:{h0}x{w0}x{k0_pad}x{bw0.c_half}", "s2", (bw0.conv0_0, self._b0_in, self._act_a, h0, w0, k0_pad, bw0.c_half))
+
+        for k, bw in enumerate(self._blk_w):
+            div = self.spec.scales[k]
+            hk, wk = self._h_f // div, self._w_f // div
+            hh, wh = hk >> 1, wk >> 1
+            hq, wq = hk >> 2, wk >> 2
+            if self._acc_f16:
+                add_task(f"s2:{hh}x{wh}x{bw.c_half}x{bw.c_main}", "s2", (bw.conv0_1, self._act_a, self._act_b, hh, wh, bw.c_half, bw.c_main))
+            if bw.convblocks and bw.convblocks[0].prelu is None:
+                c = bw.c_main
+                if (c % 32) == 0 and c >= 96:
+                    add_task(f"rcw:{hq}x{wq}x{c}", "rcw", (bw.convblocks[0], hq, wq, c))
+                elif self._acc_f16 and c in (32, 48, 64):
+                    add_task(f"rcs:{hq}x{wq}x{c}", "rcs", (bw.convblocks[0], hq, wq, c))
+
+        if self._acc_f16:
+            for k in range(self.spec.n_blocks - 1):
+                nxt_idx = k + 1
+                div_cur = self.spec.scales[k]
+                div_nxt = self.spec.scales[nxt_idx]
+                hb, wb = self._h_f // div_cur, self._w_f // div_cur
+                ht, wt = self._h_f // div_nxt, self._w_f // div_nxt
+                use_box = (wt < self._w_f) or (ht < self._h_f)
+                c_out0 = self._blk_w[nxt_idx].c_half
+                wkey = f"w0:c{self.spec.c_enc}:b{int(use_box)}:{ht}x{wt}x{c_out0}:f{self.spec.c_feat}"
+                add_task(wkey, "w0", (k, hb, wb, ht, wt, np.float32(float(div_cur)), np.float32(1.0 / float(div_nxt))))
+
+        # Fast path: analytical dispatch (0 ms)
+        if self._autotune_mode == "off":
+            for key, kind, meta in tasks:
+                if kind == "rcw":
+                    _lw, hq, wq, c = meta
+                    self._tactics[key] = _analytical_resconv_wide_tactic(
+                        hq, wq, c, self._sm_count,
+                        acc_f16=self._acc_f16, use_cuda_graph=self._use_cuda_graph_req,
+                    )
+                elif kind == "s2":
+                    _lw, _inb, _outb, ih, iw, cin, cout = meta
+                    self._tactics[key] = _analytical_conv_s2_tactic(
+                        ih, iw, cin, cout, self._sm_count, acc_f16=self._acc_f16
+                    )
+                else:
+                    self._tactics[key] = "f16" if self._acc_f16 else "f32"
+            return
+
+        # Check persistent cache first
+        missing: list[tuple[str, str, Any]] = []
+        for key, kind, meta in tasks:
+            cached = self._tactic_cache.get(key)
+            if cached is not None:
+                self._tactics[key] = cached
+            else:
+                missing.append((key, kind, meta))
+
+        if not missing:
+            return
+
+        # Zero newly allocated scratch buffers so timed kernels see finite inputs (no NaN/denormal distortion)
+        t0 = _time.perf_counter()
+        rt = self._rt
+        for buf in (
+            self._act_a, self._act_b, self._b0_in, self._splitk_ws,
+            self._img0_work_rgba, self._img1_work_rgba,
+            self._f0_p, self._f1_p, self._f0_pb, self._f1_pb,
+        ):
+            if buf is not None:
+                _check_rt(rt, rt.cudaMemsetAsync(buf.ptr, 0, buf.nbytes, stream_ptr), "zero autotune scratch")
+        for buf in self._b_out:
+            _check_rt(rt, rt.cudaMemsetAsync(buf.ptr, 0, buf.nbytes, stream_ptr), "zero autotune b_out")
+        for buf in self._fl_buf:
+            if buf is not None:
+                _check_rt(rt, rt.cudaMemsetAsync(buf.ptr, 0, buf.nbytes, stream_ptr), "zero autotune fl")
+        self._kmod.launch(
+            self._k_set_params, (1,), (1,),
+            (np.uint64(self._params_dev.ptr), np.uint64(0), np.float32(0.5), 0, 0),
+            stream_ptr,
+        )
+
+        # Wake GPU clocks out of idle P-state (~15 ms) so early candidates are not penalized
+        wake_bw = self._blk_w[-1]
+        wake_div = self.spec.scales[-1]
+        wake_hq, wake_wq = (self._h_f // wake_div) >> 2, (self._w_f // wake_div) >> 2
+        if wake_bw.convblocks:
+            t_wake = _time.perf_counter()
+            for _ in range(24):
+                self._launch_conv3x3_s1(
+                    wake_bw.convblocks[0], self._act_b, self._act_a,
+                    wake_hq, wake_wq, wake_bw.c_main, True, stream_ptr,
+                )
+            _check_rt(rt, rt.cudaStreamSynchronize(stream_ptr), "autotune clock wake")
+            while (_time.perf_counter() - t_wake) < 0.015:
+                for _ in range(16):
+                    self._launch_conv3x3_s1(
+                        wake_bw.convblocks[0], self._act_b, self._act_a,
+                        wake_hq, wake_wq, wake_bw.c_main, True, stream_ptr,
+                    )
+                _check_rt(rt, rt.cudaStreamSynchronize(stream_ptr), "autotune clock wake")
+
+        cap_stream = self._capture_stream if self._use_cuda_graph_req else 0
+        alpha = np.float32(self.spec.leaky_alpha)
+        for key, kind, meta in missing:
+            candidates: list[tuple[str, Any]] = []
+            if kind == "rcw":
+                lw, hq, wq, c = meta
+                if self._acc_f16:
+                    names = ["wide32"]
+                    if (c % 64) == 0:
+                        names.extend(["wide64_4x16", "wide64_8x16"])
+                    if (c % 48) == 0:
+                        names.append("wide48_8x16")
+                    if self._use_cuda_graph_req and self._splitk_ws is not None and c >= 128:
+                        n_k32 = c // 32
+                        base_ctas = ((wq + 15) // 16) * ((hq + 3) // 4) * n_k32
+                        if base_ctas < 4 * self._sm_count:
+                            for ks in range(2, min(4, n_k32 // 2) + 1):
+                                if (n_k32 % ks) == 0 and self._splitk_ws.nbytes >= ks * hq * wq * c * 2:
+                                    names.append(f"splitk_{ks}")
+                else:
+                    names = ["wide32"] + (["wide64"] if (c % 64) == 0 else [])
+                for name in names:
+                    candidates.append((
+                        name,
+                        lambda s, n=name, _lw=lw, _h=hq, _w=wq, _c=c: self._launch_resconv_wide_tactic(
+                            n, _lw, self._act_b, self._act_a, _h, _w, _c, True, s
+                        ),
+                    ))
+            elif kind == "rcs":
+                lw, hq, wq, c = meta
+                gx = (wq + 15) // 16
+                if c == 32:
+                    candidates = [
+                        ("f16", lambda s, _lw=lw, _h=hq, _w=wq, _gx=gx: self._tcmod.launch(
+                            self._k_resconv_32_f16, (_gx, (_h + 7) // 8), (128,),
+                            (self._act_b, _lw.w, _lw.b, self._act_a, _h, _w, alpha), s)),
+                        ("f32", lambda s, _lw=lw, _h=hq, _w=wq, _gx=gx: self._tcmod.launch(
+                            self._k_resconv_32, (_gx, (_h + 7) // 8), (256,),
+                            (self._act_b, _lw.w, _lw.b, self._act_a, _h, _w, alpha), s)),
+                    ]
+                elif c == 48:
+                    candidates = [
+                        ("f16", lambda s, _lw=lw, _h=hq, _w=wq, _gx=gx: self._tcmod.launch(
+                            self._k_resconv_48_f16, (_gx, (_h + 7) // 8), (192,),
+                            (self._act_b, _lw.w, _lw.b, self._act_a, _h, _w, alpha), s)),
+                        ("f32", lambda s, _lw=lw, _h=hq, _w=wq, _gx=gx: self._tcmod.launch(
+                            self._k_resconv_48, (_gx, (_h + 3) // 4), (192,),
+                            (self._act_b, _lw.w, _lw.b, self._act_a, _h, _w, alpha), s)),
+                    ]
+                elif c == 64:
+                    candidates = [
+                        ("f16", lambda s, _lw=lw, _h=hq, _w=wq, _gx=gx: self._tcmod.launch(
+                            self._k_resconv_64_f16, (_gx, (_h + 7) // 8), (256,),
+                            (self._act_b, _lw.w, _lw.b, self._act_a, _h, _w, alpha), s)),
+                        ("f32", lambda s, _lw=lw, _h=hq, _w=wq, _gx=gx: self._tcmod.launch(
+                            self._k_resconv_64, (_gx, (_h + 3) // 4), (256,),
+                            (self._act_b, _lw.w, _lw.b, self._act_a, _h, _w, alpha), s)),
+                    ]
+            elif kind == "s2":
+                lw, in_b, out_b, ih, iw, cin, cout = meta
+                names = ["f16", "f32"] if (cin, cout) in ((16, 32), (32, 48), (32, 64)) else ["f16_32", "f16_64", "f32_32"]
+                for name in names:
+                    candidates.append((
+                        name,
+                        lambda s, n=name, _lw=lw, _ib=in_b, _ob=out_b, _ih=ih, _iw=iw, _ci=cin, _co=cout: self._launch_conv3x3_s2_tactic(
+                            n, _lw, _ib, _ob, _ih, _iw, _ci, _co, s
+                        ),
+                    ))
+            elif kind == "w0":
+                k_idx, hb, wb, ht, wt, dfs, fls = meta
+                for name in ("f16", "f32"):
+                    candidates.append((
+                        name,
+                        lambda s, n=name, _k=k_idx, _hb=hb, _wb=wb, _ht=ht, _wt=wt, _d=dfs, _f=fls: self._launch_warp_conv0_tactic(
+                            n, _k, _hb, _wb, _ht, _wt, _d, _f, s
+                        ),
+                    ))
+
+            if candidates:
+                winner, _timings = benchmark_candidates(
+                    rt, stream_ptr, candidates, capture_stream=cap_stream
+                )
+                self._tactics[key] = winner
+                self._tactic_cache.set(key, winner)
+
+        _check_rt(rt, rt.cudaStreamSynchronize(stream_ptr), "sync after autotune")
+        self._tactic_cache.save()
+        self._last_autotune_ms = (_time.perf_counter() - t0) * 1000.0
 
     def _run_encode_tc(
         self,
@@ -1451,96 +1972,16 @@ class CudaFusedBackend(VfiBackend):
             div_nxt = self.spec.scales[nxt_idx]
             hb, wb = self._h_f // div_cur, self._w_f // div_cur
             ht, wt = self._h_f // div_nxt, self._w_f // div_nxt
-            oh, ow = ht >> 1, wt >> 1
-            fl_prev = np.uint64(0 if self._fl_buf[k] is None else self._fl_buf[k].ptr)
-            fl_next_buf = self._fl_buf[nxt_idx]
-            assert fl_next_buf is not None
-            fl_next = np.uint64(fl_next_buf.ptr)
             df_scale = np.float32(float(div_cur))
             fl_in_scale = np.float32(1.0 / float(div_nxt))
-
-            bw = self._blk_w[nxt_idx]
             use_box = (wt < self._w_f) or (ht < self._h_f)
-            c_out0 = bw.c_half
+            c_out0 = self._blk_w[nxt_idx].c_half
             if self._acc_f16:
-                blk_w = (320,)
-                if use_box:
-                    if c_out0 == 16:
-                        nt, fn = 1, self._k_warp_box_f16[1]
-                    elif c_out0 == 32:
-                        nt, fn = 2, self._k_warp_box_f16[2]
-                    elif c_out0 == 48:
-                        nt, fn = 3, self._k_warp_box_f16[3]
-                    elif c_out0 == 64:
-                        nt, fn = 4, self._k_warp_box_f16[4]
-                    elif c_out0 == 96:
-                        nt, fn = 6, self._k_warp_box_f16[6]
-                    else:
-                        nt, fn = 8, self._k_warp_box_f16[8]
-                else:
-                    if c_out0 == 16:
-                        nt, fn = 1, self._k_warp_nobox_f16[1]
-                    elif c_out0 == 32:
-                        nt, fn = 2, self._k_warp_nobox_f16[2]
-                    else:
-                        nt, fn = 4, self._k_warp_nobox_f16[4]
+                wkey = f"w0:c{c_enc}:b{int(use_box)}:{ht}x{wt}x{c_out0}:f{self.spec.c_feat}"
+                wtactic = self._tactics.get(wkey, "f16")
             else:
-                blk_w = (256,)
-                if use_box:
-                    if c_out0 == 16:
-                        nt, fn = 1, self._k_warp_box[1]
-                    elif c_out0 == 32:
-                        nt, fn = 2, self._k_warp_box[2]
-                    elif c_out0 == 48:
-                        nt, fn = 3, self._k_warp_box[3]
-                    else:
-                        nt, fn = 4, self._k_warp_box[4]
-                else:
-                    if c_out0 == 16:
-                        nt, fn = 1, self._k_warp_nobox[1]
-                    elif c_out0 == 32:
-                        nt, fn = 2, self._k_warp_nobox[2]
-                    else:
-                        nt, fn = 4, self._k_warp_nobox[4]
-
-            gz = (c_out0 + nt * 16 - 1) // (nt * 16)
-            grid_w = ((ow + 15) // 16, (oh + 3) // 4, gz)
-            prelu0 = np.uint64(0 if bw.conv0_0.prelu is None else bw.conv0_0.prelu.ptr)
-
-            if c_enc == 16:
-                assert self._f0_pb is not None and self._f1_pb is not None
-                self._tcmod.launch(
-                    fn,
-                    grid_w,
-                    blk_w,
-                    (
-                        self._img0_work_rgba, self._img1_work_rgba,
-                        self._f0_p, self._f0_pb, self._f1_p, self._f1_pb,
-                        fl_prev, self._b_out[k], p_ptr,
-                        bw.conv0_0.w, bw.conv0_0.b, prelu0,
-                        self._act_a, fl_next,
-                        self._h_f, self._w_f, hb, wb, ht, wt,
-                        c_out0, c_feat, df_scale, fl_in_scale, alpha,
-                    ),
-                    stream_ptr,
-                )
-            else:
-                self._tcmod.launch(
-                    fn,
-                    grid_w,
-                    blk_w,
-                    (
-                        self._img0_work_rgba, self._img1_work_rgba,
-                        self._f0_p, self._f1_p,
-                        fl_prev, self._b_out[k], p_ptr,
-                        bw.conv0_0.w, bw.conv0_0.b, prelu0,
-                        self._act_a, fl_next,
-                        self._h_f, self._w_f, hb, wb, ht, wt,
-                        c_out0, c_feat, df_scale, fl_in_scale, alpha,
-                    ),
-                    stream_ptr,
-                )
-
+                wtactic = "f32"
+            self._launch_warp_conv0_tactic(wtactic, k, hb, wb, ht, wt, df_scale, fl_in_scale, stream_ptr)
             self._run_block_body(nxt_idx, ht, wt, stream_ptr)
 
         # --- Final warp & blend (reuses battle-tested FP32-coord kernel!) ---

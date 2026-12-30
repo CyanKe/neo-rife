@@ -21,6 +21,7 @@ def create_backend(
     cache_dir: str | Path | None = None,
     use_cuda_graph: bool = True,
     acc_mode: str | None = None,
+    autotune: bool | str | None = None,
 ) -> VfiBackend:
     """Create the appropriate hardware backend for the current platform.
 
@@ -47,6 +48,7 @@ def create_backend(
                     cache_dir=cache_dir,
                     use_cuda_graph=use_cuda_graph,
                     acc_mode=acc_mode,
+                    autotune=autotune,
                 )
             except (FusedUnsupportedError, FileNotFoundError) as exc:
                 # Re-raise if the weight file itself does not exist; fall back if fatbin or arch/model unsupported
@@ -64,6 +66,7 @@ def create_backend(
             cache_dir=cache_dir,
             use_cuda_graph=use_cuda_graph,
             acc_mode=acc_mode,
+            autotune=autotune,
         )
 
     if choice in ("cuda", "trt", "cuda_trt", "tensorrt"):

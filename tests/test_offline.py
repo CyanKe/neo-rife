@@ -455,18 +455,73 @@ class TestCudaFusedOffline(unittest.TestCase):
             self.assertEqual(_resolve_acc_mode(None), "fp32")
             self.assertEqual(_resolve_acc_mode("fp16"), "fp16")
 
-        # RTX 5070 Ti (46 SMs) at 1080p: b0 (17x30 C=192) -> ks=3, b1 (34x60 C=128) -> ks=2, b2 -> ks=1
+        # RTX 5070 Ti (46 SMs) & L4 (58 SMs) at 1080p: b0 (17x30 C=192) -> ks=3, b1 (34x60 C=128) -> ks=2, b2 -> ks=1
         self.assertEqual(_select_resconv_ksplit(17, 30, 192, 46), 3)
+        self.assertEqual(_select_resconv_ksplit(17, 30, 192, 58), 3)  # L4: never over-splits to ks=6 (chunks >= 2)
         self.assertEqual(_select_resconv_ksplit(34, 60, 128, 46), 2)
         self.assertEqual(_select_resconv_ksplit(68, 120, 96, 46), 1)
         # Disabled when fp32 or without CUDA Graph
         self.assertEqual(_select_resconv_ksplit(17, 30, 192, 46, acc_f16=False), 1)
         self.assertEqual(_select_resconv_ksplit(17, 30, 192, 46, use_cuda_graph=False), 1)
-        # Scales automatically to high-SM GPUs (e.g. RTX 5090 170 SMs, 200+ SMs)
-        self.assertEqual(_select_resconv_ksplit(17, 30, 192, 170), 6)
-        self.assertEqual(_select_resconv_ksplit(34, 60, 128, 170), 4)
-        self.assertEqual(_select_resconv_ksplit(68, 120, 96, 170), 1)
-        self.assertEqual(_select_resconv_ksplit(68, 120, 96, 200), 3)
+        # High-SM GPUs (A100 108 SMs, H100 132 SMs, G4 188 SMs): respects ks <= 4 and chunks_per_cta >= 2
+        self.assertEqual(_select_resconv_ksplit(17, 30, 192, 188), 3)
+        self.assertEqual(_select_resconv_ksplit(34, 60, 128, 188), 2)
+        self.assertEqual(_select_resconv_ksplit(17, 30, 384, 188), 4)
+        self.assertEqual(_select_resconv_ksplit(68, 120, 96, 200), 1)
+
+    def test_v4_autotune_cache_and_analytical_tactics(self):
+        from unittest import mock
+        from neo_rife.backends._tactics import (
+            TacticCache,
+            fatbin_fingerprint,
+            make_device_key,
+            resolve_autotune_mode,
+        )
+        from neo_rife.backends.cuda_fused import (
+            _analytical_conv_s2_tactic,
+            _analytical_resconv_wide_tactic,
+        )
+
+        with mock.patch.dict(os.environ, {}, clear=False):
+            os.environ.pop("NEO_RIFE_AUTOTUNE", None)
+            self.assertEqual(resolve_autotune_mode(None), "auto")
+            self.assertEqual(resolve_autotune_mode(True), "auto")
+            self.assertEqual(resolve_autotune_mode(False), "off")
+            self.assertEqual(resolve_autotune_mode("off"), "off")
+            self.assertEqual(resolve_autotune_mode("force"), "force")
+            with self.assertRaises(ValueError):
+                resolve_autotune_mode("bogus")
+
+        with mock.patch.dict(os.environ, {"NEO_RIFE_AUTOTUNE": "0"}):
+            self.assertEqual(resolve_autotune_mode(None), "off")
+            self.assertEqual(resolve_autotune_mode("auto"), "auto")
+
+        # Analytical Roofline dispatch adapts cleanly across L4 (58 SMs) vs G4 (188 SMs)
+        self.assertEqual(_analytical_resconv_wide_tactic(136, 240, 128, 58), "wide64_8x16")
+        self.assertEqual(_analytical_resconv_wide_tactic(136, 240, 96, 58), "wide48_8x16")
+        self.assertEqual(_analytical_resconv_wide_tactic(17, 30, 192, 58), "splitk_3")
+        self.assertEqual(_analytical_resconv_wide_tactic(136, 240, 128, 58, acc_f16=False), "wide32")
+        self.assertEqual(_analytical_conv_s2_tactic(34, 60, 96, 192, 58), "f16_32")
+        self.assertEqual(_analytical_conv_s2_tactic(272, 480, 64, 128, 58), "f16_64")
+        self.assertEqual(_analytical_conv_s2_tactic(272, 480, 32, 64, 58, acc_f16=False), "f32")
+
+        # Persistent TacticCache roundtrip & automatic fatbin-upgrade invalidation
+        dev = {"name": "NVIDIA L4", "sm": (8, 9), "sm_count": 58, "driver_version": 13000}
+        k1 = make_device_key(dev, fatbin_fingerprint(b"fatbin_v4"), "fp16", True)
+        k2 = make_device_key(dev, fatbin_fingerprint(b"fatbin_v5"), "fp16", True)
+        self.assertNotEqual(k1, k2)
+        with tempfile.TemporaryDirectory() as tmp:
+            cp = Path(tmp) / "tactics_v4.json"
+            c1 = TacticCache(cp, k1)
+            self.assertIsNone(c1.get("rcw:136x240x128"))
+            c1.set("rcw:136x240x128", "wide64_8x16")
+            self.assertTrue(c1.save())
+            c1_reload = TacticCache(cp, k1)
+            self.assertEqual(c1_reload.get("rcw:136x240x128"), "wide64_8x16")
+            c2 = TacticCache(cp, k2)
+            self.assertIsNone(c2.get("rcw:136x240x128"))
+            c1_force = TacticCache(cp, k1, ignore_existing=True)
+            self.assertIsNone(c1_force.get("rcw:136x240x128"))
 
 
 class TestRootComfyImport(unittest.TestCase):

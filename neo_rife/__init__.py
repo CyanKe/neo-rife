@@ -51,6 +51,7 @@ class NeoRife:
         cache_dir: str | Path | None = None,
         use_cuda_graph: bool = True,
         acc_mode: str | None = None,
+        autotune: bool | str | None = None,
     ):
         self.weights_path = Path(weights_path).expanduser().resolve()
         self._backend: VfiBackend = create_backend(
@@ -61,6 +62,7 @@ class NeoRife:
             cache_dir=cache_dir,
             use_cuda_graph=use_cuda_graph,
             acc_mode=acc_mode,
+            autotune=autotune,
         )
 
     @property
