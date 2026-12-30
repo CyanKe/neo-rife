@@ -129,15 +129,17 @@ MATERIALS = [
 
 BACKENDS = [
     {"id": "neo_rife_fused", "hardware": "5070ti", "name": "NeonRIFE v0.5.1 (Fused TC)", "group": "nvidia"},
+    {"id": "tas_kernel", "hardware": "5070ti", "name": "TAS 3.2 FP16 (0.8.0)", "group": "nvidia"},
+    {"id": "tas_int8", "hardware": "5070ti", "name": "TAS 3.2 INT8 (0.8.0)", "group": "nvidia"},
     {"id": "neo_rife", "hardware": "5070ti", "name": "NeonRIFE v0.2.0 (TRT)", "group": "nvidia"},
-    {"id": "tas_kernel", "hardware": "5070ti", "name": "TAS 3.2 (tas-kernels 0.8.0)", "group": "nvidia"},
     {"id": "torch_fp16", "hardware": "5070ti", "name": "PyTorch FP16", "group": "nvidia"},
     {"id": "vsmlrt", "hardware": "5070ti", "name": "vs-mlrt", "group": "nvidia"},
 
     {"id": "neo_rife_fused", "hardware": "l4", "name": "NeonRIFE v0.5.1 (Fused TC)", "group": "nvidia"},
-    {"id": "neo_rife", "hardware": "l4", "name": "NeonRIFE v0.2.0 (TRT)", "group": "nvidia"},
-    {"id": "tas_kernel", "hardware": "l4", "name": "TAS 3.3 (tas-kernels 0.9.0)", "group": "nvidia"},
+    {"id": "tas_kernel", "hardware": "l4", "name": "TAS 3.3 FP16 (0.9.0)", "group": "nvidia"},
+    {"id": "tas_int8", "hardware": "l4", "name": "TAS 3.3 INT8 (0.9.0)", "group": "nvidia"},
     {"id": "libaji_cuda", "hardware": "l4", "name": "libaji v0.35.1", "group": "nvidia"},
+    {"id": "neo_rife", "hardware": "l4", "name": "NeonRIFE v0.2.0 (TRT)", "group": "nvidia"},
     {"id": "torch_fp16", "hardware": "l4", "name": "PyTorch FP16", "group": "nvidia"},
 
     {"id": "neo_rife_fused", "hardware": "a100", "name": "NeonRIFE v0.5.0 (Fused TC)", "group": "nvidia"},
@@ -164,7 +166,8 @@ BACKENDS = [
 BACKEND_NOTES = {
     "neo_rife_fused": "零 TRT / 零 PyTorch 预编译 6 架构（sm_75–sm_120）Tensor Core 原生融合后端（v0.5.0/v0.5.1：1/2 Mipmap + 零拷贝终局流 + 零编译 Micro-Autotuner，默认 acc_mode=fp16）。",
     "neo_rife": "NeonRIFE v0.2.0 双 Profile 动态 TensorRT FP16 后端。",
-    "tas_kernel": "闭源（仅 sm_80+，RTX 2060 Laptop / Tesla T4 不支持）；RTX 5070 Ti Laptop 为 TAS 3.2 (tas-kernels 0.8.0)，L4 / A100 为 TAS 3.3 (tas-kernels 0.9.0)。",
+    "tas_kernel": "闭源 FP16（仅 sm_80+，RTX 2060 Laptop / Tesla T4 不支持）；RTX 5070 Ti Laptop 为 TAS 3.2 (tas-kernels 0.8.0)，L4 / A100 为 TAS 3.3 (tas-kernels 0.9.0)。",
+    "tas_int8": "闭源 INT8 量化版（仅 4.26 模型、仅 sm_80+）；RTX 5070 Ti Laptop 为 TAS 3.2 INT8，L4 为 TAS 3.3 INT8（纯延迟与能效实测，未跑全量画质集）。",
     "libaji_cuda": "AnimeJaNai-Inference v0.35.1 原生 CUDA RIFE（aji_infer_rife_ids 顺序 1× encode 口径；仅 sm_80+，T4 sm_75 实测失败）。",
     "torch_fp16": "PyTorch FP16 基线。",
     "vsmlrt": "AmusementClub/vs-mlrt（VapourSynth + TensorRT）。",
@@ -178,7 +181,7 @@ STATIC_FIELDS = [
     "seq_ms_std", "synth_ms", "timing_iters", "timing_warmup", "timing_frames_pool",
     "vmaf", "vmaf_harmonic_mean", "vmaf_min", "vmaf_max", "vmaf_model", "vmaf_model_rule",
     "vmaf_engine", "psnr_db", "ssim", "peak_mem_mib", "baseline_mem_mib",
-    "vram_delta_mib", "avg_power_w", "energy_mj_per_frame", "pairs", "pairs_full", "pairs_100",
+    "vram_delta_mib", "avg_power_w", "energy_mj_per_frame", "frames_per_joule", "avg_clk_gr_mhz", "pairs", "pairs_full", "pairs_100",
     "clips_evaluated", "full", "first_100", "total_triplets", "scenes_evaluated",
     "width", "height", "scale", "timing_resolution",
     "easy_psnr_db", "medium_psnr_db", "hard_psnr_db", "extreme_psnr_db",
@@ -585,7 +588,7 @@ def main(argv: list[str] | None = None) -> int:
             rkey = v5_mat_to_res.get(rmat)
             if not rkey:
                 continue
-            seq_val = p95_val = syn_val = None
+            seq_val = p95_val = syn_val = pwr_val = mj_val = clk_val = None
             if rkey == "1080p" and rmod in r1080 and r1080[rmod].get("status") == "ok":
                 fa = r1080[rmod].get("v5_f16_auto", {})
                 sg = fa.get("seq_gpu", {})
@@ -594,6 +597,16 @@ def main(argv: list[str] | None = None) -> int:
                     p95_val = float(sg["p95_ms"]) if _num(sg.get("p95_ms")) else None
                     sy = fa.get("synth_gpu", {})
                     syn_val = float(sy["median_ms"]) if _num(sy.get("median_ms")) else None
+                    tel = fa.get("telemetry", {})
+                    if isinstance(tel, dict) and (tel.get("n_samples") or 0) >= 2:
+                        if _num(tel.get("avg_power_w")):
+                            pwr_val = float(tel["avg_power_w"])
+                        if _num(tel.get("avg_clk_gr_mhz")):
+                            clk_val = float(tel["avg_clk_gr_mhz"])
+                        if _num(fa.get("energy_mj_per_frame")):
+                            mj_val = float(fa["energy_mj_per_frame"])
+                        elif pwr_val is not None:
+                            mj_val = round(pwr_val * seq_val, 2)
             elif rmod in mr_map and isinstance(mr_map[rmod], dict):
                 auto_mr = mr_map[rmod].get("auto", {}).get(rkey, {})
                 if _num(auto_mr.get("seq_gpu_median_ms")):
@@ -607,6 +620,12 @@ def main(argv: list[str] | None = None) -> int:
                 rec["seq_ms_p95"] = p95_val
             if syn_val is not None:
                 rec["synth_ms"] = syn_val
+            if pwr_val is not None:
+                rec["avg_power_w"] = round(pwr_val, 2)
+            if mj_val is not None:
+                rec["energy_mj_per_frame"] = round(mj_val, 2)
+            if clk_val is not None:
+                rec["avg_clk_gr_mhz"] = round(clk_val, 1)
             rec["measured_at"] = v5.get("measured_at") or rec.get("measured_at")
             rec["timing_source"] = f"v5_{hw}.json (16dd5e4, acc_mode=fp16, autotune=auto)"
             if rmat == "xiph_4k":
@@ -632,6 +651,7 @@ def main(argv: list[str] | None = None) -> int:
     interleaved_be_map = {
         "neon_f16": "neo_rife_fused",
         "tas_fp16": "tas_kernel",
+        "tas_int8": "tas_int8",
         "libaji_cuda": "libaji_cuda",
     }
     for hw, fname in (("5070ti", "final_5070ti_interleaved.json"), ("l4", "final_l4_interleaved.json")):
@@ -658,19 +678,25 @@ def main(argv: list[str] | None = None) -> int:
                     p95_v = float(sg["p95_ms"]) if _num(sg.get("p95_ms")) else None
                     syn_v = float(sy["median_ms"]) if _num(sy.get("median_ms")) else None
                     pwr_v = float(tel["avg_power_w"]) if _num(tel.get("avg_power_w")) else None
+                    clk_v = float(tel["avg_clk_gr_mhz"]) if _num(tel.get("avg_clk_gr_mhz")) else None
                     mj_v = float(brec["energy_mj_per_frame"]) if _num(brec.get("energy_mj_per_frame")) else None
                     tsrc = f"{fname} ({head_tag}, 3-round A/B/A/B interleaved, 50ms NVML)"
 
                     existing = merged.get((hw, dst_be, rmat, rmod))
-                    if rmat == "xiph_4k":
-                        merged[(hw, dst_be, rmat, rmod)] = _make_latency_rec(
+                    if rmat == "xiph_4k" or dst_be == "tas_int8":
+                        rec_il = _make_latency_rec(
                             hw, dst_be, rmat, rmod,
-                            seq_ms=seq_v, scale=1.0, width=rw, height=rh,
+                            seq_ms=seq_v, scale=rsc, width=rw, height=rh,
                             timing_source=tsrc,
-                            note=f"{hw.upper()} v0.5.1 3 轮同进程交错原生 4K (scale=1.0) 纯延迟实测；严格不复制 scale=0.5 画质",
+                            note=(f"{hw.upper()} v0.5.1 3 轮同进程交错原生 4K (scale=1.0) 纯延迟与能效实测；严格不复制 scale=0.5 画质"
+                                  if rmat == "xiph_4k" else
+                                  f"{hw.upper()} TAS INT8 3 轮同进程交错 {rtag} 纯延迟与能效实测（50 ms NVML；未跑全集画质）"),
                             measured_at=meas_at, p95_ms=p95_v, synth_ms=syn_v,
                             avg_power_w=pwr_v, energy_mj=mj_v,
                         )
+                        if clk_v is not None:
+                            rec_il["avg_clk_gr_mhz"] = round(clk_v, 1)
+                        merged[(hw, dst_be, rmat, rmod)] = rec_il
                         cnt_il += 1
                     elif existing is not None and existing.get("status") == "ok" and not existing.get("latency_only"):
                         existing["seq_ms"] = round(seq_v, 3)
@@ -683,19 +709,24 @@ def main(argv: list[str] | None = None) -> int:
                             existing["avg_power_w"] = round(pwr_v, 2)
                         if mj_v is not None:
                             existing["energy_mj_per_frame"] = round(mj_v, 2)
+                        if clk_v is not None:
+                            existing["avg_clk_gr_mhz"] = round(clk_v, 1)
                         existing["measured_at"] = meas_at or existing.get("measured_at")
                         existing["timing_source"] = tsrc
                         cnt_il += 1
                     else:
                         # No full-dataset quality sweep for this (hw, rmat) -> emit strictly latency_only
-                        merged[(hw, dst_be, rmat, rmod)] = _make_latency_rec(
+                        rec_il = _make_latency_rec(
                             hw, dst_be, rmat, rmod,
                             seq_ms=seq_v, scale=rsc, width=rw, height=rh,
                             timing_source=tsrc,
-                            note=f"{hw.upper()} v0.5.1 3 轮同进程交错 {rtag} 纯延迟实测（50 ms NVML 遥测）",
+                            note=f"{hw.upper()} v0.5.1 3 轮同进程交错 {rtag} 纯延迟与能效实测（50 ms NVML 遥测）",
                             measured_at=meas_at, p95_ms=p95_v, synth_ms=syn_v,
                             avg_power_w=pwr_v, energy_mj=mj_v,
                         )
+                        if clk_v is not None:
+                            rec_il["avg_clk_gr_mhz"] = round(clk_v, 1)
+                        merged[(hw, dst_be, rmat, rmod)] = rec_il
                         cnt_il += 1
         sources.append({
             "file": fname, "stage": "v051_final_interleaved", "backend": "multi",
@@ -749,7 +780,7 @@ def main(argv: list[str] | None = None) -> int:
         for rmat, rkey in v5_mat_to_res.items():
             cand_models = list(a100_v5.get("results_1080p", {}).keys()) if rkey == "1080p" else list(a100_v5.get("multires", {}).keys())
             for rmod in cand_models:
-                seq_val = p95_val = syn_val = None
+                seq_val = p95_val = syn_val = pwr_val = mj_val = clk_val = None
                 if rkey == "1080p":
                     d = a100_v5["results_1080p"].get(rmod, {})
                     if d.get("status") != "ok":
@@ -758,6 +789,14 @@ def main(argv: list[str] | None = None) -> int:
                     seq_val = float(fa["seq_gpu"]["median_ms"])
                     p95_val = float(fa["seq_gpu"]["p95_ms"])
                     syn_val = float(fa["synth_gpu"]["median_ms"])
+                    tel = fa.get("telemetry", {})
+                    if isinstance(tel, dict) and (tel.get("n_samples") or 0) >= 2:
+                        if _num(tel.get("avg_power_w")):
+                            pwr_val = float(tel["avg_power_w"])
+                        if _num(tel.get("avg_clk_gr_mhz")):
+                            clk_val = float(tel["avg_clk_gr_mhz"])
+                        if _num(fa.get("energy_mj_per_frame")):
+                            mj_val = float(fa["energy_mj_per_frame"])
                 else:
                     am = a100_v5["multires"].get(rmod, {}).get("auto", {}).get(rkey, {})
                     if not _num(am.get("seq_gpu_median_ms")):
@@ -790,6 +829,12 @@ def main(argv: list[str] | None = None) -> int:
                     rec["seq_ms_p95"] = p95_val
                 if syn_val is not None:
                     rec["synth_ms"] = syn_val
+                if pwr_val is not None:
+                    rec["avg_power_w"] = round(pwr_val, 2)
+                if mj_val is not None:
+                    rec["energy_mj_per_frame"] = round(mj_val, 2)
+                if clk_val is not None:
+                    rec["avg_clk_gr_mhz"] = round(clk_val, 1)
                 rec["measured_at"] = a100_v5.get("measured_at")
                 rec["timing_source"] = "v5_a100.json (16dd5e4, A100 1410 MHz, acc_mode=fp16, autotune=auto)"
                 rec["quality_measured"] = False
@@ -827,13 +872,20 @@ def main(argv: list[str] | None = None) -> int:
         # libaji v0.35.1 on A100
         for rmat, rkey in (("live_action", "1080p"), ("davis90", "480p"), ("snu_film", "720p"), ("xiph_2k", "2k"), ("xiph_4k", "4k")):
             for rmod in list(a100_lib_mr.keys()) if rkey != "1080p" else list(a100_lib_1080.keys()):
-                seq_val = syn_val = None
+                seq_val = syn_val = pwr_val = mj_val = clk_val = None
                 if rkey == "1080p":
                     row = a100_lib_1080.get(rmod, {})
                     if row.get("status") != "ok":
                         continue
                     seq_val = float(row["seq_gpu"]["median_ms"])
                     syn_val = float(row["synth_gpu"]["median_ms"])
+                    tel = row.get("telemetry", {})
+                    if isinstance(tel, dict) and _num(tel.get("avg_power_w")):
+                        pwr_val = float(tel["avg_power_w"])
+                    if isinstance(tel, dict) and _num(tel.get("avg_clk_gr_mhz")):
+                        clk_val = float(tel["avg_clk_gr_mhz"])
+                    if _num(row.get("energy_mj_per_frame")):
+                        mj_val = float(row["energy_mj_per_frame"])
                 else:
                     row = a100_lib_mr.get(rmod, {}).get(rkey, {})
                     if row.get("status") != "ok" or not _num(row.get("seq_gpu_ms")):
@@ -864,6 +916,12 @@ def main(argv: list[str] | None = None) -> int:
                 rec["seq_ms_median"] = seq_val
                 if syn_val is not None:
                     rec["synth_ms"] = syn_val
+                if pwr_val is not None:
+                    rec["avg_power_w"] = round(pwr_val, 2)
+                if mj_val is not None:
+                    rec["energy_mj_per_frame"] = round(mj_val, 2)
+                if clk_val is not None:
+                    rec["avg_clk_gr_mhz"] = round(clk_val, 1)
                 rec["measured_at"] = a100_lib.get("measured_at")
                 rec["timing_source"] = "v4_a100_libaji.json (libaji v0.35.1 native CUDA, A100 1410 MHz)"
                 rec["quality_measured"] = False
@@ -984,16 +1042,22 @@ def main(argv: list[str] | None = None) -> int:
                 continue
             sg = tr["seq_gpu"]
             tel = tr.get("telemetry", {})
-            merged[(hw_id, "torch_fp16", "live_action", rmod)] = _make_latency_rec(
+            pwr_t = float(tel["avg_power_w"]) if isinstance(tel, dict) and _num(tel.get("avg_power_w")) else None
+            mj_t = float(tr["energy_mj_per_frame"]) if _num(tr.get("energy_mj_per_frame")) else (round(pwr_t * float(sg["median_ms"]), 2) if pwr_t is not None else None)
+            rec_t = _make_latency_rec(
                 hw_id, "torch_fp16", "live_action", rmod,
                 seq_ms=sg["median_ms"], scale=1.0, width=1920, height=1080,
                 timing_source=f"{torch_file} (same-machine PyTorch FP16)",
-                note=f"{label_hw} 同机 PyTorch FP16 1080p 纯延迟基线",
+                note=f"{label_hw} 同机 PyTorch FP16 1080p 纯延迟与能效基线",
                 measured_at=meas_at,
                 p95_ms=sg.get("p95_ms"),
                 peak_mem_mib=tel.get("peak_mem_mib"),
-                avg_power_w=tel.get("avg_power_w"),
+                avg_power_w=pwr_t,
+                energy_mj=mj_t,
             )
+            if isinstance(tel, dict) and _num(tel.get("avg_clk_gr_mhz")):
+                rec_t["avg_clk_gr_mhz"] = round(float(tel["avg_clk_gr_mhz"]), 1)
+            merged[(hw_id, "torch_fp16", "live_action", rmod)] = rec_t
             added_sm75 += 1
 
         sources.append({
@@ -1108,6 +1172,12 @@ def main(argv: list[str] | None = None) -> int:
             "file": "derived_macro_mean", "stage": "mean", "backend": "all",
             "hardware": "5070ti+l4+a100", "material": "mean", "records": mean_added, "ok": mean_added,
         })
+
+    # Derive physical energy efficiency (frames/J = 1000 / mJ_per_frame = FPS / W) on all records with valid energy_mj_per_frame
+    for r in merged.values():
+        mj = r.get("energy_mj_per_frame")
+        if _num(mj) and float(mj) > 0:
+            r["frames_per_joule"] = round(1000.0 / float(mj), 3)
 
     # Post-merge full validation across ALL records (including latency-only & sm_75 & M3)
     for k, r in merged.items():

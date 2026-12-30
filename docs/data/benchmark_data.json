@@ -1,6 +1,6 @@
 {
   "schema": 2,
-  "generated_at": "2026-12-30T13:06:49.041790+00:00",
+  "generated_at": "2026-12-30T13:27:09.788573+00:00",
   "sources": [
     {
       "file": "davis90_5070ti_neo_rife.json",
@@ -224,8 +224,8 @@
       "backend": "multi",
       "hardware": "5070ti",
       "material": "1080p+4k",
-      "records": 24,
-      "ok": 24
+      "records": 27,
+      "ok": 27
     },
     {
       "file": "final_l4_interleaved.json",
@@ -233,8 +233,8 @@
       "backend": "multi",
       "hardware": "l4",
       "material": "1080p+4k",
-      "records": 32,
-      "ok": 32
+      "records": 35,
+      "ok": 35
     },
     {
       "file": "v051_mip2_quality.json",
@@ -474,16 +474,23 @@
       "measured": true
     },
     {
-      "id": "neo_rife",
+      "id": "tas_kernel",
       "hardware": "5070ti",
-      "name": "NeonRIFE v0.2.0 (TRT)",
+      "name": "TAS 3.2 FP16 (0.8.0)",
       "group": "nvidia",
       "measured": true
     },
     {
-      "id": "tas_kernel",
+      "id": "tas_int8",
       "hardware": "5070ti",
-      "name": "TAS 3.2 (tas-kernels 0.8.0)",
+      "name": "TAS 3.2 INT8 (0.8.0)",
+      "group": "nvidia",
+      "measured": true
+    },
+    {
+      "id": "neo_rife",
+      "hardware": "5070ti",
+      "name": "NeonRIFE v0.2.0 (TRT)",
       "group": "nvidia",
       "measured": true
     },
@@ -509,16 +516,16 @@
       "measured": true
     },
     {
-      "id": "neo_rife",
+      "id": "tas_kernel",
       "hardware": "l4",
-      "name": "NeonRIFE v0.2.0 (TRT)",
+      "name": "TAS 3.3 FP16 (0.9.0)",
       "group": "nvidia",
       "measured": true
     },
     {
-      "id": "tas_kernel",
+      "id": "tas_int8",
       "hardware": "l4",
-      "name": "TAS 3.3 (tas-kernels 0.9.0)",
+      "name": "TAS 3.3 INT8 (0.9.0)",
       "group": "nvidia",
       "measured": true
     },
@@ -526,6 +533,13 @@
       "id": "libaji_cuda",
       "hardware": "l4",
       "name": "libaji v0.35.1",
+      "group": "nvidia",
+      "measured": true
+    },
+    {
+      "id": "neo_rife",
+      "hardware": "l4",
+      "name": "NeonRIFE v0.2.0 (TRT)",
       "group": "nvidia",
       "measured": true
     },
@@ -660,7 +674,8 @@
   "backend_notes": {
     "neo_rife_fused": "零 TRT / 零 PyTorch 预编译 6 架构（sm_75–sm_120）Tensor Core 原生融合后端（v0.5.0/v0.5.1：1/2 Mipmap + 零拷贝终局流 + 零编译 Micro-Autotuner，默认 acc_mode=fp16）。",
     "neo_rife": "NeonRIFE v0.2.0 双 Profile 动态 TensorRT FP16 后端。",
-    "tas_kernel": "闭源（仅 sm_80+，RTX 2060 Laptop / Tesla T4 不支持）；RTX 5070 Ti Laptop 为 TAS 3.2 (tas-kernels 0.8.0)，L4 / A100 为 TAS 3.3 (tas-kernels 0.9.0)。",
+    "tas_kernel": "闭源 FP16（仅 sm_80+，RTX 2060 Laptop / Tesla T4 不支持）；RTX 5070 Ti Laptop 为 TAS 3.2 (tas-kernels 0.8.0)，L4 / A100 为 TAS 3.3 (tas-kernels 0.9.0)。",
+    "tas_int8": "闭源 INT8 量化版（仅 4.26 模型、仅 sm_80+）；RTX 5070 Ti Laptop 为 TAS 3.2 INT8，L4 为 TAS 3.3 INT8（纯延迟与能效实测，未跑全量画质集）。",
     "libaji_cuda": "AnimeJaNai-Inference v0.35.1 原生 CUDA RIFE（aji_infer_rife_ids 顺序 1× encode 口径；仅 sm_80+，T4 sm_75 实测失败）。",
     "torch_fp16": "PyTorch FP16 基线。",
     "vsmlrt": "AmusementClub/vs-mlrt（VapourSynth + TensorRT）。",
@@ -3671,7 +3686,9 @@
       "latency_only": false,
       "quality_ref": "NeonRIFE v0.5.1 (2f8e916, NEON_RIFE_COARSE_MIP=1) 本后端同集 449 对实测画质 + 3 轮同进程交错延迟",
       "parity_note": "NeonRIFE v0.5.1 (2f8e916, NEON_RIFE_COARSE_MIP=1) 本后端同集 449 对实测画质 + 3 轮同进程交错延迟",
-      "energy_mj_per_frame": 351.69
+      "energy_mj_per_frame": 351.69,
+      "avg_clk_gr_mhz": 2464.1,
+      "frames_per_joule": 2.843
     },
     {
       "hardware": "5070ti",
@@ -3751,7 +3768,7 @@
       "peak_mem_mib": 4554.0,
       "baseline_mem_mib": 3358.0,
       "vram_delta_mib": 1289.0,
-      "avg_power_w": 57.51,
+      "avg_power_w": 175.98,
       "pairs": 449,
       "encode_hits_after_quality": 448,
       "encode_runs_after_quality": 450,
@@ -3765,7 +3782,10 @@
       "quality_measured": false,
       "latency_only": false,
       "quality_ref": "延迟实测 (NeonRIFE v0.5.0 16dd5e4)；纵轴引用同权重同尺度 TRT 基线参考（核心 4 模型 v0.5.1 mip2 实测见 v051_mip2_quality.md）",
-      "parity_note": "延迟实测 (NeonRIFE v0.5.0 16dd5e4)；纵轴引用同权重同尺度 TRT 基线参考（核心 4 模型 v0.5.1 mip2 实测见 v051_mip2_quality.md）"
+      "parity_note": "延迟实测 (NeonRIFE v0.5.0 16dd5e4)；纵轴引用同权重同尺度 TRT 基线参考（核心 4 模型 v0.5.1 mip2 实测见 v051_mip2_quality.md）",
+      "energy_mj_per_frame": 664.68,
+      "avg_clk_gr_mhz": 2399.7,
+      "frames_per_joule": 1.504
     },
     {
       "hardware": "5070ti",
@@ -3892,7 +3912,7 @@
       "peak_mem_mib": 4327.0,
       "baseline_mem_mib": 3799.0,
       "vram_delta_mib": 857.0,
-      "avg_power_w": 44.64,
+      "avg_power_w": 151.19,
       "pairs": 449,
       "encode_hits_after_quality": 448,
       "encode_runs_after_quality": 450,
@@ -3906,7 +3926,10 @@
       "quality_measured": false,
       "latency_only": false,
       "quality_ref": "延迟实测 (NeonRIFE v0.5.0 16dd5e4)；纵轴引用同权重同尺度 TRT 基线参考（核心 4 模型 v0.5.1 mip2 实测见 v051_mip2_quality.md）",
-      "parity_note": "延迟实测 (NeonRIFE v0.5.0 16dd5e4)；纵轴引用同权重同尺度 TRT 基线参考（核心 4 模型 v0.5.1 mip2 实测见 v051_mip2_quality.md）"
+      "parity_note": "延迟实测 (NeonRIFE v0.5.0 16dd5e4)；纵轴引用同权重同尺度 TRT 基线参考（核心 4 模型 v0.5.1 mip2 实测见 v051_mip2_quality.md）",
+      "energy_mj_per_frame": 354.54,
+      "avg_clk_gr_mhz": 2399.5,
+      "frames_per_joule": 2.821
     },
     {
       "hardware": "5070ti",
@@ -3954,7 +3977,9 @@
       "latency_only": false,
       "quality_ref": "NeonRIFE v0.5.1 (2f8e916, NEON_RIFE_COARSE_MIP=1) 本后端同集 449 对实测画质 + 3 轮同进程交错延迟",
       "parity_note": "NeonRIFE v0.5.1 (2f8e916, NEON_RIFE_COARSE_MIP=1) 本后端同集 449 对实测画质 + 3 轮同进程交错延迟",
-      "energy_mj_per_frame": 325.23
+      "energy_mj_per_frame": 325.23,
+      "avg_clk_gr_mhz": 2496.1,
+      "frames_per_joule": 3.075
     },
     {
       "hardware": "5070ti",
@@ -3987,7 +4012,7 @@
       "peak_mem_mib": 4535.0,
       "baseline_mem_mib": 2953.0,
       "vram_delta_mib": 1279.0,
-      "avg_power_w": 58.44,
+      "avg_power_w": 176.02,
       "pairs": 449,
       "encode_hits_after_quality": 448,
       "encode_runs_after_quality": 450,
@@ -4001,7 +4026,10 @@
       "quality_measured": false,
       "latency_only": false,
       "quality_ref": "延迟实测 (NeonRIFE v0.5.0 16dd5e4)；纵轴引用同权重同尺度 TRT 基线参考（核心 4 模型 v0.5.1 mip2 实测见 v051_mip2_quality.md）",
-      "parity_note": "延迟实测 (NeonRIFE v0.5.0 16dd5e4)；纵轴引用同权重同尺度 TRT 基线参考（核心 4 模型 v0.5.1 mip2 实测见 v051_mip2_quality.md）"
+      "parity_note": "延迟实测 (NeonRIFE v0.5.0 16dd5e4)；纵轴引用同权重同尺度 TRT 基线参考（核心 4 模型 v0.5.1 mip2 实测见 v051_mip2_quality.md）",
+      "energy_mj_per_frame": 833.81,
+      "avg_clk_gr_mhz": 2384.8,
+      "frames_per_joule": 1.199
     },
     {
       "hardware": "5070ti",
@@ -4096,7 +4124,9 @@
       "latency_only": false,
       "quality_ref": "NeonRIFE v0.5.1 (2f8e916, NEON_RIFE_COARSE_MIP=1) 本后端同集 449 对实测画质 + 3 轮同进程交错延迟",
       "parity_note": "NeonRIFE v0.5.1 (2f8e916, NEON_RIFE_COARSE_MIP=1) 本后端同集 449 对实测画质 + 3 轮同进程交错延迟",
-      "energy_mj_per_frame": 317.0
+      "energy_mj_per_frame": 317.0,
+      "avg_clk_gr_mhz": 2486.7,
+      "frames_per_joule": 3.155
     },
     {
       "hardware": "5070ti",
@@ -4144,7 +4174,9 @@
       "latency_only": false,
       "quality_ref": "NeonRIFE v0.5.1 (2f8e916, NEON_RIFE_COARSE_MIP=1) 本后端同集 449 对实测画质 + 3 轮同进程交错延迟",
       "parity_note": "NeonRIFE v0.5.1 (2f8e916, NEON_RIFE_COARSE_MIP=1) 本后端同集 449 对实测画质 + 3 轮同进程交错延迟",
-      "energy_mj_per_frame": 463.78
+      "energy_mj_per_frame": 463.78,
+      "avg_clk_gr_mhz": 2513.7,
+      "frames_per_joule": 2.156
     },
     {
       "hardware": "5070ti",
@@ -4177,7 +4209,7 @@
       "peak_mem_mib": 4428.0,
       "baseline_mem_mib": 3866.0,
       "vram_delta_mib": 1725.0,
-      "avg_power_w": 31.6,
+      "avg_power_w": 176.22,
       "pairs": 449,
       "encode_hits_after_quality": 448,
       "encode_runs_after_quality": 450,
@@ -4191,7 +4223,10 @@
       "quality_measured": false,
       "latency_only": false,
       "quality_ref": "延迟实测 (NeonRIFE v0.5.0 16dd5e4)；纵轴引用同权重同尺度 TRT 基线参考（核心 4 模型 v0.5.1 mip2 实测见 v051_mip2_quality.md）",
-      "parity_note": "延迟实测 (NeonRIFE v0.5.0 16dd5e4)；纵轴引用同权重同尺度 TRT 基线参考（核心 4 模型 v0.5.1 mip2 实测见 v051_mip2_quality.md）"
+      "parity_note": "延迟实测 (NeonRIFE v0.5.0 16dd5e4)；纵轴引用同权重同尺度 TRT 基线参考（核心 4 模型 v0.5.1 mip2 实测见 v051_mip2_quality.md）",
+      "energy_mj_per_frame": 560.56,
+      "avg_clk_gr_mhz": 2374.7,
+      "frames_per_joule": 1.784
     },
     {
       "hardware": "5070ti",
@@ -5377,8 +5412,10 @@
       "ssim": null,
       "quality_measured": false,
       "latency_only": true,
-      "quality_ref": "5070TI v0.5.1 3 轮同进程交错原生 4K (scale=1.0) 纯延迟实测；严格不复制 scale=0.5 画质",
-      "parity_note": "5070TI v0.5.1 3 轮同进程交错原生 4K (scale=1.0) 纯延迟实测；严格不复制 scale=0.5 画质"
+      "quality_ref": "5070TI v0.5.1 3 轮同进程交错原生 4K (scale=1.0) 纯延迟与能效实测；严格不复制 scale=0.5 画质",
+      "parity_note": "5070TI v0.5.1 3 轮同进程交错原生 4K (scale=1.0) 纯延迟与能效实测；严格不复制 scale=0.5 画质",
+      "avg_clk_gr_mhz": 2478.9,
+      "frames_per_joule": 0.566
     },
     {
       "hardware": "5070ti",
@@ -5405,8 +5442,10 @@
       "ssim": null,
       "quality_measured": false,
       "latency_only": true,
-      "quality_ref": "5070TI v0.5.1 3 轮同进程交错原生 4K (scale=1.0) 纯延迟实测；严格不复制 scale=0.5 画质",
-      "parity_note": "5070TI v0.5.1 3 轮同进程交错原生 4K (scale=1.0) 纯延迟实测；严格不复制 scale=0.5 画质"
+      "quality_ref": "5070TI v0.5.1 3 轮同进程交错原生 4K (scale=1.0) 纯延迟与能效实测；严格不复制 scale=0.5 画质",
+      "parity_note": "5070TI v0.5.1 3 轮同进程交错原生 4K (scale=1.0) 纯延迟与能效实测；严格不复制 scale=0.5 画质",
+      "avg_clk_gr_mhz": 2509.2,
+      "frames_per_joule": 0.597
     },
     {
       "hardware": "5070ti",
@@ -5433,8 +5472,10 @@
       "ssim": null,
       "quality_measured": false,
       "latency_only": true,
-      "quality_ref": "5070TI v0.5.1 3 轮同进程交错原生 4K (scale=1.0) 纯延迟实测；严格不复制 scale=0.5 画质",
-      "parity_note": "5070TI v0.5.1 3 轮同进程交错原生 4K (scale=1.0) 纯延迟实测；严格不复制 scale=0.5 画质"
+      "quality_ref": "5070TI v0.5.1 3 轮同进程交错原生 4K (scale=1.0) 纯延迟与能效实测；严格不复制 scale=0.5 画质",
+      "parity_note": "5070TI v0.5.1 3 轮同进程交错原生 4K (scale=1.0) 纯延迟与能效实测；严格不复制 scale=0.5 画质",
+      "avg_clk_gr_mhz": 2506.1,
+      "frames_per_joule": 0.595
     },
     {
       "hardware": "5070ti",
@@ -5461,8 +5502,10 @@
       "ssim": null,
       "quality_measured": false,
       "latency_only": true,
-      "quality_ref": "5070TI v0.5.1 3 轮同进程交错原生 4K (scale=1.0) 纯延迟实测；严格不复制 scale=0.5 画质",
-      "parity_note": "5070TI v0.5.1 3 轮同进程交错原生 4K (scale=1.0) 纯延迟实测；严格不复制 scale=0.5 画质"
+      "quality_ref": "5070TI v0.5.1 3 轮同进程交错原生 4K (scale=1.0) 纯延迟与能效实测；严格不复制 scale=0.5 画质",
+      "parity_note": "5070TI v0.5.1 3 轮同进程交错原生 4K (scale=1.0) 纯延迟与能效实测；严格不复制 scale=0.5 画质",
+      "avg_clk_gr_mhz": 2480.8,
+      "frames_per_joule": 0.499
     },
     {
       "hardware": "5070ti",
@@ -5489,8 +5532,10 @@
       "ssim": null,
       "quality_measured": false,
       "latency_only": true,
-      "quality_ref": "5070TI v0.5.1 3 轮同进程交错 4k_s05 纯延迟实测（50 ms NVML 遥测）",
-      "parity_note": "5070TI v0.5.1 3 轮同进程交错 4k_s05 纯延迟实测（50 ms NVML 遥测）"
+      "quality_ref": "5070TI v0.5.1 3 轮同进程交错 4k_s05 纯延迟与能效实测（50 ms NVML 遥测）",
+      "parity_note": "5070TI v0.5.1 3 轮同进程交错 4k_s05 纯延迟与能效实测（50 ms NVML 遥测）",
+      "avg_clk_gr_mhz": 2491.0,
+      "frames_per_joule": 2.188
     },
     {
       "hardware": "5070ti",
@@ -5517,8 +5562,10 @@
       "ssim": null,
       "quality_measured": false,
       "latency_only": true,
-      "quality_ref": "5070TI v0.5.1 3 轮同进程交错 4k_s05 纯延迟实测（50 ms NVML 遥测）",
-      "parity_note": "5070TI v0.5.1 3 轮同进程交错 4k_s05 纯延迟实测（50 ms NVML 遥测）"
+      "quality_ref": "5070TI v0.5.1 3 轮同进程交错 4k_s05 纯延迟与能效实测（50 ms NVML 遥测）",
+      "parity_note": "5070TI v0.5.1 3 轮同进程交错 4k_s05 纯延迟与能效实测（50 ms NVML 遥测）",
+      "avg_clk_gr_mhz": 2509.3,
+      "frames_per_joule": 2.18
     },
     {
       "hardware": "5070ti",
@@ -5545,8 +5592,10 @@
       "ssim": null,
       "quality_measured": false,
       "latency_only": true,
-      "quality_ref": "5070TI v0.5.1 3 轮同进程交错 4k_s05 纯延迟实测（50 ms NVML 遥测）",
-      "parity_note": "5070TI v0.5.1 3 轮同进程交错 4k_s05 纯延迟实测（50 ms NVML 遥测）"
+      "quality_ref": "5070TI v0.5.1 3 轮同进程交错 4k_s05 纯延迟与能效实测（50 ms NVML 遥测）",
+      "parity_note": "5070TI v0.5.1 3 轮同进程交错 4k_s05 纯延迟与能效实测（50 ms NVML 遥测）",
+      "avg_clk_gr_mhz": 2503.2,
+      "frames_per_joule": 2.378
     },
     {
       "hardware": "5070ti",
@@ -5573,8 +5622,100 @@
       "ssim": null,
       "quality_measured": false,
       "latency_only": true,
-      "quality_ref": "5070TI v0.5.1 3 轮同进程交错 4k_s05 纯延迟实测（50 ms NVML 遥测）",
-      "parity_note": "5070TI v0.5.1 3 轮同进程交错 4k_s05 纯延迟实测（50 ms NVML 遥测）"
+      "quality_ref": "5070TI v0.5.1 3 轮同进程交错 4k_s05 纯延迟与能效实测（50 ms NVML 遥测）",
+      "parity_note": "5070TI v0.5.1 3 轮同进程交错 4k_s05 纯延迟与能效实测（50 ms NVML 遥测）",
+      "avg_clk_gr_mhz": 2527.3,
+      "frames_per_joule": 1.749
+    },
+    {
+      "hardware": "5070ti",
+      "backend": "tas_int8",
+      "material": "live_action",
+      "model": "4.26",
+      "status": "ok",
+      "weight_file": "rife426.pth",
+      "params_m": 5.6648,
+      "seq_ms": 2.34,
+      "seq_ms_median": 2.34,
+      "width": 1920,
+      "height": 1080,
+      "scale": 1.0,
+      "timing_resolution": "1920x1080",
+      "measured_at": "2026-12-30T12:08:29.807937+00:00",
+      "timing_source": "final_5070ti_interleaved.json (2f8e916, 3-round A/B/A/B interleaved, 50ms NVML)",
+      "seq_ms_p95": 2.755,
+      "synth_ms": 2.088,
+      "avg_power_w": 164.38,
+      "energy_mj_per_frame": 384.65,
+      "vmaf": null,
+      "psnr_db": null,
+      "ssim": null,
+      "quality_measured": false,
+      "latency_only": true,
+      "quality_ref": "5070TI TAS INT8 3 轮同进程交错 1080p 纯延迟与能效实测（50 ms NVML；未跑全集画质）",
+      "parity_note": "5070TI TAS INT8 3 轮同进程交错 1080p 纯延迟与能效实测（50 ms NVML；未跑全集画质）",
+      "avg_clk_gr_mhz": 2547.4,
+      "frames_per_joule": 2.6
+    },
+    {
+      "hardware": "5070ti",
+      "backend": "tas_int8",
+      "material": "xiph_4k",
+      "model": "4.26",
+      "status": "ok",
+      "weight_file": "rife426.pth",
+      "params_m": 5.6648,
+      "seq_ms": 10.078,
+      "seq_ms_median": 10.078,
+      "width": 3840,
+      "height": 2160,
+      "scale": 1.0,
+      "timing_resolution": "3840x2160",
+      "measured_at": "2026-12-30T12:08:29.807937+00:00",
+      "timing_source": "final_5070ti_interleaved.json (2f8e916, 3-round A/B/A/B interleaved, 50ms NVML)",
+      "seq_ms_p95": 11.09,
+      "synth_ms": 8.96,
+      "avg_power_w": 169.38,
+      "energy_mj_per_frame": 1707.01,
+      "vmaf": null,
+      "psnr_db": null,
+      "ssim": null,
+      "quality_measured": false,
+      "latency_only": true,
+      "quality_ref": "5070TI v0.5.1 3 轮同进程交错原生 4K (scale=1.0) 纯延迟与能效实测；严格不复制 scale=0.5 画质",
+      "parity_note": "5070TI v0.5.1 3 轮同进程交错原生 4K (scale=1.0) 纯延迟与能效实测；严格不复制 scale=0.5 画质",
+      "avg_clk_gr_mhz": 2539.2,
+      "frames_per_joule": 0.586
+    },
+    {
+      "hardware": "5070ti",
+      "backend": "tas_int8",
+      "material": "xiph_4k_s05",
+      "model": "4.26",
+      "status": "ok",
+      "weight_file": "rife426.pth",
+      "params_m": 5.6648,
+      "seq_ms": 5.158,
+      "seq_ms_median": 5.158,
+      "width": 3840,
+      "height": 2160,
+      "scale": 0.5,
+      "timing_resolution": "3840x2160",
+      "measured_at": "2026-12-30T12:08:29.807937+00:00",
+      "timing_source": "final_5070ti_interleaved.json (2f8e916, 3-round A/B/A/B interleaved, 50ms NVML)",
+      "seq_ms_p95": 5.498,
+      "synth_ms": 4.04,
+      "avg_power_w": 171.72,
+      "energy_mj_per_frame": 885.76,
+      "vmaf": null,
+      "psnr_db": null,
+      "ssim": null,
+      "quality_measured": false,
+      "latency_only": true,
+      "quality_ref": "5070TI TAS INT8 3 轮同进程交错 4k_s05 纯延迟与能效实测（50 ms NVML；未跑全集画质）",
+      "parity_note": "5070TI TAS INT8 3 轮同进程交错 4k_s05 纯延迟与能效实测（50 ms NVML；未跑全集画质）",
+      "avg_clk_gr_mhz": 2533.2,
+      "frames_per_joule": 1.129
     },
     {
       "hardware": "5070ti",
@@ -5783,7 +5924,9 @@
       "quality_measured": true,
       "latency_only": false,
       "synth_ms": 2.654,
-      "energy_mj_per_frame": 487.16
+      "energy_mj_per_frame": 487.16,
+      "avg_clk_gr_mhz": 2539.8,
+      "frames_per_joule": 2.053
     },
     {
       "hardware": "5070ti",
@@ -5827,7 +5970,9 @@
       "quality_measured": true,
       "latency_only": false,
       "synth_ms": 2.327,
-      "energy_mj_per_frame": 414.06
+      "energy_mj_per_frame": 414.06,
+      "avg_clk_gr_mhz": 2546.0,
+      "frames_per_joule": 2.415
     },
     {
       "hardware": "5070ti",
@@ -5871,7 +6016,9 @@
       "quality_measured": true,
       "latency_only": false,
       "synth_ms": 2.331,
-      "energy_mj_per_frame": 419.98
+      "energy_mj_per_frame": 419.98,
+      "avg_clk_gr_mhz": 2546.2,
+      "frames_per_joule": 2.381
     },
     {
       "hardware": "5070ti",
@@ -5915,7 +6062,9 @@
       "quality_measured": true,
       "latency_only": false,
       "synth_ms": 3.329,
-      "energy_mj_per_frame": 627.23
+      "energy_mj_per_frame": 627.23,
+      "avg_clk_gr_mhz": 2515.1,
+      "frames_per_joule": 1.594
     },
     {
       "hardware": "5070ti",
@@ -6233,8 +6382,10 @@
       "ssim": null,
       "quality_measured": false,
       "latency_only": true,
-      "quality_ref": "5070TI v0.5.1 3 轮同进程交错原生 4K (scale=1.0) 纯延迟实测；严格不复制 scale=0.5 画质",
-      "parity_note": "5070TI v0.5.1 3 轮同进程交错原生 4K (scale=1.0) 纯延迟实测；严格不复制 scale=0.5 画质"
+      "quality_ref": "5070TI v0.5.1 3 轮同进程交错原生 4K (scale=1.0) 纯延迟与能效实测；严格不复制 scale=0.5 画质",
+      "parity_note": "5070TI v0.5.1 3 轮同进程交错原生 4K (scale=1.0) 纯延迟与能效实测；严格不复制 scale=0.5 画质",
+      "avg_clk_gr_mhz": 2538.0,
+      "frames_per_joule": 0.479
     },
     {
       "hardware": "5070ti",
@@ -6261,8 +6412,10 @@
       "ssim": null,
       "quality_measured": false,
       "latency_only": true,
-      "quality_ref": "5070TI v0.5.1 3 轮同进程交错原生 4K (scale=1.0) 纯延迟实测；严格不复制 scale=0.5 画质",
-      "parity_note": "5070TI v0.5.1 3 轮同进程交错原生 4K (scale=1.0) 纯延迟实测；严格不复制 scale=0.5 画质"
+      "quality_ref": "5070TI v0.5.1 3 轮同进程交错原生 4K (scale=1.0) 纯延迟与能效实测；严格不复制 scale=0.5 画质",
+      "parity_note": "5070TI v0.5.1 3 轮同进程交错原生 4K (scale=1.0) 纯延迟与能效实测；严格不复制 scale=0.5 画质",
+      "avg_clk_gr_mhz": 2536.2,
+      "frames_per_joule": 0.578
     },
     {
       "hardware": "5070ti",
@@ -6289,8 +6442,10 @@
       "ssim": null,
       "quality_measured": false,
       "latency_only": true,
-      "quality_ref": "5070TI v0.5.1 3 轮同进程交错原生 4K (scale=1.0) 纯延迟实测；严格不复制 scale=0.5 画质",
-      "parity_note": "5070TI v0.5.1 3 轮同进程交错原生 4K (scale=1.0) 纯延迟实测；严格不复制 scale=0.5 画质"
+      "quality_ref": "5070TI v0.5.1 3 轮同进程交错原生 4K (scale=1.0) 纯延迟与能效实测；严格不复制 scale=0.5 画质",
+      "parity_note": "5070TI v0.5.1 3 轮同进程交错原生 4K (scale=1.0) 纯延迟与能效实测；严格不复制 scale=0.5 画质",
+      "avg_clk_gr_mhz": 2535.0,
+      "frames_per_joule": 0.577
     },
     {
       "hardware": "5070ti",
@@ -6317,8 +6472,10 @@
       "ssim": null,
       "quality_measured": false,
       "latency_only": true,
-      "quality_ref": "5070TI v0.5.1 3 轮同进程交错原生 4K (scale=1.0) 纯延迟实测；严格不复制 scale=0.5 画质",
-      "parity_note": "5070TI v0.5.1 3 轮同进程交错原生 4K (scale=1.0) 纯延迟实测；严格不复制 scale=0.5 画质"
+      "quality_ref": "5070TI v0.5.1 3 轮同进程交错原生 4K (scale=1.0) 纯延迟与能效实测；严格不复制 scale=0.5 画质",
+      "parity_note": "5070TI v0.5.1 3 轮同进程交错原生 4K (scale=1.0) 纯延迟与能效实测；严格不复制 scale=0.5 画质",
+      "avg_clk_gr_mhz": 2530.7,
+      "frames_per_joule": 0.387
     },
     {
       "hardware": "5070ti",
@@ -6345,8 +6502,10 @@
       "ssim": null,
       "quality_measured": false,
       "latency_only": true,
-      "quality_ref": "5070TI v0.5.1 3 轮同进程交错 4k_s05 纯延迟实测（50 ms NVML 遥测）",
-      "parity_note": "5070TI v0.5.1 3 轮同进程交错 4k_s05 纯延迟实测（50 ms NVML 遥测）"
+      "quality_ref": "5070TI v0.5.1 3 轮同进程交错 4k_s05 纯延迟与能效实测（50 ms NVML 遥测）",
+      "parity_note": "5070TI v0.5.1 3 轮同进程交错 4k_s05 纯延迟与能效实测（50 ms NVML 遥测）",
+      "avg_clk_gr_mhz": 2542.9,
+      "frames_per_joule": 1.06
     },
     {
       "hardware": "5070ti",
@@ -6373,8 +6532,10 @@
       "ssim": null,
       "quality_measured": false,
       "latency_only": true,
-      "quality_ref": "5070TI v0.5.1 3 轮同进程交错 4k_s05 纯延迟实测（50 ms NVML 遥测）",
-      "parity_note": "5070TI v0.5.1 3 轮同进程交错 4k_s05 纯延迟实测（50 ms NVML 遥测）"
+      "quality_ref": "5070TI v0.5.1 3 轮同进程交错 4k_s05 纯延迟与能效实测（50 ms NVML 遥测）",
+      "parity_note": "5070TI v0.5.1 3 轮同进程交错 4k_s05 纯延迟与能效实测（50 ms NVML 遥测）",
+      "avg_clk_gr_mhz": 2546.0,
+      "frames_per_joule": 1.096
     },
     {
       "hardware": "5070ti",
@@ -6401,8 +6562,10 @@
       "ssim": null,
       "quality_measured": false,
       "latency_only": true,
-      "quality_ref": "5070TI v0.5.1 3 轮同进程交错 4k_s05 纯延迟实测（50 ms NVML 遥测）",
-      "parity_note": "5070TI v0.5.1 3 轮同进程交错 4k_s05 纯延迟实测（50 ms NVML 遥测）"
+      "quality_ref": "5070TI v0.5.1 3 轮同进程交错 4k_s05 纯延迟与能效实测（50 ms NVML 遥测）",
+      "parity_note": "5070TI v0.5.1 3 轮同进程交错 4k_s05 纯延迟与能效实测（50 ms NVML 遥测）",
+      "avg_clk_gr_mhz": 2537.1,
+      "frames_per_joule": 1.088
     },
     {
       "hardware": "5070ti",
@@ -6429,8 +6592,10 @@
       "ssim": null,
       "quality_measured": false,
       "latency_only": true,
-      "quality_ref": "5070TI v0.5.1 3 轮同进程交错 4k_s05 纯延迟实测（50 ms NVML 遥测）",
-      "parity_note": "5070TI v0.5.1 3 轮同进程交错 4k_s05 纯延迟实测（50 ms NVML 遥测）"
+      "quality_ref": "5070TI v0.5.1 3 轮同进程交错 4k_s05 纯延迟与能效实测（50 ms NVML 遥测）",
+      "parity_note": "5070TI v0.5.1 3 轮同进程交错 4k_s05 纯延迟与能效实测（50 ms NVML 遥测）",
+      "avg_clk_gr_mhz": 2582.9,
+      "frames_per_joule": 0.731
     },
     {
       "hardware": "5070ti",
@@ -8273,7 +8438,7 @@
       "peak_mem_mib": 4622.0,
       "baseline_mem_mib": 3554.0,
       "vram_delta_mib": 1068.0,
-      "avg_power_w": 47.3,
+      "avg_power_w": 172.49,
       "pairs": 449,
       "encode_hits_after_quality": 448,
       "encode_runs_after_quality": 450,
@@ -8286,8 +8451,11 @@
       "height": 1080,
       "quality_measured": false,
       "latency_only": false,
+      "energy_mj_per_frame": 554.9,
+      "avg_clk_gr_mhz": 1410.0,
       "quality_ref": "延迟实测 (A100 libaji v0.35.1, 1× encode)；本后端未重跑画质，纵轴引用同权重同尺度参考",
-      "parity_note": "延迟实测 (A100 libaji v0.35.1, 1× encode)；本后端未重跑画质，纵轴引用同权重同尺度参考"
+      "parity_note": "延迟实测 (A100 libaji v0.35.1, 1× encode)；本后端未重跑画质，纵轴引用同权重同尺度参考",
+      "frames_per_joule": 1.802
     },
     {
       "hardware": "a100",
@@ -8320,7 +8488,7 @@
       "peak_mem_mib": 4647.0,
       "baseline_mem_mib": 3358.0,
       "vram_delta_mib": 1289.0,
-      "avg_power_w": 57.51,
+      "avg_power_w": 269.76,
       "pairs": 449,
       "encode_hits_after_quality": 448,
       "encode_runs_after_quality": 450,
@@ -8333,8 +8501,11 @@
       "height": 1080,
       "quality_measured": false,
       "latency_only": false,
+      "energy_mj_per_frame": 1152.68,
+      "avg_clk_gr_mhz": 1410.0,
       "quality_ref": "延迟实测 (A100 libaji v0.35.1, 1× encode)；本后端未重跑画质，纵轴引用同权重同尺度参考",
-      "parity_note": "延迟实测 (A100 libaji v0.35.1, 1× encode)；本后端未重跑画质，纵轴引用同权重同尺度参考"
+      "parity_note": "延迟实测 (A100 libaji v0.35.1, 1× encode)；本后端未重跑画质，纵轴引用同权重同尺度参考",
+      "frames_per_joule": 0.868
     },
     {
       "hardware": "a100",
@@ -8367,7 +8538,7 @@
       "peak_mem_mib": 4656.0,
       "baseline_mem_mib": 3799.0,
       "vram_delta_mib": 857.0,
-      "avg_power_w": 44.64,
+      "avg_power_w": 197.64,
       "pairs": 449,
       "encode_hits_after_quality": 448,
       "encode_runs_after_quality": 450,
@@ -8380,8 +8551,11 @@
       "height": 1080,
       "quality_measured": false,
       "latency_only": false,
+      "energy_mj_per_frame": 665.06,
+      "avg_clk_gr_mhz": 1410.0,
       "quality_ref": "延迟实测 (A100 libaji v0.35.1, 1× encode)；本后端未重跑画质，纵轴引用同权重同尺度参考",
-      "parity_note": "延迟实测 (A100 libaji v0.35.1, 1× encode)；本后端未重跑画质，纵轴引用同权重同尺度参考"
+      "parity_note": "延迟实测 (A100 libaji v0.35.1, 1× encode)；本后端未重跑画质，纵轴引用同权重同尺度参考",
+      "frames_per_joule": 1.504
     },
     {
       "hardware": "a100",
@@ -8414,7 +8588,7 @@
       "peak_mem_mib": 4140.0,
       "baseline_mem_mib": 2957.0,
       "vram_delta_mib": 1183.0,
-      "avg_power_w": 44.53,
+      "avg_power_w": 194.49,
       "pairs": 449,
       "encode_hits_after_quality": 448,
       "encode_runs_after_quality": 450,
@@ -8427,8 +8601,11 @@
       "height": 1080,
       "quality_measured": false,
       "latency_only": false,
+      "energy_mj_per_frame": 709.89,
+      "avg_clk_gr_mhz": 1410.0,
       "quality_ref": "延迟实测 (A100 libaji v0.35.1, 1× encode)；本后端未重跑画质，纵轴引用同权重同尺度参考",
-      "parity_note": "延迟实测 (A100 libaji v0.35.1, 1× encode)；本后端未重跑画质，纵轴引用同权重同尺度参考"
+      "parity_note": "延迟实测 (A100 libaji v0.35.1, 1× encode)；本后端未重跑画质，纵轴引用同权重同尺度参考",
+      "frames_per_joule": 1.409
     },
     {
       "hardware": "a100",
@@ -8461,7 +8638,7 @@
       "peak_mem_mib": 4152.0,
       "baseline_mem_mib": 2797.0,
       "vram_delta_mib": 1355.0,
-      "avg_power_w": 46.39,
+      "avg_power_w": 255.9,
       "pairs": 449,
       "encode_hits_after_quality": 448,
       "encode_runs_after_quality": 450,
@@ -8474,8 +8651,11 @@
       "height": 1080,
       "quality_measured": false,
       "latency_only": false,
+      "energy_mj_per_frame": 875.43,
+      "avg_clk_gr_mhz": 1410.0,
       "quality_ref": "延迟实测 (A100 libaji v0.35.1, 1× encode)；本后端未重跑画质，纵轴引用同权重同尺度参考",
-      "parity_note": "延迟实测 (A100 libaji v0.35.1, 1× encode)；本后端未重跑画质，纵轴引用同权重同尺度参考"
+      "parity_note": "延迟实测 (A100 libaji v0.35.1, 1× encode)；本后端未重跑画质，纵轴引用同权重同尺度参考",
+      "frames_per_joule": 1.142
     },
     {
       "hardware": "a100",
@@ -8508,7 +8688,7 @@
       "peak_mem_mib": 4898.0,
       "baseline_mem_mib": 2984.0,
       "vram_delta_mib": 1914.0,
-      "avg_power_w": 55.36,
+      "avg_power_w": 269.58,
       "pairs": 449,
       "encode_hits_after_quality": 448,
       "encode_runs_after_quality": 450,
@@ -8521,8 +8701,11 @@
       "height": 1080,
       "quality_measured": false,
       "latency_only": false,
+      "energy_mj_per_frame": 1140.59,
+      "avg_clk_gr_mhz": 1410.0,
       "quality_ref": "延迟实测 (A100 libaji v0.35.1, 1× encode)；本后端未重跑画质，纵轴引用同权重同尺度参考",
-      "parity_note": "延迟实测 (A100 libaji v0.35.1, 1× encode)；本后端未重跑画质，纵轴引用同权重同尺度参考"
+      "parity_note": "延迟实测 (A100 libaji v0.35.1, 1× encode)；本后端未重跑画质，纵轴引用同权重同尺度参考",
+      "frames_per_joule": 0.877
     },
     {
       "hardware": "a100",
@@ -8555,7 +8738,7 @@
       "peak_mem_mib": 5591.0,
       "baseline_mem_mib": 3866.0,
       "vram_delta_mib": 1725.0,
-      "avg_power_w": 31.6,
+      "avg_power_w": 203.88,
       "pairs": 449,
       "encode_hits_after_quality": 448,
       "encode_runs_after_quality": 450,
@@ -8568,8 +8751,11 @@
       "height": 1080,
       "quality_measured": false,
       "latency_only": false,
+      "energy_mj_per_frame": 814.91,
+      "avg_clk_gr_mhz": 1410.0,
       "quality_ref": "延迟实测 (A100 libaji v0.35.1, 1× encode)；本后端未重跑画质，纵轴引用同权重同尺度参考",
-      "parity_note": "延迟实测 (A100 libaji v0.35.1, 1× encode)；本后端未重跑画质，纵轴引用同权重同尺度参考"
+      "parity_note": "延迟实测 (A100 libaji v0.35.1, 1× encode)；本后端未重跑画质，纵轴引用同权重同尺度参考",
+      "frames_per_joule": 1.227
     },
     {
       "hardware": "a100",
@@ -9657,7 +9843,7 @@
       "peak_mem_mib": 4622.0,
       "baseline_mem_mib": 3554.0,
       "vram_delta_mib": 1068.0,
-      "avg_power_w": 47.3,
+      "avg_power_w": 332.71,
       "pairs": 449,
       "encode_hits_after_quality": 448,
       "encode_runs_after_quality": 450,
@@ -9670,8 +9856,11 @@
       "height": 1080,
       "quality_measured": false,
       "latency_only": false,
+      "energy_mj_per_frame": 532.0,
+      "avg_clk_gr_mhz": 1410.0,
       "quality_ref": "延迟实测 (A100 1410 MHz, NeonRIFE v0.5.0)；A100 未重跑画质，纵轴引用同权重同尺度参考",
-      "parity_note": "延迟实测 (A100 1410 MHz, NeonRIFE v0.5.0)；A100 未重跑画质，纵轴引用同权重同尺度参考"
+      "parity_note": "延迟实测 (A100 1410 MHz, NeonRIFE v0.5.0)；A100 未重跑画质，纵轴引用同权重同尺度参考",
+      "frames_per_joule": 1.88
     },
     {
       "hardware": "a100",
@@ -9704,7 +9893,7 @@
       "peak_mem_mib": 4647.0,
       "baseline_mem_mib": 3358.0,
       "vram_delta_mib": 1289.0,
-      "avg_power_w": 57.51,
+      "avg_power_w": 356.99,
       "pairs": 449,
       "encode_hits_after_quality": 448,
       "encode_runs_after_quality": 450,
@@ -9717,8 +9906,11 @@
       "height": 1080,
       "quality_measured": false,
       "latency_only": false,
+      "energy_mj_per_frame": 890.69,
+      "avg_clk_gr_mhz": 1410.0,
       "quality_ref": "延迟实测 (A100 1410 MHz, NeonRIFE v0.5.0)；A100 未重跑画质，纵轴引用同权重同尺度参考",
-      "parity_note": "延迟实测 (A100 1410 MHz, NeonRIFE v0.5.0)；A100 未重跑画质，纵轴引用同权重同尺度参考"
+      "parity_note": "延迟实测 (A100 1410 MHz, NeonRIFE v0.5.0)；A100 未重跑画质，纵轴引用同权重同尺度参考",
+      "frames_per_joule": 1.123
     },
     {
       "hardware": "a100",
@@ -9751,7 +9943,7 @@
       "peak_mem_mib": 4656.0,
       "baseline_mem_mib": 3799.0,
       "vram_delta_mib": 857.0,
-      "avg_power_w": 44.64,
+      "avg_power_w": 314.35,
       "pairs": 449,
       "encode_hits_after_quality": 448,
       "encode_runs_after_quality": 450,
@@ -9764,8 +9956,11 @@
       "height": 1080,
       "quality_measured": false,
       "latency_only": false,
+      "energy_mj_per_frame": 514.28,
+      "avg_clk_gr_mhz": 1410.0,
       "quality_ref": "延迟实测 (A100 1410 MHz, NeonRIFE v0.5.0)；A100 未重跑画质，纵轴引用同权重同尺度参考",
-      "parity_note": "延迟实测 (A100 1410 MHz, NeonRIFE v0.5.0)；A100 未重跑画质，纵轴引用同权重同尺度参考"
+      "parity_note": "延迟实测 (A100 1410 MHz, NeonRIFE v0.5.0)；A100 未重跑画质，纵轴引用同权重同尺度参考",
+      "frames_per_joule": 1.944
     },
     {
       "hardware": "a100",
@@ -9798,7 +9993,7 @@
       "peak_mem_mib": 4140.0,
       "baseline_mem_mib": 2957.0,
       "vram_delta_mib": 1183.0,
-      "avg_power_w": 44.53,
+      "avg_power_w": 304.42,
       "pairs": 449,
       "encode_hits_after_quality": 448,
       "encode_runs_after_quality": 450,
@@ -9811,8 +10006,11 @@
       "height": 1080,
       "quality_measured": false,
       "latency_only": false,
+      "energy_mj_per_frame": 488.29,
+      "avg_clk_gr_mhz": 1410.0,
       "quality_ref": "延迟实测 (A100 1410 MHz, NeonRIFE v0.5.0)；A100 未重跑画质，纵轴引用同权重同尺度参考",
-      "parity_note": "延迟实测 (A100 1410 MHz, NeonRIFE v0.5.0)；A100 未重跑画质，纵轴引用同权重同尺度参考"
+      "parity_note": "延迟实测 (A100 1410 MHz, NeonRIFE v0.5.0)；A100 未重跑画质，纵轴引用同权重同尺度参考",
+      "frames_per_joule": 2.048
     },
     {
       "hardware": "a100",
@@ -9845,7 +10043,7 @@
       "peak_mem_mib": 4232.0,
       "baseline_mem_mib": 2953.0,
       "vram_delta_mib": 1279.0,
-      "avg_power_w": 58.44,
+      "avg_power_w": 362.36,
       "pairs": 449,
       "encode_hits_after_quality": 448,
       "encode_runs_after_quality": 450,
@@ -9858,8 +10056,11 @@
       "height": 1080,
       "quality_measured": false,
       "latency_only": false,
+      "energy_mj_per_frame": 1126.58,
+      "avg_clk_gr_mhz": 1410.0,
       "quality_ref": "延迟实测 (A100 1410 MHz, NeonRIFE v0.5.0)；A100 未重跑画质，纵轴引用同权重同尺度参考",
-      "parity_note": "延迟实测 (A100 1410 MHz, NeonRIFE v0.5.0)；A100 未重跑画质，纵轴引用同权重同尺度参考"
+      "parity_note": "延迟实测 (A100 1410 MHz, NeonRIFE v0.5.0)；A100 未重跑画质，纵轴引用同权重同尺度参考",
+      "frames_per_joule": 0.888
     },
     {
       "hardware": "a100",
@@ -9892,7 +10093,7 @@
       "peak_mem_mib": 4152.0,
       "baseline_mem_mib": 2797.0,
       "vram_delta_mib": 1355.0,
-      "avg_power_w": 46.39,
+      "avg_power_w": 310.7,
       "pairs": 449,
       "encode_hits_after_quality": 448,
       "encode_runs_after_quality": 450,
@@ -9905,8 +10106,11 @@
       "height": 1080,
       "quality_measured": false,
       "latency_only": false,
+      "energy_mj_per_frame": 498.05,
+      "avg_clk_gr_mhz": 1410.0,
       "quality_ref": "延迟实测 (A100 1410 MHz, NeonRIFE v0.5.0)；A100 未重跑画质，纵轴引用同权重同尺度参考",
-      "parity_note": "延迟实测 (A100 1410 MHz, NeonRIFE v0.5.0)；A100 未重跑画质，纵轴引用同权重同尺度参考"
+      "parity_note": "延迟实测 (A100 1410 MHz, NeonRIFE v0.5.0)；A100 未重跑画质，纵轴引用同权重同尺度参考",
+      "frames_per_joule": 2.008
     },
     {
       "hardware": "a100",
@@ -9939,7 +10143,7 @@
       "peak_mem_mib": 4898.0,
       "baseline_mem_mib": 2984.0,
       "vram_delta_mib": 1914.0,
-      "avg_power_w": 55.36,
+      "avg_power_w": 317.13,
       "pairs": 449,
       "encode_hits_after_quality": 448,
       "encode_runs_after_quality": 450,
@@ -9952,8 +10156,11 @@
       "height": 1080,
       "quality_measured": false,
       "latency_only": false,
+      "energy_mj_per_frame": 633.31,
+      "avg_clk_gr_mhz": 1410.0,
       "quality_ref": "延迟实测 (A100 1410 MHz, NeonRIFE v0.5.0)；A100 未重跑画质，纵轴引用同权重同尺度参考",
-      "parity_note": "延迟实测 (A100 1410 MHz, NeonRIFE v0.5.0)；A100 未重跑画质，纵轴引用同权重同尺度参考"
+      "parity_note": "延迟实测 (A100 1410 MHz, NeonRIFE v0.5.0)；A100 未重跑画质，纵轴引用同权重同尺度参考",
+      "frames_per_joule": 1.579
     },
     {
       "hardware": "a100",
@@ -9986,7 +10193,7 @@
       "peak_mem_mib": 5591.0,
       "baseline_mem_mib": 3866.0,
       "vram_delta_mib": 1725.0,
-      "avg_power_w": 31.6,
+      "avg_power_w": 334.72,
       "pairs": 449,
       "encode_hits_after_quality": 448,
       "encode_runs_after_quality": 450,
@@ -9999,8 +10206,11 @@
       "height": 1080,
       "quality_measured": false,
       "latency_only": false,
+      "energy_mj_per_frame": 736.38,
+      "avg_clk_gr_mhz": 1410.0,
       "quality_ref": "延迟实测 (A100 1410 MHz, NeonRIFE v0.5.0)；A100 未重跑画质，纵轴引用同权重同尺度参考",
-      "parity_note": "延迟实测 (A100 1410 MHz, NeonRIFE v0.5.0)；A100 未重跑画质，纵轴引用同权重同尺度参考"
+      "parity_note": "延迟实测 (A100 1410 MHz, NeonRIFE v0.5.0)；A100 未重跑画质，纵轴引用同权重同尺度参考",
+      "frames_per_joule": 1.358
     },
     {
       "hardware": "a100",
@@ -12140,8 +12350,10 @@
       "ssim": null,
       "quality_measured": false,
       "latency_only": true,
-      "quality_ref": "L4 v0.5.1 3 轮同进程交错 1080p 纯延迟实测（50 ms NVML 遥测）",
-      "parity_note": "L4 v0.5.1 3 轮同进程交错 1080p 纯延迟实测（50 ms NVML 遥测）"
+      "quality_ref": "L4 v0.5.1 3 轮同进程交错 1080p 纯延迟与能效实测（50 ms NVML 遥测）",
+      "parity_note": "L4 v0.5.1 3 轮同进程交错 1080p 纯延迟与能效实测（50 ms NVML 遥测）",
+      "avg_clk_gr_mhz": 1229.5,
+      "frames_per_joule": 1.815
     },
     {
       "hardware": "l4",
@@ -12168,8 +12380,10 @@
       "ssim": null,
       "quality_measured": false,
       "latency_only": true,
-      "quality_ref": "L4 v0.5.1 3 轮同进程交错 1080p 纯延迟实测（50 ms NVML 遥测）",
-      "parity_note": "L4 v0.5.1 3 轮同进程交错 1080p 纯延迟实测（50 ms NVML 遥测）"
+      "quality_ref": "L4 v0.5.1 3 轮同进程交错 1080p 纯延迟与能效实测（50 ms NVML 遥测）",
+      "parity_note": "L4 v0.5.1 3 轮同进程交错 1080p 纯延迟与能效实测（50 ms NVML 遥测）",
+      "avg_clk_gr_mhz": 1239.1,
+      "frames_per_joule": 1.667
     },
     {
       "hardware": "l4",
@@ -12196,8 +12410,10 @@
       "ssim": null,
       "quality_measured": false,
       "latency_only": true,
-      "quality_ref": "L4 v0.5.1 3 轮同进程交错 1080p 纯延迟实测（50 ms NVML 遥测）",
-      "parity_note": "L4 v0.5.1 3 轮同进程交错 1080p 纯延迟实测（50 ms NVML 遥测）"
+      "quality_ref": "L4 v0.5.1 3 轮同进程交错 1080p 纯延迟与能效实测（50 ms NVML 遥测）",
+      "parity_note": "L4 v0.5.1 3 轮同进程交错 1080p 纯延迟与能效实测（50 ms NVML 遥测）",
+      "avg_clk_gr_mhz": 1248.3,
+      "frames_per_joule": 1.742
     },
     {
       "hardware": "l4",
@@ -12224,8 +12440,10 @@
       "ssim": null,
       "quality_measured": false,
       "latency_only": true,
-      "quality_ref": "L4 v0.5.1 3 轮同进程交错 1080p 纯延迟实测（50 ms NVML 遥测）",
-      "parity_note": "L4 v0.5.1 3 轮同进程交错 1080p 纯延迟实测（50 ms NVML 遥测）"
+      "quality_ref": "L4 v0.5.1 3 轮同进程交错 1080p 纯延迟与能效实测（50 ms NVML 遥测）",
+      "parity_note": "L4 v0.5.1 3 轮同进程交错 1080p 纯延迟与能效实测（50 ms NVML 遥测）",
+      "avg_clk_gr_mhz": 1225.8,
+      "frames_per_joule": 1.265
     },
     {
       "hardware": "l4",
@@ -13004,8 +13222,10 @@
       "ssim": null,
       "quality_measured": false,
       "latency_only": true,
-      "quality_ref": "L4 v0.5.1 3 轮同进程交错原生 4K (scale=1.0) 纯延迟实测；严格不复制 scale=0.5 画质",
-      "parity_note": "L4 v0.5.1 3 轮同进程交错原生 4K (scale=1.0) 纯延迟实测；严格不复制 scale=0.5 画质"
+      "quality_ref": "L4 v0.5.1 3 轮同进程交错原生 4K (scale=1.0) 纯延迟与能效实测；严格不复制 scale=0.5 画质",
+      "parity_note": "L4 v0.5.1 3 轮同进程交错原生 4K (scale=1.0) 纯延迟与能效实测；严格不复制 scale=0.5 画质",
+      "avg_clk_gr_mhz": 864.0,
+      "frames_per_joule": 0.411
     },
     {
       "hardware": "l4",
@@ -13082,8 +13302,10 @@
       "ssim": null,
       "quality_measured": false,
       "latency_only": true,
-      "quality_ref": "L4 v0.5.1 3 轮同进程交错原生 4K (scale=1.0) 纯延迟实测；严格不复制 scale=0.5 画质",
-      "parity_note": "L4 v0.5.1 3 轮同进程交错原生 4K (scale=1.0) 纯延迟实测；严格不复制 scale=0.5 画质"
+      "quality_ref": "L4 v0.5.1 3 轮同进程交错原生 4K (scale=1.0) 纯延迟与能效实测；严格不复制 scale=0.5 画质",
+      "parity_note": "L4 v0.5.1 3 轮同进程交错原生 4K (scale=1.0) 纯延迟与能效实测；严格不复制 scale=0.5 画质",
+      "avg_clk_gr_mhz": 967.1,
+      "frames_per_joule": 0.411
     },
     {
       "hardware": "l4",
@@ -13110,8 +13332,10 @@
       "ssim": null,
       "quality_measured": false,
       "latency_only": true,
-      "quality_ref": "L4 v0.5.1 3 轮同进程交错原生 4K (scale=1.0) 纯延迟实测；严格不复制 scale=0.5 画质",
-      "parity_note": "L4 v0.5.1 3 轮同进程交错原生 4K (scale=1.0) 纯延迟实测；严格不复制 scale=0.5 画质"
+      "quality_ref": "L4 v0.5.1 3 轮同进程交错原生 4K (scale=1.0) 纯延迟与能效实测；严格不复制 scale=0.5 画质",
+      "parity_note": "L4 v0.5.1 3 轮同进程交错原生 4K (scale=1.0) 纯延迟与能效实测；严格不复制 scale=0.5 画质",
+      "avg_clk_gr_mhz": 951.8,
+      "frames_per_joule": 0.428
     },
     {
       "hardware": "l4",
@@ -13138,8 +13362,10 @@
       "ssim": null,
       "quality_measured": false,
       "latency_only": true,
-      "quality_ref": "L4 v0.5.1 3 轮同进程交错原生 4K (scale=1.0) 纯延迟实测；严格不复制 scale=0.5 画质",
-      "parity_note": "L4 v0.5.1 3 轮同进程交错原生 4K (scale=1.0) 纯延迟实测；严格不复制 scale=0.5 画质"
+      "quality_ref": "L4 v0.5.1 3 轮同进程交错原生 4K (scale=1.0) 纯延迟与能效实测；严格不复制 scale=0.5 画质",
+      "parity_note": "L4 v0.5.1 3 轮同进程交错原生 4K (scale=1.0) 纯延迟与能效实测；严格不复制 scale=0.5 画质",
+      "avg_clk_gr_mhz": 890.5,
+      "frames_per_joule": 0.309
     },
     {
       "hardware": "l4",
@@ -16651,8 +16877,10 @@
       "ssim": null,
       "quality_measured": false,
       "latency_only": true,
-      "quality_ref": "L4 v0.5.1 3 轮同进程交错 1080p 纯延迟实测（50 ms NVML 遥测）",
-      "parity_note": "L4 v0.5.1 3 轮同进程交错 1080p 纯延迟实测（50 ms NVML 遥测）"
+      "quality_ref": "L4 v0.5.1 3 轮同进程交错 1080p 纯延迟与能效实测（50 ms NVML 遥测）",
+      "parity_note": "L4 v0.5.1 3 轮同进程交错 1080p 纯延迟与能效实测（50 ms NVML 遥测）",
+      "avg_clk_gr_mhz": 1096.1,
+      "frames_per_joule": 3.48
     },
     {
       "hardware": "l4",
@@ -16679,8 +16907,10 @@
       "ssim": null,
       "quality_measured": false,
       "latency_only": true,
-      "quality_ref": "L4 v0.5.1 3 轮同进程交错 1080p 纯延迟实测（50 ms NVML 遥测）",
-      "parity_note": "L4 v0.5.1 3 轮同进程交错 1080p 纯延迟实测（50 ms NVML 遥测）"
+      "quality_ref": "L4 v0.5.1 3 轮同进程交错 1080p 纯延迟与能效实测（50 ms NVML 遥测）",
+      "parity_note": "L4 v0.5.1 3 轮同进程交错 1080p 纯延迟与能效实测（50 ms NVML 遥测）",
+      "avg_clk_gr_mhz": 1102.3,
+      "frames_per_joule": 3.637
     },
     {
       "hardware": "l4",
@@ -16707,8 +16937,10 @@
       "ssim": null,
       "quality_measured": false,
       "latency_only": true,
-      "quality_ref": "L4 v0.5.1 3 轮同进程交错 1080p 纯延迟实测（50 ms NVML 遥测）",
-      "parity_note": "L4 v0.5.1 3 轮同进程交错 1080p 纯延迟实测（50 ms NVML 遥测）"
+      "quality_ref": "L4 v0.5.1 3 轮同进程交错 1080p 纯延迟与能效实测（50 ms NVML 遥测）",
+      "parity_note": "L4 v0.5.1 3 轮同进程交错 1080p 纯延迟与能效实测（50 ms NVML 遥测）",
+      "avg_clk_gr_mhz": 1135.4,
+      "frames_per_joule": 3.786
     },
     {
       "hardware": "l4",
@@ -16735,8 +16967,10 @@
       "ssim": null,
       "quality_measured": false,
       "latency_only": true,
-      "quality_ref": "L4 v0.5.1 3 轮同进程交错 1080p 纯延迟实测（50 ms NVML 遥测）",
-      "parity_note": "L4 v0.5.1 3 轮同进程交错 1080p 纯延迟实测（50 ms NVML 遥测）"
+      "quality_ref": "L4 v0.5.1 3 轮同进程交错 1080p 纯延迟与能效实测（50 ms NVML 遥测）",
+      "parity_note": "L4 v0.5.1 3 轮同进程交错 1080p 纯延迟与能效实测（50 ms NVML 遥测）",
+      "avg_clk_gr_mhz": 1114.1,
+      "frames_per_joule": 2.805
     },
     {
       "hardware": "l4",
@@ -18574,8 +18808,10 @@
       "ssim": null,
       "quality_measured": false,
       "latency_only": true,
-      "quality_ref": "L4 v0.5.1 3 轮同进程交错原生 4K (scale=1.0) 纯延迟实测；严格不复制 scale=0.5 画质",
-      "parity_note": "L4 v0.5.1 3 轮同进程交错原生 4K (scale=1.0) 纯延迟实测；严格不复制 scale=0.5 画质"
+      "quality_ref": "L4 v0.5.1 3 轮同进程交错原生 4K (scale=1.0) 纯延迟与能效实测；严格不复制 scale=0.5 画质",
+      "parity_note": "L4 v0.5.1 3 轮同进程交错原生 4K (scale=1.0) 纯延迟与能效实测；严格不复制 scale=0.5 画质",
+      "avg_clk_gr_mhz": 770.2,
+      "frames_per_joule": 0.716
     },
     {
       "hardware": "l4",
@@ -18733,8 +18969,10 @@
       "ssim": null,
       "quality_measured": false,
       "latency_only": true,
-      "quality_ref": "L4 v0.5.1 3 轮同进程交错原生 4K (scale=1.0) 纯延迟实测；严格不复制 scale=0.5 画质",
-      "parity_note": "L4 v0.5.1 3 轮同进程交错原生 4K (scale=1.0) 纯延迟实测；严格不复制 scale=0.5 画质"
+      "quality_ref": "L4 v0.5.1 3 轮同进程交错原生 4K (scale=1.0) 纯延迟与能效实测；严格不复制 scale=0.5 画质",
+      "parity_note": "L4 v0.5.1 3 轮同进程交错原生 4K (scale=1.0) 纯延迟与能效实测；严格不复制 scale=0.5 画质",
+      "avg_clk_gr_mhz": 850.7,
+      "frames_per_joule": 0.806
     },
     {
       "hardware": "l4",
@@ -18814,8 +19052,10 @@
       "ssim": null,
       "quality_measured": false,
       "latency_only": true,
-      "quality_ref": "L4 v0.5.1 3 轮同进程交错原生 4K (scale=1.0) 纯延迟实测；严格不复制 scale=0.5 画质",
-      "parity_note": "L4 v0.5.1 3 轮同进程交错原生 4K (scale=1.0) 纯延迟实测；严格不复制 scale=0.5 画质"
+      "quality_ref": "L4 v0.5.1 3 轮同进程交错原生 4K (scale=1.0) 纯延迟与能效实测；严格不复制 scale=0.5 画质",
+      "parity_note": "L4 v0.5.1 3 轮同进程交错原生 4K (scale=1.0) 纯延迟与能效实测；严格不复制 scale=0.5 画质",
+      "avg_clk_gr_mhz": 841.1,
+      "frames_per_joule": 0.81
     },
     {
       "hardware": "l4",
@@ -18842,8 +19082,10 @@
       "ssim": null,
       "quality_measured": false,
       "latency_only": true,
-      "quality_ref": "L4 v0.5.1 3 轮同进程交错原生 4K (scale=1.0) 纯延迟实测；严格不复制 scale=0.5 画质",
-      "parity_note": "L4 v0.5.1 3 轮同进程交错原生 4K (scale=1.0) 纯延迟实测；严格不复制 scale=0.5 画质"
+      "quality_ref": "L4 v0.5.1 3 轮同进程交错原生 4K (scale=1.0) 纯延迟与能效实测；严格不复制 scale=0.5 画质",
+      "parity_note": "L4 v0.5.1 3 轮同进程交错原生 4K (scale=1.0) 纯延迟与能效实测；严格不复制 scale=0.5 画质",
+      "avg_clk_gr_mhz": 862.0,
+      "frames_per_joule": 0.607
     },
     {
       "hardware": "l4",
@@ -19018,7 +19260,9 @@
       "measured_at": "2026-12-30T11:07:27.379284+00:00",
       "quality_ref": "延迟实测 (NeonRIFE v0.5.0 16dd5e4)；纵轴引用同权重同尺度 TRT 基线参考（核心 4 模型 v0.5.1 mip2 实测见 v051_mip2_quality.md）",
       "parity_note": "延迟实测 (NeonRIFE v0.5.0 16dd5e4)；纵轴引用同权重同尺度 TRT 基线参考（核心 4 模型 v0.5.1 mip2 实测见 v051_mip2_quality.md）",
-      "energy_mj_per_frame": 356.62
+      "energy_mj_per_frame": 356.62,
+      "avg_clk_gr_mhz": 1081.2,
+      "frames_per_joule": 2.804
     },
     {
       "hardware": "l4",
@@ -19307,7 +19551,9 @@
       "measured_at": "2026-12-30T11:07:27.379284+00:00",
       "quality_ref": "延迟实测 (NeonRIFE v0.5.0 16dd5e4)；纵轴引用同权重同尺度 TRT 基线参考（核心 4 模型 v0.5.1 mip2 实测见 v051_mip2_quality.md）",
       "parity_note": "延迟实测 (NeonRIFE v0.5.0 16dd5e4)；纵轴引用同权重同尺度 TRT 基线参考（核心 4 模型 v0.5.1 mip2 实测见 v051_mip2_quality.md）",
-      "energy_mj_per_frame": 326.95
+      "energy_mj_per_frame": 326.95,
+      "avg_clk_gr_mhz": 1166.0,
+      "frames_per_joule": 3.059
     },
     {
       "hardware": "l4",
@@ -19452,7 +19698,9 @@
       "measured_at": "2026-12-30T11:07:27.379284+00:00",
       "quality_ref": "延迟实测 (NeonRIFE v0.5.0 16dd5e4)；纵轴引用同权重同尺度 TRT 基线参考（核心 4 模型 v0.5.1 mip2 实测见 v051_mip2_quality.md）",
       "parity_note": "延迟实测 (NeonRIFE v0.5.0 16dd5e4)；纵轴引用同权重同尺度 TRT 基线参考（核心 4 模型 v0.5.1 mip2 实测见 v051_mip2_quality.md）",
-      "energy_mj_per_frame": 324.16
+      "energy_mj_per_frame": 324.16,
+      "avg_clk_gr_mhz": 1167.1,
+      "frames_per_joule": 3.085
     },
     {
       "hardware": "l4",
@@ -19501,7 +19749,9 @@
       "measured_at": "2026-12-30T11:07:27.379284+00:00",
       "quality_ref": "延迟实测 (NeonRIFE v0.5.0 16dd5e4)；纵轴引用同权重同尺度 TRT 基线参考（核心 4 模型 v0.5.1 mip2 实测见 v051_mip2_quality.md）",
       "parity_note": "延迟实测 (NeonRIFE v0.5.0 16dd5e4)；纵轴引用同权重同尺度 TRT 基线参考（核心 4 模型 v0.5.1 mip2 实测见 v051_mip2_quality.md）",
-      "energy_mj_per_frame": 423.32
+      "energy_mj_per_frame": 423.32,
+      "avg_clk_gr_mhz": 1121.8,
+      "frames_per_joule": 2.362
     },
     {
       "hardware": "l4",
@@ -19646,6 +19896,96 @@
       "measured_at": "2026-12-29T17:32:07.914597+00:00",
       "quality_ref": "延迟实测；画质引用同权重同尺度 TRT 基线（经白盒审计 |ΔPSNR|≤0.0005 dB / |ΔVMAF|≤0.004，未在融合核上全集重跑）",
       "parity_note": "延迟实测；画质引用同权重同尺度 TRT 基线（经白盒审计 |ΔPSNR|≤0.0005 dB / |ΔVMAF|≤0.004，未在融合核上全集重跑）"
+    },
+    {
+      "hardware": "l4",
+      "backend": "tas_int8",
+      "material": "live_action",
+      "model": "4.26",
+      "status": "ok",
+      "weight_file": "rife426.pth",
+      "params_m": 5.6648,
+      "seq_ms": 3.593,
+      "seq_ms_median": 3.593,
+      "width": 1920,
+      "height": 1080,
+      "scale": 1.0,
+      "timing_resolution": "1920x1080",
+      "measured_at": "2026-12-30T11:07:27.379284+00:00",
+      "timing_source": "final_l4_interleaved.json (2f8e916, 3-round A/B/A/B interleaved, 50ms NVML)",
+      "seq_ms_p95": 3.679,
+      "synth_ms": 3.225,
+      "avg_power_w": 72.12,
+      "energy_mj_per_frame": 259.13,
+      "vmaf": null,
+      "psnr_db": null,
+      "ssim": null,
+      "quality_measured": false,
+      "latency_only": true,
+      "quality_ref": "L4 TAS INT8 3 轮同进程交错 1080p 纯延迟与能效实测（50 ms NVML；未跑全集画质）",
+      "parity_note": "L4 TAS INT8 3 轮同进程交错 1080p 纯延迟与能效实测（50 ms NVML；未跑全集画质）",
+      "avg_clk_gr_mhz": 1138.7,
+      "frames_per_joule": 3.859
+    },
+    {
+      "hardware": "l4",
+      "backend": "tas_int8",
+      "material": "xiph_4k",
+      "model": "4.26",
+      "status": "ok",
+      "weight_file": "rife426.pth",
+      "params_m": 5.6648,
+      "seq_ms": 15.971,
+      "seq_ms_median": 15.971,
+      "width": 3840,
+      "height": 2160,
+      "scale": 1.0,
+      "timing_resolution": "3840x2160",
+      "measured_at": "2026-12-30T11:07:27.379284+00:00",
+      "timing_source": "final_l4_interleaved.json (2f8e916, 3-round A/B/A/B interleaved, 50ms NVML)",
+      "seq_ms_p95": 16.867,
+      "synth_ms": 14.197,
+      "avg_power_w": 71.97,
+      "energy_mj_per_frame": 1149.35,
+      "vmaf": null,
+      "psnr_db": null,
+      "ssim": null,
+      "quality_measured": false,
+      "latency_only": true,
+      "quality_ref": "L4 v0.5.1 3 轮同进程交错原生 4K (scale=1.0) 纯延迟与能效实测；严格不复制 scale=0.5 画质",
+      "parity_note": "L4 v0.5.1 3 轮同进程交错原生 4K (scale=1.0) 纯延迟与能效实测；严格不复制 scale=0.5 画质",
+      "avg_clk_gr_mhz": 801.5,
+      "frames_per_joule": 0.87
+    },
+    {
+      "hardware": "l4",
+      "backend": "tas_int8",
+      "material": "xiph_4k_s05",
+      "model": "4.26",
+      "status": "ok",
+      "weight_file": "rife426.pth",
+      "params_m": 5.6648,
+      "seq_ms": 9.0,
+      "seq_ms_median": 9.0,
+      "width": 3840,
+      "height": 2160,
+      "scale": 0.5,
+      "timing_resolution": "3840x2160",
+      "measured_at": "2026-12-30T11:07:27.379284+00:00",
+      "timing_source": "final_l4_interleaved.json (2f8e916, 3-round A/B/A/B interleaved, 50ms NVML)",
+      "seq_ms_p95": 9.391,
+      "synth_ms": 7.204,
+      "avg_power_w": 71.9,
+      "energy_mj_per_frame": 647.1,
+      "vmaf": null,
+      "psnr_db": null,
+      "ssim": null,
+      "quality_measured": false,
+      "latency_only": true,
+      "quality_ref": "L4 TAS INT8 3 轮同进程交错 4k_s05 纯延迟与能效实测（50 ms NVML；未跑全集画质）",
+      "parity_note": "L4 TAS INT8 3 轮同进程交错 4k_s05 纯延迟与能效实测（50 ms NVML；未跑全集画质）",
+      "avg_clk_gr_mhz": 924.0,
+      "frames_per_joule": 1.545
     },
     {
       "hardware": "l4",
@@ -19931,8 +20271,10 @@
       "ssim": null,
       "quality_measured": false,
       "latency_only": true,
-      "quality_ref": "L4 v0.5.1 3 轮同进程交错 1080p 纯延迟实测（50 ms NVML 遥测）",
-      "parity_note": "L4 v0.5.1 3 轮同进程交错 1080p 纯延迟实测（50 ms NVML 遥测）"
+      "quality_ref": "L4 v0.5.1 3 轮同进程交错 1080p 纯延迟与能效实测（50 ms NVML 遥测）",
+      "parity_note": "L4 v0.5.1 3 轮同进程交错 1080p 纯延迟与能效实测（50 ms NVML 遥测）",
+      "avg_clk_gr_mhz": 1089.7,
+      "frames_per_joule": 3.414
     },
     {
       "hardware": "l4",
@@ -19959,8 +20301,10 @@
       "ssim": null,
       "quality_measured": false,
       "latency_only": true,
-      "quality_ref": "L4 v0.5.1 3 轮同进程交错 1080p 纯延迟实测（50 ms NVML 遥测）",
-      "parity_note": "L4 v0.5.1 3 轮同进程交错 1080p 纯延迟实测（50 ms NVML 遥测）"
+      "quality_ref": "L4 v0.5.1 3 轮同进程交错 1080p 纯延迟与能效实测（50 ms NVML 遥测）",
+      "parity_note": "L4 v0.5.1 3 轮同进程交错 1080p 纯延迟与能效实测（50 ms NVML 遥测）",
+      "avg_clk_gr_mhz": 1135.0,
+      "frames_per_joule": 3.855
     },
     {
       "hardware": "l4",
@@ -19987,8 +20331,10 @@
       "ssim": null,
       "quality_measured": false,
       "latency_only": true,
-      "quality_ref": "L4 v0.5.1 3 轮同进程交错 1080p 纯延迟实测（50 ms NVML 遥测）",
-      "parity_note": "L4 v0.5.1 3 轮同进程交错 1080p 纯延迟实测（50 ms NVML 遥测）"
+      "quality_ref": "L4 v0.5.1 3 轮同进程交错 1080p 纯延迟与能效实测（50 ms NVML 遥测）",
+      "parity_note": "L4 v0.5.1 3 轮同进程交错 1080p 纯延迟与能效实测（50 ms NVML 遥测）",
+      "avg_clk_gr_mhz": 1143.9,
+      "frames_per_joule": 3.882
     },
     {
       "hardware": "l4",
@@ -20015,8 +20361,10 @@
       "ssim": null,
       "quality_measured": false,
       "latency_only": true,
-      "quality_ref": "L4 v0.5.1 3 轮同进程交错 1080p 纯延迟实测（50 ms NVML 遥测）",
-      "parity_note": "L4 v0.5.1 3 轮同进程交错 1080p 纯延迟实测（50 ms NVML 遥测）"
+      "quality_ref": "L4 v0.5.1 3 轮同进程交错 1080p 纯延迟与能效实测（50 ms NVML 遥测）",
+      "parity_note": "L4 v0.5.1 3 轮同进程交错 1080p 纯延迟与能效实测（50 ms NVML 遥测）",
+      "avg_clk_gr_mhz": 1067.3,
+      "frames_per_joule": 2.355
     },
     {
       "hardware": "l4",
@@ -20876,8 +21224,10 @@
       "ssim": null,
       "quality_measured": false,
       "latency_only": true,
-      "quality_ref": "L4 v0.5.1 3 轮同进程交错原生 4K (scale=1.0) 纯延迟实测；严格不复制 scale=0.5 画质",
-      "parity_note": "L4 v0.5.1 3 轮同进程交错原生 4K (scale=1.0) 纯延迟实测；严格不复制 scale=0.5 画质"
+      "quality_ref": "L4 v0.5.1 3 轮同进程交错原生 4K (scale=1.0) 纯延迟与能效实测；严格不复制 scale=0.5 画质",
+      "parity_note": "L4 v0.5.1 3 轮同进程交错原生 4K (scale=1.0) 纯延迟与能效实测；严格不复制 scale=0.5 画质",
+      "avg_clk_gr_mhz": 719.9,
+      "frames_per_joule": 0.713
     },
     {
       "hardware": "l4",
@@ -20904,8 +21254,10 @@
       "ssim": null,
       "quality_measured": false,
       "latency_only": true,
-      "quality_ref": "L4 v0.5.1 3 轮同进程交错原生 4K (scale=1.0) 纯延迟实测；严格不复制 scale=0.5 画质",
-      "parity_note": "L4 v0.5.1 3 轮同进程交错原生 4K (scale=1.0) 纯延迟实测；严格不复制 scale=0.5 画质"
+      "quality_ref": "L4 v0.5.1 3 轮同进程交错原生 4K (scale=1.0) 纯延迟与能效实测；严格不复制 scale=0.5 画质",
+      "parity_note": "L4 v0.5.1 3 轮同进程交错原生 4K (scale=1.0) 纯延迟与能效实测；严格不复制 scale=0.5 画质",
+      "avg_clk_gr_mhz": 835.8,
+      "frames_per_joule": 0.879
     },
     {
       "hardware": "l4",
@@ -20932,8 +21284,10 @@
       "ssim": null,
       "quality_measured": false,
       "latency_only": true,
-      "quality_ref": "L4 v0.5.1 3 轮同进程交错原生 4K (scale=1.0) 纯延迟实测；严格不复制 scale=0.5 画质",
-      "parity_note": "L4 v0.5.1 3 轮同进程交错原生 4K (scale=1.0) 纯延迟实测；严格不复制 scale=0.5 画质"
+      "quality_ref": "L4 v0.5.1 3 轮同进程交错原生 4K (scale=1.0) 纯延迟与能效实测；严格不复制 scale=0.5 画质",
+      "parity_note": "L4 v0.5.1 3 轮同进程交错原生 4K (scale=1.0) 纯延迟与能效实测；严格不复制 scale=0.5 画质",
+      "avg_clk_gr_mhz": 814.8,
+      "frames_per_joule": 0.87
     },
     {
       "hardware": "l4",
@@ -20960,8 +21314,10 @@
       "ssim": null,
       "quality_measured": false,
       "latency_only": true,
-      "quality_ref": "L4 v0.5.1 3 轮同进程交错原生 4K (scale=1.0) 纯延迟实测；严格不复制 scale=0.5 画质",
-      "parity_note": "L4 v0.5.1 3 轮同进程交错原生 4K (scale=1.0) 纯延迟实测；严格不复制 scale=0.5 画质"
+      "quality_ref": "L4 v0.5.1 3 轮同进程交错原生 4K (scale=1.0) 纯延迟与能效实测；严格不复制 scale=0.5 画质",
+      "parity_note": "L4 v0.5.1 3 轮同进程交错原生 4K (scale=1.0) 纯延迟与能效实测；严格不复制 scale=0.5 画质",
+      "avg_clk_gr_mhz": 756.7,
+      "frames_per_joule": 0.529
     },
     {
       "hardware": "l4",
@@ -21010,7 +21366,9 @@
       "measured_at": "2026-12-30T11:07:27.379284+00:00",
       "quality_ref": "延迟实测 (L4 TAS 3.3 / 0.9.0)；本后端未在 L4 上重测画质，纵轴引用同权重同尺度 L4 基线参考",
       "parity_note": "延迟实测 (L4 TAS 3.3 / 0.9.0)；本后端未在 L4 上重测画质，纵轴引用同权重同尺度 L4 基线参考",
-      "energy_mj_per_frame": 619.22
+      "energy_mj_per_frame": 619.22,
+      "avg_clk_gr_mhz": 935.5,
+      "frames_per_joule": 1.615
     },
     {
       "hardware": "l4",
@@ -21155,7 +21513,9 @@
       "measured_at": "2026-12-30T11:07:27.379284+00:00",
       "quality_ref": "延迟实测 (L4 TAS 3.3 / 0.9.0)；本后端未在 L4 上重测画质，纵轴引用同权重同尺度 L4 基线参考",
       "parity_note": "延迟实测 (L4 TAS 3.3 / 0.9.0)；本后端未在 L4 上重测画质，纵轴引用同权重同尺度 L4 基线参考",
-      "energy_mj_per_frame": 641.67
+      "energy_mj_per_frame": 641.67,
+      "avg_clk_gr_mhz": 937.5,
+      "frames_per_joule": 1.558
     },
     {
       "hardware": "l4",
@@ -21252,7 +21612,9 @@
       "measured_at": "2026-12-30T11:07:27.379284+00:00",
       "quality_ref": "延迟实测 (L4 TAS 3.3 / 0.9.0)；本后端未在 L4 上重测画质，纵轴引用同权重同尺度 L4 基线参考",
       "parity_note": "延迟实测 (L4 TAS 3.3 / 0.9.0)；本后端未在 L4 上重测画质，纵轴引用同权重同尺度 L4 基线参考",
-      "energy_mj_per_frame": 645.09
+      "energy_mj_per_frame": 645.09,
+      "avg_clk_gr_mhz": 943.5,
+      "frames_per_joule": 1.55
     },
     {
       "hardware": "l4",
@@ -21301,7 +21663,9 @@
       "measured_at": "2026-12-30T11:07:27.379284+00:00",
       "quality_ref": "延迟实测 (L4 TAS 3.3 / 0.9.0)；本后端未在 L4 上重测画质，纵轴引用同权重同尺度 L4 基线参考",
       "parity_note": "延迟实测 (L4 TAS 3.3 / 0.9.0)；本后端未在 L4 上重测画质，纵轴引用同权重同尺度 L4 基线参考",
-      "energy_mj_per_frame": 1027.87
+      "energy_mj_per_frame": 1027.87,
+      "avg_clk_gr_mhz": 945.5,
+      "frames_per_joule": 0.973
     },
     {
       "hardware": "l4",
@@ -22689,7 +23053,8 @@
       "quality_measured": false,
       "latency_only": true,
       "quality_ref": "RTX 2060 Laptop (110W, sm_75) 同机 TensorRT FP16 1080p 纯延迟基线",
-      "parity_note": "RTX 2060 Laptop (110W, sm_75) 同机 TensorRT FP16 1080p 纯延迟基线"
+      "parity_note": "RTX 2060 Laptop (110W, sm_75) 同机 TensorRT FP16 1080p 纯延迟基线",
+      "frames_per_joule": 0.751
     },
     {
       "hardware": "rtx2060m",
@@ -22717,7 +23082,8 @@
       "quality_measured": false,
       "latency_only": true,
       "quality_ref": "RTX 2060 Laptop (110W, sm_75) 同机 TensorRT FP16 1080p 纯延迟基线",
-      "parity_note": "RTX 2060 Laptop (110W, sm_75) 同机 TensorRT FP16 1080p 纯延迟基线"
+      "parity_note": "RTX 2060 Laptop (110W, sm_75) 同机 TensorRT FP16 1080p 纯延迟基线",
+      "frames_per_joule": 0.762
     },
     {
       "hardware": "rtx2060m",
@@ -22745,7 +23111,8 @@
       "quality_measured": false,
       "latency_only": true,
       "quality_ref": "RTX 2060 Laptop (110W, sm_75) 同机 TensorRT FP16 1080p 纯延迟基线",
-      "parity_note": "RTX 2060 Laptop (110W, sm_75) 同机 TensorRT FP16 1080p 纯延迟基线"
+      "parity_note": "RTX 2060 Laptop (110W, sm_75) 同机 TensorRT FP16 1080p 纯延迟基线",
+      "frames_per_joule": 0.435
     },
     {
       "hardware": "rtx2060m",
@@ -22949,7 +23316,8 @@
       "quality_measured": false,
       "latency_only": true,
       "quality_ref": "RTX 2060 Laptop (110W, sm_75) 纯延迟实测（v0.5.1 f627e28 原生 sm_75 TC，0 NaN/Inf 硅片精度验通；未在该卡重跑全集 VMAF）",
-      "parity_note": "RTX 2060 Laptop (110W, sm_75) 纯延迟实测（v0.5.1 f627e28 原生 sm_75 TC，0 NaN/Inf 硅片精度验通；未在该卡重跑全集 VMAF）"
+      "parity_note": "RTX 2060 Laptop (110W, sm_75) 纯延迟实测（v0.5.1 f627e28 原生 sm_75 TC，0 NaN/Inf 硅片精度验通；未在该卡重跑全集 VMAF）",
+      "frames_per_joule": 1.379
     },
     {
       "hardware": "rtx2060m",
@@ -22978,7 +23346,8 @@
       "quality_measured": false,
       "latency_only": true,
       "quality_ref": "RTX 2060 Laptop (110W, sm_75) 纯延迟实测（v0.5.1 f627e28 原生 sm_75 TC，0 NaN/Inf 硅片精度验通；未在该卡重跑全集 VMAF）",
-      "parity_note": "RTX 2060 Laptop (110W, sm_75) 纯延迟实测（v0.5.1 f627e28 原生 sm_75 TC，0 NaN/Inf 硅片精度验通；未在该卡重跑全集 VMAF）"
+      "parity_note": "RTX 2060 Laptop (110W, sm_75) 纯延迟实测（v0.5.1 f627e28 原生 sm_75 TC，0 NaN/Inf 硅片精度验通；未在该卡重跑全集 VMAF）",
+      "frames_per_joule": 0.831
     },
     {
       "hardware": "rtx2060m",
@@ -23007,7 +23376,8 @@
       "quality_measured": false,
       "latency_only": true,
       "quality_ref": "RTX 2060 Laptop (110W, sm_75) 纯延迟实测（v0.5.1 f627e28 原生 sm_75 TC，0 NaN/Inf 硅片精度验通；未在该卡重跑全集 VMAF）",
-      "parity_note": "RTX 2060 Laptop (110W, sm_75) 纯延迟实测（v0.5.1 f627e28 原生 sm_75 TC，0 NaN/Inf 硅片精度验通；未在该卡重跑全集 VMAF）"
+      "parity_note": "RTX 2060 Laptop (110W, sm_75) 纯延迟实测（v0.5.1 f627e28 原生 sm_75 TC，0 NaN/Inf 硅片精度验通；未在该卡重跑全集 VMAF）",
+      "frames_per_joule": 1.377
     },
     {
       "hardware": "rtx2060m",
@@ -23036,7 +23406,8 @@
       "quality_measured": false,
       "latency_only": true,
       "quality_ref": "RTX 2060 Laptop (110W, sm_75) 纯延迟实测（v0.5.1 f627e28 原生 sm_75 TC，0 NaN/Inf 硅片精度验通；未在该卡重跑全集 VMAF）",
-      "parity_note": "RTX 2060 Laptop (110W, sm_75) 纯延迟实测（v0.5.1 f627e28 原生 sm_75 TC，0 NaN/Inf 硅片精度验通；未在该卡重跑全集 VMAF）"
+      "parity_note": "RTX 2060 Laptop (110W, sm_75) 纯延迟实测（v0.5.1 f627e28 原生 sm_75 TC，0 NaN/Inf 硅片精度验通；未在该卡重跑全集 VMAF）",
+      "frames_per_joule": 1.477
     },
     {
       "hardware": "rtx2060m",
@@ -23065,7 +23436,8 @@
       "quality_measured": false,
       "latency_only": true,
       "quality_ref": "RTX 2060 Laptop (110W, sm_75) 纯延迟实测（v0.5.1 f627e28 原生 sm_75 TC，0 NaN/Inf 硅片精度验通；未在该卡重跑全集 VMAF）",
-      "parity_note": "RTX 2060 Laptop (110W, sm_75) 纯延迟实测（v0.5.1 f627e28 原生 sm_75 TC，0 NaN/Inf 硅片精度验通；未在该卡重跑全集 VMAF）"
+      "parity_note": "RTX 2060 Laptop (110W, sm_75) 纯延迟实测（v0.5.1 f627e28 原生 sm_75 TC，0 NaN/Inf 硅片精度验通；未在该卡重跑全集 VMAF）",
+      "frames_per_joule": 0.645
     },
     {
       "hardware": "rtx2060m",
@@ -23094,7 +23466,8 @@
       "quality_measured": false,
       "latency_only": true,
       "quality_ref": "RTX 2060 Laptop (110W, sm_75) 纯延迟实测（v0.5.1 f627e28 原生 sm_75 TC，0 NaN/Inf 硅片精度验通；未在该卡重跑全集 VMAF）",
-      "parity_note": "RTX 2060 Laptop (110W, sm_75) 纯延迟实测（v0.5.1 f627e28 原生 sm_75 TC，0 NaN/Inf 硅片精度验通；未在该卡重跑全集 VMAF）"
+      "parity_note": "RTX 2060 Laptop (110W, sm_75) 纯延迟实测（v0.5.1 f627e28 原生 sm_75 TC，0 NaN/Inf 硅片精度验通；未在该卡重跑全集 VMAF）",
+      "frames_per_joule": 1.472
     },
     {
       "hardware": "rtx2060m",
@@ -23123,7 +23496,8 @@
       "quality_measured": false,
       "latency_only": true,
       "quality_ref": "RTX 2060 Laptop (110W, sm_75) 纯延迟实测（v0.5.1 f627e28 原生 sm_75 TC，0 NaN/Inf 硅片精度验通；未在该卡重跑全集 VMAF）",
-      "parity_note": "RTX 2060 Laptop (110W, sm_75) 纯延迟实测（v0.5.1 f627e28 原生 sm_75 TC，0 NaN/Inf 硅片精度验通；未在该卡重跑全集 VMAF）"
+      "parity_note": "RTX 2060 Laptop (110W, sm_75) 纯延迟实测（v0.5.1 f627e28 原生 sm_75 TC，0 NaN/Inf 硅片精度验通；未在该卡重跑全集 VMAF）",
+      "frames_per_joule": 1.22
     },
     {
       "hardware": "rtx2060m",
@@ -23669,13 +24043,16 @@
       "seq_ms_p95": 63.138,
       "peak_mem_mib": 1604.0,
       "avg_power_w": 92.68,
+      "energy_mj_per_frame": 5795.74,
       "vmaf": null,
       "psnr_db": null,
       "ssim": null,
       "quality_measured": false,
       "latency_only": true,
-      "quality_ref": "RTX 2060 Laptop (110W, sm_75) 同机 PyTorch FP16 1080p 纯延迟基线",
-      "parity_note": "RTX 2060 Laptop (110W, sm_75) 同机 PyTorch FP16 1080p 纯延迟基线"
+      "quality_ref": "RTX 2060 Laptop (110W, sm_75) 同机 PyTorch FP16 1080p 纯延迟与能效基线",
+      "parity_note": "RTX 2060 Laptop (110W, sm_75) 同机 PyTorch FP16 1080p 纯延迟与能效基线",
+      "avg_clk_gr_mhz": 1905.0,
+      "frames_per_joule": 0.173
     },
     {
       "hardware": "rtx2060m",
@@ -23696,13 +24073,16 @@
       "seq_ms_p95": 85.923,
       "peak_mem_mib": 1856.0,
       "avg_power_w": 94.79,
+      "energy_mj_per_frame": 8038.0,
       "vmaf": null,
       "psnr_db": null,
       "ssim": null,
       "quality_measured": false,
       "latency_only": true,
-      "quality_ref": "RTX 2060 Laptop (110W, sm_75) 同机 PyTorch FP16 1080p 纯延迟基线",
-      "parity_note": "RTX 2060 Laptop (110W, sm_75) 同机 PyTorch FP16 1080p 纯延迟基线"
+      "quality_ref": "RTX 2060 Laptop (110W, sm_75) 同机 PyTorch FP16 1080p 纯延迟与能效基线",
+      "parity_note": "RTX 2060 Laptop (110W, sm_75) 同机 PyTorch FP16 1080p 纯延迟与能效基线",
+      "avg_clk_gr_mhz": 1905.0,
+      "frames_per_joule": 0.124
     },
     {
       "hardware": "rtx2060m",
@@ -23723,13 +24103,16 @@
       "seq_ms_p95": 64.73,
       "peak_mem_mib": 1666.0,
       "avg_power_w": 94.86,
+      "energy_mj_per_frame": 6112.3,
       "vmaf": null,
       "psnr_db": null,
       "ssim": null,
       "quality_measured": false,
       "latency_only": true,
-      "quality_ref": "RTX 2060 Laptop (110W, sm_75) 同机 PyTorch FP16 1080p 纯延迟基线",
-      "parity_note": "RTX 2060 Laptop (110W, sm_75) 同机 PyTorch FP16 1080p 纯延迟基线"
+      "quality_ref": "RTX 2060 Laptop (110W, sm_75) 同机 PyTorch FP16 1080p 纯延迟与能效基线",
+      "parity_note": "RTX 2060 Laptop (110W, sm_75) 同机 PyTorch FP16 1080p 纯延迟与能效基线",
+      "avg_clk_gr_mhz": 1905.0,
+      "frames_per_joule": 0.164
     },
     {
       "hardware": "rtx2060m",
@@ -23750,13 +24133,16 @@
       "seq_ms_p95": 72.684,
       "peak_mem_mib": 1584.0,
       "avg_power_w": 94.35,
+      "energy_mj_per_frame": 6773.95,
       "vmaf": null,
       "psnr_db": null,
       "ssim": null,
       "quality_measured": false,
       "latency_only": true,
-      "quality_ref": "RTX 2060 Laptop (110W, sm_75) 同机 PyTorch FP16 1080p 纯延迟基线",
-      "parity_note": "RTX 2060 Laptop (110W, sm_75) 同机 PyTorch FP16 1080p 纯延迟基线"
+      "quality_ref": "RTX 2060 Laptop (110W, sm_75) 同机 PyTorch FP16 1080p 纯延迟与能效基线",
+      "parity_note": "RTX 2060 Laptop (110W, sm_75) 同机 PyTorch FP16 1080p 纯延迟与能效基线",
+      "avg_clk_gr_mhz": 1905.0,
+      "frames_per_joule": 0.148
     },
     {
       "hardware": "rtx2060m",
@@ -23777,13 +24163,16 @@
       "seq_ms_p95": 92.932,
       "peak_mem_mib": 1716.0,
       "avg_power_w": 97.43,
+      "energy_mj_per_frame": 8950.8,
       "vmaf": null,
       "psnr_db": null,
       "ssim": null,
       "quality_measured": false,
       "latency_only": true,
-      "quality_ref": "RTX 2060 Laptop (110W, sm_75) 同机 PyTorch FP16 1080p 纯延迟基线",
-      "parity_note": "RTX 2060 Laptop (110W, sm_75) 同机 PyTorch FP16 1080p 纯延迟基线"
+      "quality_ref": "RTX 2060 Laptop (110W, sm_75) 同机 PyTorch FP16 1080p 纯延迟与能效基线",
+      "parity_note": "RTX 2060 Laptop (110W, sm_75) 同机 PyTorch FP16 1080p 纯延迟与能效基线",
+      "avg_clk_gr_mhz": 1905.0,
+      "frames_per_joule": 0.112
     },
     {
       "hardware": "rtx2060m",
@@ -23804,13 +24193,16 @@
       "seq_ms_p95": 72.495,
       "peak_mem_mib": 1618.0,
       "avg_power_w": 95.57,
+      "energy_mj_per_frame": 6865.65,
       "vmaf": null,
       "psnr_db": null,
       "ssim": null,
       "quality_measured": false,
       "latency_only": true,
-      "quality_ref": "RTX 2060 Laptop (110W, sm_75) 同机 PyTorch FP16 1080p 纯延迟基线",
-      "parity_note": "RTX 2060 Laptop (110W, sm_75) 同机 PyTorch FP16 1080p 纯延迟基线"
+      "quality_ref": "RTX 2060 Laptop (110W, sm_75) 同机 PyTorch FP16 1080p 纯延迟与能效基线",
+      "parity_note": "RTX 2060 Laptop (110W, sm_75) 同机 PyTorch FP16 1080p 纯延迟与能效基线",
+      "avg_clk_gr_mhz": 1905.0,
+      "frames_per_joule": 0.146
     },
     {
       "hardware": "rtx2060m",
@@ -23831,13 +24223,16 @@
       "seq_ms_p95": 113.347,
       "peak_mem_mib": 2322.0,
       "avg_power_w": 96.17,
+      "energy_mj_per_frame": 10703.62,
       "vmaf": null,
       "psnr_db": null,
       "ssim": null,
       "quality_measured": false,
       "latency_only": true,
-      "quality_ref": "RTX 2060 Laptop (110W, sm_75) 同机 PyTorch FP16 1080p 纯延迟基线",
-      "parity_note": "RTX 2060 Laptop (110W, sm_75) 同机 PyTorch FP16 1080p 纯延迟基线"
+      "quality_ref": "RTX 2060 Laptop (110W, sm_75) 同机 PyTorch FP16 1080p 纯延迟与能效基线",
+      "parity_note": "RTX 2060 Laptop (110W, sm_75) 同机 PyTorch FP16 1080p 纯延迟与能效基线",
+      "avg_clk_gr_mhz": 1905.0,
+      "frames_per_joule": 0.093
     },
     {
       "hardware": "t4",
@@ -23865,7 +24260,8 @@
       "quality_measured": false,
       "latency_only": true,
       "quality_ref": "Tesla T4 (70W, sm_75) 同机 TensorRT FP16 1080p 纯延迟基线",
-      "parity_note": "Tesla T4 (70W, sm_75) 同机 TensorRT FP16 1080p 纯延迟基线"
+      "parity_note": "Tesla T4 (70W, sm_75) 同机 TensorRT FP16 1080p 纯延迟基线",
+      "frames_per_joule": 1.002
     },
     {
       "hardware": "t4",
@@ -23893,7 +24289,8 @@
       "quality_measured": false,
       "latency_only": true,
       "quality_ref": "Tesla T4 (70W, sm_75) 同机 TensorRT FP16 1080p 纯延迟基线",
-      "parity_note": "Tesla T4 (70W, sm_75) 同机 TensorRT FP16 1080p 纯延迟基线"
+      "parity_note": "Tesla T4 (70W, sm_75) 同机 TensorRT FP16 1080p 纯延迟基线",
+      "frames_per_joule": 1.026
     },
     {
       "hardware": "t4",
@@ -23921,7 +24318,8 @@
       "quality_measured": false,
       "latency_only": true,
       "quality_ref": "Tesla T4 (70W, sm_75) 同机 TensorRT FP16 1080p 纯延迟基线",
-      "parity_note": "Tesla T4 (70W, sm_75) 同机 TensorRT FP16 1080p 纯延迟基线"
+      "parity_note": "Tesla T4 (70W, sm_75) 同机 TensorRT FP16 1080p 纯延迟基线",
+      "frames_per_joule": 0.609
     },
     {
       "hardware": "t4",
@@ -24125,7 +24523,8 @@
       "quality_measured": false,
       "latency_only": true,
       "quality_ref": "Tesla T4 (70W, sm_75) 纯延迟实测（v0.5.1 f627e28 原生 sm_75 TC，0 NaN/Inf 硅片精度验通；未在该卡重跑全集 VMAF）",
-      "parity_note": "Tesla T4 (70W, sm_75) 纯延迟实测（v0.5.1 f627e28 原生 sm_75 TC，0 NaN/Inf 硅片精度验通；未在该卡重跑全集 VMAF）"
+      "parity_note": "Tesla T4 (70W, sm_75) 纯延迟实测（v0.5.1 f627e28 原生 sm_75 TC，0 NaN/Inf 硅片精度验通；未在该卡重跑全集 VMAF）",
+      "frames_per_joule": 1.635
     },
     {
       "hardware": "t4",
@@ -24154,7 +24553,8 @@
       "quality_measured": false,
       "latency_only": true,
       "quality_ref": "Tesla T4 (70W, sm_75) 纯延迟实测（v0.5.1 f627e28 原生 sm_75 TC，0 NaN/Inf 硅片精度验通；未在该卡重跑全集 VMAF）",
-      "parity_note": "Tesla T4 (70W, sm_75) 纯延迟实测（v0.5.1 f627e28 原生 sm_75 TC，0 NaN/Inf 硅片精度验通；未在该卡重跑全集 VMAF）"
+      "parity_note": "Tesla T4 (70W, sm_75) 纯延迟实测（v0.5.1 f627e28 原生 sm_75 TC，0 NaN/Inf 硅片精度验通；未在该卡重跑全集 VMAF）",
+      "frames_per_joule": 0.921
     },
     {
       "hardware": "t4",
@@ -24183,7 +24583,8 @@
       "quality_measured": false,
       "latency_only": true,
       "quality_ref": "Tesla T4 (70W, sm_75) 纯延迟实测（v0.5.1 f627e28 原生 sm_75 TC，0 NaN/Inf 硅片精度验通；未在该卡重跑全集 VMAF）",
-      "parity_note": "Tesla T4 (70W, sm_75) 纯延迟实测（v0.5.1 f627e28 原生 sm_75 TC，0 NaN/Inf 硅片精度验通；未在该卡重跑全集 VMAF）"
+      "parity_note": "Tesla T4 (70W, sm_75) 纯延迟实测（v0.5.1 f627e28 原生 sm_75 TC，0 NaN/Inf 硅片精度验通；未在该卡重跑全集 VMAF）",
+      "frames_per_joule": 1.698
     },
     {
       "hardware": "t4",
@@ -24212,7 +24613,8 @@
       "quality_measured": false,
       "latency_only": true,
       "quality_ref": "Tesla T4 (70W, sm_75) 纯延迟实测（v0.5.1 f627e28 原生 sm_75 TC，0 NaN/Inf 硅片精度验通；未在该卡重跑全集 VMAF）",
-      "parity_note": "Tesla T4 (70W, sm_75) 纯延迟实测（v0.5.1 f627e28 原生 sm_75 TC，0 NaN/Inf 硅片精度验通；未在该卡重跑全集 VMAF）"
+      "parity_note": "Tesla T4 (70W, sm_75) 纯延迟实测（v0.5.1 f627e28 原生 sm_75 TC，0 NaN/Inf 硅片精度验通；未在该卡重跑全集 VMAF）",
+      "frames_per_joule": 1.785
     },
     {
       "hardware": "t4",
@@ -24241,7 +24643,8 @@
       "quality_measured": false,
       "latency_only": true,
       "quality_ref": "Tesla T4 (70W, sm_75) 纯延迟实测（v0.5.1 f627e28 原生 sm_75 TC，0 NaN/Inf 硅片精度验通；未在该卡重跑全集 VMAF）",
-      "parity_note": "Tesla T4 (70W, sm_75) 纯延迟实测（v0.5.1 f627e28 原生 sm_75 TC，0 NaN/Inf 硅片精度验通；未在该卡重跑全集 VMAF）"
+      "parity_note": "Tesla T4 (70W, sm_75) 纯延迟实测（v0.5.1 f627e28 原生 sm_75 TC，0 NaN/Inf 硅片精度验通；未在该卡重跑全集 VMAF）",
+      "frames_per_joule": 0.706
     },
     {
       "hardware": "t4",
@@ -24270,7 +24673,8 @@
       "quality_measured": false,
       "latency_only": true,
       "quality_ref": "Tesla T4 (70W, sm_75) 纯延迟实测（v0.5.1 f627e28 原生 sm_75 TC，0 NaN/Inf 硅片精度验通；未在该卡重跑全集 VMAF）",
-      "parity_note": "Tesla T4 (70W, sm_75) 纯延迟实测（v0.5.1 f627e28 原生 sm_75 TC，0 NaN/Inf 硅片精度验通；未在该卡重跑全集 VMAF）"
+      "parity_note": "Tesla T4 (70W, sm_75) 纯延迟实测（v0.5.1 f627e28 原生 sm_75 TC，0 NaN/Inf 硅片精度验通；未在该卡重跑全集 VMAF）",
+      "frames_per_joule": 1.747
     },
     {
       "hardware": "t4",
@@ -24299,7 +24703,8 @@
       "quality_measured": false,
       "latency_only": true,
       "quality_ref": "Tesla T4 (70W, sm_75) 纯延迟实测（v0.5.1 f627e28 原生 sm_75 TC，0 NaN/Inf 硅片精度验通；未在该卡重跑全集 VMAF）",
-      "parity_note": "Tesla T4 (70W, sm_75) 纯延迟实测（v0.5.1 f627e28 原生 sm_75 TC，0 NaN/Inf 硅片精度验通；未在该卡重跑全集 VMAF）"
+      "parity_note": "Tesla T4 (70W, sm_75) 纯延迟实测（v0.5.1 f627e28 原生 sm_75 TC，0 NaN/Inf 硅片精度验通；未在该卡重跑全集 VMAF）",
+      "frames_per_joule": 1.424
     },
     {
       "hardware": "t4",
@@ -25020,13 +25425,16 @@
       "seq_ms_p95": 64.39,
       "peak_mem_mib": 1510.2,
       "avg_power_w": 66.93,
+      "energy_mj_per_frame": 4269.26,
       "vmaf": null,
       "psnr_db": null,
       "ssim": null,
       "quality_measured": false,
       "latency_only": true,
-      "quality_ref": "Tesla T4 (70W, sm_75) 同机 PyTorch FP16 1080p 纯延迟基线",
-      "parity_note": "Tesla T4 (70W, sm_75) 同机 PyTorch FP16 1080p 纯延迟基线"
+      "quality_ref": "Tesla T4 (70W, sm_75) 同机 PyTorch FP16 1080p 纯延迟与能效基线",
+      "parity_note": "Tesla T4 (70W, sm_75) 同机 PyTorch FP16 1080p 纯延迟与能效基线",
+      "avg_clk_gr_mhz": 1080.8,
+      "frames_per_joule": 0.234
     },
     {
       "hardware": "t4",
@@ -25047,13 +25455,16 @@
       "seq_ms_p95": 87.329,
       "peak_mem_mib": 1838.2,
       "avg_power_w": 67.53,
+      "energy_mj_per_frame": 5841.89,
       "vmaf": null,
       "psnr_db": null,
       "ssim": null,
       "quality_measured": false,
       "latency_only": true,
-      "quality_ref": "Tesla T4 (70W, sm_75) 同机 PyTorch FP16 1080p 纯延迟基线",
-      "parity_note": "Tesla T4 (70W, sm_75) 同机 PyTorch FP16 1080p 纯延迟基线"
+      "quality_ref": "Tesla T4 (70W, sm_75) 同机 PyTorch FP16 1080p 纯延迟与能效基线",
+      "parity_note": "Tesla T4 (70W, sm_75) 同机 PyTorch FP16 1080p 纯延迟与能效基线",
+      "avg_clk_gr_mhz": 1081.2,
+      "frames_per_joule": 0.171
     },
     {
       "hardware": "t4",
@@ -25074,13 +25485,16 @@
       "seq_ms_p95": 62.188,
       "peak_mem_mib": 1652.2,
       "avg_power_w": 67.02,
+      "energy_mj_per_frame": 4119.25,
       "vmaf": null,
       "psnr_db": null,
       "ssim": null,
       "quality_measured": false,
       "latency_only": true,
-      "quality_ref": "Tesla T4 (70W, sm_75) 同机 PyTorch FP16 1080p 纯延迟基线",
-      "parity_note": "Tesla T4 (70W, sm_75) 同机 PyTorch FP16 1080p 纯延迟基线"
+      "quality_ref": "Tesla T4 (70W, sm_75) 同机 PyTorch FP16 1080p 纯延迟与能效基线",
+      "parity_note": "Tesla T4 (70W, sm_75) 同机 PyTorch FP16 1080p 纯延迟与能效基线",
+      "avg_clk_gr_mhz": 1091.5,
+      "frames_per_joule": 0.243
     },
     {
       "hardware": "t4",
@@ -25101,13 +25515,16 @@
       "seq_ms_p95": 68.628,
       "peak_mem_mib": 1540.2,
       "avg_power_w": 67.46,
+      "energy_mj_per_frame": 4575.81,
       "vmaf": null,
       "psnr_db": null,
       "ssim": null,
       "quality_measured": false,
       "latency_only": true,
-      "quality_ref": "Tesla T4 (70W, sm_75) 同机 PyTorch FP16 1080p 纯延迟基线",
-      "parity_note": "Tesla T4 (70W, sm_75) 同机 PyTorch FP16 1080p 纯延迟基线"
+      "quality_ref": "Tesla T4 (70W, sm_75) 同机 PyTorch FP16 1080p 纯延迟与能效基线",
+      "parity_note": "Tesla T4 (70W, sm_75) 同机 PyTorch FP16 1080p 纯延迟与能效基线",
+      "avg_clk_gr_mhz": 1104.5,
+      "frames_per_joule": 0.219
     },
     {
       "hardware": "t4",
@@ -25128,13 +25545,16 @@
       "seq_ms_p95": 91.538,
       "peak_mem_mib": 1648.2,
       "avg_power_w": 67.15,
+      "energy_mj_per_frame": 6090.17,
       "vmaf": null,
       "psnr_db": null,
       "ssim": null,
       "quality_measured": false,
       "latency_only": true,
-      "quality_ref": "Tesla T4 (70W, sm_75) 同机 PyTorch FP16 1080p 纯延迟基线",
-      "parity_note": "Tesla T4 (70W, sm_75) 同机 PyTorch FP16 1080p 纯延迟基线"
+      "quality_ref": "Tesla T4 (70W, sm_75) 同机 PyTorch FP16 1080p 纯延迟与能效基线",
+      "parity_note": "Tesla T4 (70W, sm_75) 同机 PyTorch FP16 1080p 纯延迟与能效基线",
+      "avg_clk_gr_mhz": 1065.0,
+      "frames_per_joule": 0.164
     },
     {
       "hardware": "t4",
@@ -25155,13 +25575,16 @@
       "seq_ms_p95": 68.646,
       "peak_mem_mib": 1512.2,
       "avg_power_w": 67.57,
+      "energy_mj_per_frame": 4594.22,
       "vmaf": null,
       "psnr_db": null,
       "ssim": null,
       "quality_measured": false,
       "latency_only": true,
-      "quality_ref": "Tesla T4 (70W, sm_75) 同机 PyTorch FP16 1080p 纯延迟基线",
-      "parity_note": "Tesla T4 (70W, sm_75) 同机 PyTorch FP16 1080p 纯延迟基线"
+      "quality_ref": "Tesla T4 (70W, sm_75) 同机 PyTorch FP16 1080p 纯延迟与能效基线",
+      "parity_note": "Tesla T4 (70W, sm_75) 同机 PyTorch FP16 1080p 纯延迟与能效基线",
+      "avg_clk_gr_mhz": 1101.3,
+      "frames_per_joule": 0.218
     },
     {
       "hardware": "t4",
@@ -25182,13 +25605,16 @@
       "seq_ms_p95": 105.022,
       "peak_mem_mib": 2518.2,
       "avg_power_w": 67.6,
+      "energy_mj_per_frame": 7044.12,
       "vmaf": null,
       "psnr_db": null,
       "ssim": null,
       "quality_measured": false,
       "latency_only": true,
-      "quality_ref": "Tesla T4 (70W, sm_75) 同机 PyTorch FP16 1080p 纯延迟基线",
-      "parity_note": "Tesla T4 (70W, sm_75) 同机 PyTorch FP16 1080p 纯延迟基线"
+      "quality_ref": "Tesla T4 (70W, sm_75) 同机 PyTorch FP16 1080p 纯延迟与能效基线",
+      "parity_note": "Tesla T4 (70W, sm_75) 同机 PyTorch FP16 1080p 纯延迟与能效基线",
+      "avg_clk_gr_mhz": 1115.5,
+      "frames_per_joule": 0.142
     }
   ],
   "weights": [
