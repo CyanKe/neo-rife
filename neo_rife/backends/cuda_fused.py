@@ -124,6 +124,63 @@ def _select_resconv_ksplit(
     return best
 
 
+def _candidate_resconv_ksplits(
+    h: int,
+    w: int,
+    c: int,
+    sm_count: int,
+    *,
+    acc_f16: bool = True,
+    use_cuda_graph: bool = True,
+) -> list[int]:
+    """Candidate Split-K factors explored by the Micro-Autotuner for wide ResConv.
+
+    Unlocks deeper Split-K (up to ks=8 on 90+ SM A100/H100 and ks=12 on 140+ SM G4)
+    and includes C=96 coarse blocks while capping L2 workspace at 16 MiB.
+    """
+    if not acc_f16 or not use_cuda_graph or (c % 32) != 0 or c < 96:
+        return []
+    gx = (w + 15) // 16
+    gy = (h + 3) // 4
+    n_k32 = c // 32
+    base_ctas = gx * gy * n_k32
+    sm = max(1, int(sm_count))
+    if base_ctas >= 6 * sm:
+        return []
+    max_ks = min(12 if sm >= 140 else (8 if sm >= 90 else 4), n_k32)
+    cta_cap = 12 * sm
+    ws_cap = 16 * 1024 * 1024
+    cands: list[int] = []
+    for ks in range(2, max_ks + 1):
+        if (n_k32 % ks) == 0 and base_ctas * ks <= cta_cap and ks * h * w * c * 2 <= ws_cap:
+            cands.append(ks)
+    ana = _select_resconv_ksplit(h, w, c, sm, acc_f16=acc_f16, use_cuda_graph=use_cuda_graph)
+    if ana > 1 and ana not in cands and ana * h * w * c * 2 <= ws_cap:
+        cands.append(ana)
+        cands.sort()
+    return cands
+
+
+def _analytical_resconv_small_tactic(
+    h: int,
+    w: int,
+    c: int,
+    sm_count: int,
+    *,
+    acc_f16: bool = True,
+) -> str:
+    """Zero-cost Roofline tactic for Full-SMEM ResConv (C in {32, 48, 64})."""
+    if not acc_f16:
+        return "f32"
+    if c in (48, 64):
+        gx = (w + 15) // 16
+        gy8 = (h + 7) // 8
+        if gx * gy8 < 3 * max(1, int(sm_count)):
+            return "f16_4x16"
+        return "f16_8x16"
+    return "f16"
+
+
 def _analytical_resconv_wide_tactic(
     h: int,
     w: int,
@@ -597,6 +654,10 @@ class CudaFusedBackend(VfiBackend):
         self._acc_mode = _resolve_acc_mode(acc_mode)
         self._acc_f16 = self._acc_mode == "fp16"
         self._autotune_mode = resolve_autotune_mode(autotune)
+        self._use_coarse_mip = (
+            os.environ.get("NEO_RIFE_COARSE_MIP", "1").strip().lower()
+            not in ("0", "false", "no", "off")
+        )
         self._cache_dir = cache_dir
 
         sd = _load_state_dict(self.weights_path)
@@ -658,10 +719,16 @@ class CudaFusedBackend(VfiBackend):
         self._img1_full_rgba: _DeviceBuffer | None = None
         self._img0_work_rgba: _DeviceBuffer | None = None
         self._img1_work_rgba: _DeviceBuffer | None = None
+        self._img0_half_rgba: _DeviceBuffer | None = None
+        self._img1_half_rgba: _DeviceBuffer | None = None
         self._f0_p: _DeviceBuffer | None = None
         self._f1_p: _DeviceBuffer | None = None
         self._f0_pb: _DeviceBuffer | None = None
         self._f1_pb: _DeviceBuffer | None = None
+        self._f0_half_p: _DeviceBuffer | None = None
+        self._f1_half_p: _DeviceBuffer | None = None
+        self._f0_half_pb: _DeviceBuffer | None = None
+        self._f1_half_pb: _DeviceBuffer | None = None
         self._act_a: _DeviceBuffer | None = None
         self._act_b: _DeviceBuffer | None = None
         self._b0_in: _DeviceBuffer | None = None
@@ -685,7 +752,7 @@ class CudaFusedBackend(VfiBackend):
         self._graph_cache: dict[tuple[int, int, int, int], tuple[Any, Any]] = {}
         self._graph_order: list[tuple[int, int, int, int]] = []
         self._graph_max_entries = 12
-        self._enc_graph_cache: dict[tuple[int, int], tuple[Any, Any]] = {}
+        self._enc_graph_cache: dict[tuple[int, int, int], tuple[Any, Any]] = {}
 
         # Cross-frame encoder cache
         self._f0_id: int | None = None
@@ -727,6 +794,16 @@ class CudaFusedBackend(VfiBackend):
             _FMT_NHWC_F32: k("rife_final_warp_blend_nhwc_f32_2x2"),
             _FMT_RGB24_U8: k("rife_final_warp_blend_rgb24_u8_2x2"),
         }
+        self._k_final_blend_coarse = {
+            _FMT_NCHW_F32: tc("tc_final_warp_blend_coarse_nchw_f32"),
+            _FMT_NHWC_F32: tc("tc_final_warp_blend_coarse_nhwc_f32"),
+            _FMT_RGB24_U8: tc("tc_final_warp_blend_coarse_rgb24_u8"),
+        }
+        self._k_final_blend_coarse_2x2 = {
+            _FMT_NCHW_F32: tc("tc_final_warp_blend_coarse_nchw_f32_2x2"),
+            _FMT_NHWC_F32: tc("tc_final_warp_blend_coarse_nhwc_f32_2x2"),
+            _FMT_RGB24_U8: tc("tc_final_warp_blend_coarse_rgb24_u8_2x2"),
+        }
         self._k_scene_l1_raw = {
             _FMT_NCHW_F32: k("rife_scene_l1_diff_nchw_f32"),
             _FMT_NHWC_F32: k("rife_scene_l1_diff_nhwc_f32"),
@@ -755,6 +832,12 @@ class CudaFusedBackend(VfiBackend):
             3: tc(f"tc_fused_warp_conv0_{tag}_box_nt3"),
             4: tc(f"tc_fused_warp_conv0_{tag}_box_nt4"),
         }
+        self._k_warp_mip2 = {
+            1: tc(f"tc_fused_warp_conv0_{tag}_mip2_nt1"),
+            2: tc(f"tc_fused_warp_conv0_{tag}_mip2_nt2"),
+            3: tc(f"tc_fused_warp_conv0_{tag}_mip2_nt3"),
+            4: tc(f"tc_fused_warp_conv0_{tag}_mip2_nt4"),
+        }
         self._k_warp_nobox_f16 = {
             1: tc(f"tc_fused_warp_conv0_{tag}_f16_nobox_nt1"),
             2: tc(f"tc_fused_warp_conv0_{tag}_f16_nobox_nt2"),
@@ -767,6 +850,14 @@ class CudaFusedBackend(VfiBackend):
             4: tc(f"tc_fused_warp_conv0_{tag}_f16_box_nt4"),
             6: tc(f"tc_fused_warp_conv0_{tag}_f16_box_nt6"),
             8: tc(f"tc_fused_warp_conv0_{tag}_f16_box_nt8"),
+        }
+        self._k_warp_mip2_f16 = {
+            1: tc(f"tc_fused_warp_conv0_{tag}_f16_mip2_nt1"),
+            2: tc(f"tc_fused_warp_conv0_{tag}_f16_mip2_nt2"),
+            3: tc(f"tc_fused_warp_conv0_{tag}_f16_mip2_nt3"),
+            4: tc(f"tc_fused_warp_conv0_{tag}_f16_mip2_nt4"),
+            6: tc(f"tc_fused_warp_conv0_{tag}_f16_mip2_nt6"),
+            8: tc(f"tc_fused_warp_conv0_{tag}_f16_mip2_nt8"),
         }
 
         # Conv0.1, ResConv, LastConv
@@ -795,6 +886,8 @@ class CudaFusedBackend(VfiBackend):
         self._k_resconv_32_f16 = tc("tc_resconv_32_f16")
         self._k_resconv_48_f16 = tc("tc_resconv_48_f16")
         self._k_resconv_64_f16 = tc("tc_resconv_64_f16")
+        self._k_resconv_48_4x16_f16 = tc("tc_resconv_48_4x16_f16")
+        self._k_resconv_64_4x16_f16 = tc("tc_resconv_64_4x16_f16")
         self._k_resconv_wide32_f16 = tc("tc_resconv_wide32_f16")
         self._k_resconv_wide64_4x16_f16 = tc("tc_resconv_wide64_4x16_f16")
         self._k_resconv_wide48_8x16_f16 = tc("tc_resconv_wide48_8x16_f16")
@@ -836,10 +929,16 @@ class CudaFusedBackend(VfiBackend):
         for buf in (
             self._img0_full_rgba,
             self._img1_full_rgba,
+            self._img0_half_rgba,
+            self._img1_half_rgba,
             self._f0_p,
             self._f1_p,
             self._f0_pb,
             self._f1_pb,
+            self._f0_half_p,
+            self._f1_half_p,
+            self._f0_half_pb,
+            self._f1_half_pb,
             self._act_a,
             self._act_b,
             self._b0_in,
@@ -859,8 +958,11 @@ class CudaFusedBackend(VfiBackend):
 
         self._img0_full_rgba = self._img1_full_rgba = None
         self._img0_work_rgba = self._img1_work_rgba = None
+        self._img0_half_rgba = self._img1_half_rgba = None
         self._f0_p = self._f1_p = None
         self._f0_pb = self._f1_pb = None
+        self._f0_half_p = self._f1_half_p = None
+        self._f0_half_pb = self._f1_half_pb = None
         self._act_a = self._act_b = self._b0_in = self._splitk_ws = None
         self._b_out.clear()
         self._fl_buf.clear()
@@ -896,7 +998,8 @@ class CudaFusedBackend(VfiBackend):
             self._img0_work_rgba = self._img0_full_rgba
             self._img1_work_rgba = self._img1_full_rgba
 
-        # Packed encoded features (no planar feat buffer needed!)
+        # Packed encoded features + 1/2-res anti-aliased mipmap (L2-resident for coarse warps!)
+        hh_f, wh_f = h_f >> 1, w_f >> 1
         c_enc = self.spec.c_enc
         if c_enc == 4:
             self._f0_p = _DeviceBuffer(rt, h_f * w_f * 4 * 2)
@@ -911,6 +1014,27 @@ class CudaFusedBackend(VfiBackend):
             self._f1_p = _DeviceBuffer(rt, h_f * w_f * 8 * 2)
             self._f0_pb = _DeviceBuffer(rt, h_f * w_f * 8 * 2)
             self._f1_pb = _DeviceBuffer(rt, h_f * w_f * 8 * 2)
+
+        if self._use_coarse_mip:
+            self._img0_half_rgba = _DeviceBuffer(rt, hh_f * wh_f * 4 * 2)
+            self._img1_half_rgba = _DeviceBuffer(rt, hh_f * wh_f * 4 * 2)
+            if c_enc == 4:
+                self._f0_half_p = _DeviceBuffer(rt, hh_f * wh_f * 4 * 2)
+                self._f1_half_p = _DeviceBuffer(rt, hh_f * wh_f * 4 * 2)
+                self._f0_half_pb = self._f1_half_pb = None
+            elif c_enc == 8:
+                self._f0_half_p = _DeviceBuffer(rt, hh_f * wh_f * 8 * 2)
+                self._f1_half_p = _DeviceBuffer(rt, hh_f * wh_f * 8 * 2)
+                self._f0_half_pb = self._f1_half_pb = None
+            else:
+                self._f0_half_p = _DeviceBuffer(rt, hh_f * wh_f * 8 * 2)
+                self._f1_half_p = _DeviceBuffer(rt, hh_f * wh_f * 8 * 2)
+                self._f0_half_pb = _DeviceBuffer(rt, hh_f * wh_f * 8 * 2)
+                self._f1_half_pb = _DeviceBuffer(rt, hh_f * wh_f * 8 * 2)
+        else:
+            self._img0_half_rgba = self._img1_half_rgba = None
+            self._f0_half_p = self._f1_half_p = None
+            self._f0_half_pb = self._f1_half_pb = None
 
         # Two shared ping-pong NHWC activation scratch buffers covering enc + all blocks
         max_act_bytes = (h_f // 2) * (w_f // 2) * self._enc_w.c_mid * 2
@@ -936,24 +1060,29 @@ class CudaFusedBackend(VfiBackend):
                 div = self.spec.scales[k]
                 hq, wq = (h_f // div) >> 2, (w_f // div) >> 2
                 c = bw.c_main
-                if (c % 32) == 0 and c >= 128:
-                    n_k32 = c // 32
-                    base_ctas = ((wq + 15) // 16) * ((hq + 3) // 4) * n_k32
-                    if base_ctas < 4 * self._sm_count:
-                        max_ks = min(4, n_k32 // 2)
-                        for ks in range(max_ks, 1, -1):
-                            if (n_k32 % ks) == 0:
-                                max_sk_bytes = max(max_sk_bytes, ks * hq * wq * c * 2)
-                                break
+                if self._autotune_mode == "off":
+                    ks = _select_resconv_ksplit(
+                        hq, wq, c, self._sm_count, acc_f16=True, use_cuda_graph=True
+                    )
+                    if ks > 1:
+                        max_sk_bytes = max(max_sk_bytes, ks * hq * wq * c * 2)
+                else:
+                    ks_list = _candidate_resconv_ksplits(
+                        hq, wq, c, self._sm_count, acc_f16=True, use_cuda_graph=True
+                    )
+                    if ks_list:
+                        max_sk_bytes = max(max_sk_bytes, max(ks_list) * hq * wq * c * 2)
         if max_sk_bytes > 0:
             self._splitk_ws = _DeviceBuffer(rt, max_sk_bytes)
 
         # Block outputs [C_out, Hk, Wk] and intermediate flows [4, Hk, Wk]
+        # Skip allocating final full-res fl_buf[-1] when n_blocks >= 2 (Part C: FinalWarpBlend
+        # reads coarse fl_buf[-2] + b_out[-2] directly, saving ~16.7 MB VRAM & ~33.4 MB DRAM/frame!)
         for k, bw in enumerate(self._blk_w):
             div = self.spec.scales[k]
             hk, wk = h_f // div, w_f // div
             self._b_out.append(_DeviceBuffer(rt, bw.c_out * hk * wk * 2))
-            if k > 0:
+            if 0 < k < self.spec.n_blocks - 1:
                 self._fl_buf.append(_DeviceBuffer(rt, 4 * hk * wk * 2))
             else:
                 self._fl_buf.append(None)
@@ -961,6 +1090,7 @@ class CudaFusedBackend(VfiBackend):
         self._grid_pad_2px = ((((w_pad + 1) // 2) + 31) // 32, (h_pad + 7) // 8)
         self._grid_work_16 = ((w_f + 15) // 16, (h_f + 15) // 16)
         self._grid_work_32x8 = ((w_f + 31) // 32, (h_f + 7) // 8)
+        self._grid_half_32x8 = (((w_f >> 1) + 31) // 32, ((h_f >> 1) + 7) // 8)
         self._grid_orig_16 = ((w_orig + 15) // 16, (h_orig + 15) // 16)
 
         self._cur_shape = (h_orig, w_orig)
@@ -1168,8 +1298,13 @@ class CudaFusedBackend(VfiBackend):
             return
 
         use_f16 = self._acc_f16
+        rcs_tactic = ""
         if use_f16 and has_skip and c in (32, 48, 64):
-            use_f16 = self._tactics.get(f"rcs:{h}x{w}x{c}", "f16") == "f16"
+            rcs_tactic = self._tactics.get(
+                f"rcs:{h}x{w}x{c}",
+                _analytical_resconv_small_tactic(h, w, c, self._sm_count, acc_f16=True),
+            )
+            use_f16 = rcs_tactic != "f32"
 
         if use_f16:
             if c == 16 and not has_skip:
@@ -1186,16 +1321,28 @@ class CudaFusedBackend(VfiBackend):
                 )
                 return
             if c == 48 and has_skip:
-                self._tcmod.launch(
-                    self._k_resconv_48_f16, (gx, (h + 7) // 8), (192,),
-                    (in_buf, lw.w, lw.b, out_buf, h, w, alpha), stream_ptr,
-                )
+                if rcs_tactic == "f16_4x16":
+                    self._tcmod.launch(
+                        self._k_resconv_48_4x16_f16, (gx, (h + 3) // 4), (192,),
+                        (in_buf, lw.w, lw.b, out_buf, h, w, alpha), stream_ptr,
+                    )
+                else:
+                    self._tcmod.launch(
+                        self._k_resconv_48_f16, (gx, (h + 7) // 8), (192,),
+                        (in_buf, lw.w, lw.b, out_buf, h, w, alpha), stream_ptr,
+                    )
                 return
             if c == 64 and has_skip:
-                self._tcmod.launch(
-                    self._k_resconv_64_f16, (gx, (h + 7) // 8), (256,),
-                    (in_buf, lw.w, lw.b, out_buf, h, w, alpha), stream_ptr,
-                )
+                if rcs_tactic == "f16_4x16":
+                    self._tcmod.launch(
+                        self._k_resconv_64_4x16_f16, (gx, (h + 3) // 4), (128,),
+                        (in_buf, lw.w, lw.b, out_buf, h, w, alpha), stream_ptr,
+                    )
+                else:
+                    self._tcmod.launch(
+                        self._k_resconv_64_f16, (gx, (h + 7) // 8), (256,),
+                        (in_buf, lw.w, lw.b, out_buf, h, w, alpha), stream_ptr,
+                    )
                 return
 
         if c == 16 and not has_skip:
@@ -1337,30 +1484,44 @@ class CudaFusedBackend(VfiBackend):
         oh, ow = ht >> 1, wt >> 1
         fl_prev = np.uint64(0 if self._fl_buf[k] is None else self._fl_buf[k].ptr)
         fl_next_buf = self._fl_buf[nxt_idx]
-        assert fl_next_buf is not None
-        fl_next = np.uint64(fl_next_buf.ptr)
+        fl_next = np.uint64(0 if fl_next_buf is None else fl_next_buf.ptr)
         p_ptr = np.uint64(self._params_dev.ptr)
         c_feat = np.int32(self.spec.c_feat)
         alpha = np.float32(self.spec.leaky_alpha)
         c_enc = self.spec.c_enc
-        use_box = (wt < self._w_f) or (ht < self._h_f)
+        is_coarse = (wt < self._w_f) or (ht < self._h_f)
+        use_mip = is_coarse and self._use_coarse_mip
         c_out0 = bw.c_half
+
+        if use_mip:
+            assert self._img0_half_rgba is not None and self._img1_half_rgba is not None
+            assert self._f0_half_p is not None and self._f1_half_p is not None
+            src_img0, src_img1 = self._img0_half_rgba, self._img1_half_rgba
+            src_f0, src_f1 = self._f0_half_p, self._f1_half_p
+            src_f0b, src_f1b = self._f0_half_pb, self._f1_half_pb
+            src_h, src_w = self._h_f >> 1, self._w_f >> 1
+        else:
+            src_img0, src_img1 = self._img0_work_rgba, self._img1_work_rgba
+            src_f0, src_f1 = self._f0_p, self._f1_p
+            src_f0b, src_f1b = self._f0_pb, self._f1_pb
+            src_h, src_w = self._h_f, self._w_f
 
         if tactic == "f16":
             blk_w = (320,)
-            if use_box:
+            if is_coarse:
+                tbl = self._k_warp_mip2_f16 if use_mip else self._k_warp_box_f16
                 if c_out0 == 16:
-                    nt, fn = 1, self._k_warp_box_f16[1]
+                    nt, fn = 1, tbl[1]
                 elif c_out0 == 32:
-                    nt, fn = 2, self._k_warp_box_f16[2]
+                    nt, fn = 2, tbl[2]
                 elif c_out0 == 48:
-                    nt, fn = 3, self._k_warp_box_f16[3]
+                    nt, fn = 3, tbl[3]
                 elif c_out0 == 64:
-                    nt, fn = 4, self._k_warp_box_f16[4]
+                    nt, fn = 4, tbl[4]
                 elif c_out0 == 96:
-                    nt, fn = 6, self._k_warp_box_f16[6]
+                    nt, fn = 6, tbl[6]
                 else:
-                    nt, fn = 8, self._k_warp_box_f16[8]
+                    nt, fn = 8, tbl[8]
             else:
                 if c_out0 == 16:
                     nt, fn = 1, self._k_warp_nobox_f16[1]
@@ -1370,15 +1531,16 @@ class CudaFusedBackend(VfiBackend):
                     nt, fn = 4, self._k_warp_nobox_f16[4]
         else:
             blk_w = (256,)
-            if use_box:
+            if is_coarse:
+                tbl = self._k_warp_mip2 if use_mip else self._k_warp_box
                 if c_out0 == 16:
-                    nt, fn = 1, self._k_warp_box[1]
+                    nt, fn = 1, tbl[1]
                 elif c_out0 == 32:
-                    nt, fn = 2, self._k_warp_box[2]
+                    nt, fn = 2, tbl[2]
                 elif c_out0 == 48:
-                    nt, fn = 3, self._k_warp_box[3]
+                    nt, fn = 3, tbl[3]
                 else:
-                    nt, fn = 4, self._k_warp_box[4]
+                    nt, fn = 4, tbl[4]
             else:
                 if c_out0 == 16:
                     nt, fn = 1, self._k_warp_nobox[1]
@@ -1392,18 +1554,18 @@ class CudaFusedBackend(VfiBackend):
         prelu0 = np.uint64(0 if bw.conv0_0.prelu is None else bw.conv0_0.prelu.ptr)
 
         if c_enc == 16:
-            assert self._f0_pb is not None and self._f1_pb is not None
+            assert src_f0b is not None and src_f1b is not None
             self._tcmod.launch(
                 fn,
                 grid_w,
                 blk_w,
                 (
-                    self._img0_work_rgba, self._img1_work_rgba,
-                    self._f0_p, self._f0_pb, self._f1_p, self._f1_pb,
+                    src_img0, src_img1,
+                    src_f0, src_f0b, src_f1, src_f1b,
                     fl_prev, self._b_out[k], p_ptr,
                     bw.conv0_0.w, bw.conv0_0.b, prelu0,
                     self._act_a, fl_next,
-                    self._h_f, self._w_f, hb, wb, ht, wt,
+                    src_h, src_w, hb, wb, ht, wt,
                     c_out0, c_feat, df_scale, fl_in_scale, alpha,
                 ),
                 stream_ptr,
@@ -1414,12 +1576,12 @@ class CudaFusedBackend(VfiBackend):
                 grid_w,
                 blk_w,
                 (
-                    self._img0_work_rgba, self._img1_work_rgba,
-                    self._f0_p, self._f1_p,
+                    src_img0, src_img1,
+                    src_f0, src_f1,
                     fl_prev, self._b_out[k], p_ptr,
                     bw.conv0_0.w, bw.conv0_0.b, prelu0,
                     self._act_a, fl_next,
-                    self._h_f, self._w_f, hb, wb, ht, wt,
+                    src_h, src_w, hb, wb, ht, wt,
                     c_out0, c_feat, df_scale, fl_in_scale, alpha,
                 ),
                 stream_ptr,
@@ -1471,9 +1633,10 @@ class CudaFusedBackend(VfiBackend):
                 div_nxt = self.spec.scales[nxt_idx]
                 hb, wb = self._h_f // div_cur, self._w_f // div_cur
                 ht, wt = self._h_f // div_nxt, self._w_f // div_nxt
-                use_box = (wt < self._w_f) or (ht < self._h_f)
+                is_coarse = (wt < self._w_f) or (ht < self._h_f)
+                mode_tag = "m2" if (is_coarse and self._use_coarse_mip) else f"b{int(is_coarse)}"
                 c_out0 = self._blk_w[nxt_idx].c_half
-                wkey = f"w0:c{self.spec.c_enc}:b{int(use_box)}:{ht}x{wt}x{c_out0}:f{self.spec.c_feat}"
+                wkey = f"w0:c{self.spec.c_enc}:{mode_tag}:{ht}x{wt}x{c_out0}:f{self.spec.c_feat}"
                 add_task(wkey, "w0", (k, hb, wb, ht, wt, np.float32(float(div_cur)), np.float32(1.0 / float(div_nxt))))
 
         # Fast path: analytical dispatch (0 ms)
@@ -1484,6 +1647,11 @@ class CudaFusedBackend(VfiBackend):
                     self._tactics[key] = _analytical_resconv_wide_tactic(
                         hq, wq, c, self._sm_count,
                         acc_f16=self._acc_f16, use_cuda_graph=self._use_cuda_graph_req,
+                    )
+                elif kind == "rcs":
+                    _lw, hq, wq, c = meta
+                    self._tactics[key] = _analytical_resconv_small_tactic(
+                        hq, wq, c, self._sm_count, acc_f16=self._acc_f16
                     )
                 elif kind == "s2":
                     _lw, _inb, _outb, ih, iw, cin, cout = meta
@@ -1512,7 +1680,9 @@ class CudaFusedBackend(VfiBackend):
         for buf in (
             self._act_a, self._act_b, self._b0_in, self._splitk_ws,
             self._img0_work_rgba, self._img1_work_rgba,
+            self._img0_half_rgba, self._img1_half_rgba,
             self._f0_p, self._f1_p, self._f0_pb, self._f1_pb,
+            self._f0_half_p, self._f1_half_p, self._f0_half_pb, self._f1_half_pb,
         ):
             if buf is not None:
                 _check_rt(rt, rt.cudaMemsetAsync(buf.ptr, 0, buf.nbytes, stream_ptr), "zero autotune scratch")
@@ -1527,7 +1697,7 @@ class CudaFusedBackend(VfiBackend):
             stream_ptr,
         )
 
-        # Wake GPU clocks out of idle P-state (~15 ms) so early candidates are not penalized
+        # Wake GPU clocks out of idle P-state (~35 ms) so early candidates are not penalized
         wake_bw = self._blk_w[-1]
         wake_div = self.spec.scales[-1]
         wake_hq, wake_wq = (self._h_f // wake_div) >> 2, (self._w_f // wake_div) >> 2
@@ -1539,13 +1709,18 @@ class CudaFusedBackend(VfiBackend):
                     wake_hq, wake_wq, wake_bw.c_main, True, stream_ptr,
                 )
             _check_rt(rt, rt.cudaStreamSynchronize(stream_ptr), "autotune clock wake")
-            while (_time.perf_counter() - t_wake) < 0.015:
+            while (_time.perf_counter() - t_wake) < 0.035:
                 for _ in range(16):
                     self._launch_conv3x3_s1(
                         wake_bw.convblocks[0], self._act_b, self._act_a,
                         wake_hq, wake_wq, wake_bw.c_main, True, stream_ptr,
                     )
                 _check_rt(rt, rt.cudaStreamSynchronize(stream_ptr), "autotune clock wake")
+
+        def _put_default_first(names: list[str], default_name: str) -> list[str]:
+            if default_name in names:
+                return [default_name] + [n for n in names if n != default_name]
+            return names
 
         cap_stream = self._capture_stream if self._use_cuda_graph_req else 0
         alpha = np.float32(self.spec.leaky_alpha)
@@ -1559,15 +1734,19 @@ class CudaFusedBackend(VfiBackend):
                         names.extend(["wide64_4x16", "wide64_8x16"])
                     if (c % 48) == 0:
                         names.append("wide48_8x16")
-                    if self._use_cuda_graph_req and self._splitk_ws is not None and c >= 128:
-                        n_k32 = c // 32
-                        base_ctas = ((wq + 15) // 16) * ((hq + 3) // 4) * n_k32
-                        if base_ctas < 4 * self._sm_count:
-                            for ks in range(2, min(4, n_k32 // 2) + 1):
-                                if (n_k32 % ks) == 0 and self._splitk_ws.nbytes >= ks * hq * wq * c * 2:
-                                    names.append(f"splitk_{ks}")
+                    if self._use_cuda_graph_req and self._splitk_ws is not None:
+                        for ks in _candidate_resconv_ksplits(
+                            hq, wq, c, self._sm_count, acc_f16=True, use_cuda_graph=True
+                        ):
+                            if self._splitk_ws.nbytes >= ks * hq * wq * c * 2:
+                                names.append(f"splitk_{ks}")
                 else:
                     names = ["wide32"] + (["wide64"] if (c % 64) == 0 else [])
+                ana_rcw = _analytical_resconv_wide_tactic(
+                    hq, wq, c, self._sm_count,
+                    acc_f16=self._acc_f16, use_cuda_graph=self._use_cuda_graph_req,
+                )
+                names = _put_default_first(names, ana_rcw)
                 for name in names:
                     candidates.append((
                         name,
@@ -1578,36 +1757,49 @@ class CudaFusedBackend(VfiBackend):
             elif kind == "rcs":
                 lw, hq, wq, c = meta
                 gx = (wq + 15) // 16
+                ana_rcs = _analytical_resconv_small_tactic(hq, wq, c, self._sm_count, acc_f16=True)
                 if c == 32:
-                    candidates = [
-                        ("f16", lambda s, _lw=lw, _h=hq, _w=wq, _gx=gx: self._tcmod.launch(
+                    cand_map = {
+                        "f16": lambda s, _lw=lw, _h=hq, _w=wq, _gx=gx: self._tcmod.launch(
                             self._k_resconv_32_f16, (_gx, (_h + 7) // 8), (128,),
-                            (self._act_b, _lw.w, _lw.b, self._act_a, _h, _w, alpha), s)),
-                        ("f32", lambda s, _lw=lw, _h=hq, _w=wq, _gx=gx: self._tcmod.launch(
+                            (self._act_b, _lw.w, _lw.b, self._act_a, _h, _w, alpha), s),
+                        "f32": lambda s, _lw=lw, _h=hq, _w=wq, _gx=gx: self._tcmod.launch(
                             self._k_resconv_32, (_gx, (_h + 7) // 8), (256,),
-                            (self._act_b, _lw.w, _lw.b, self._act_a, _h, _w, alpha), s)),
-                    ]
+                            (self._act_b, _lw.w, _lw.b, self._act_a, _h, _w, alpha), s),
+                    }
+                    names = _put_default_first(["f16", "f32"], ana_rcs)
                 elif c == 48:
-                    candidates = [
-                        ("f16", lambda s, _lw=lw, _h=hq, _w=wq, _gx=gx: self._tcmod.launch(
+                    cand_map = {
+                        "f16_8x16": lambda s, _lw=lw, _h=hq, _w=wq, _gx=gx: self._tcmod.launch(
                             self._k_resconv_48_f16, (_gx, (_h + 7) // 8), (192,),
-                            (self._act_b, _lw.w, _lw.b, self._act_a, _h, _w, alpha), s)),
-                        ("f32", lambda s, _lw=lw, _h=hq, _w=wq, _gx=gx: self._tcmod.launch(
+                            (self._act_b, _lw.w, _lw.b, self._act_a, _h, _w, alpha), s),
+                        "f16_4x16": lambda s, _lw=lw, _h=hq, _w=wq, _gx=gx: self._tcmod.launch(
+                            self._k_resconv_48_4x16_f16, (_gx, (_h + 3) // 4), (192,),
+                            (self._act_b, _lw.w, _lw.b, self._act_a, _h, _w, alpha), s),
+                        "f32": lambda s, _lw=lw, _h=hq, _w=wq, _gx=gx: self._tcmod.launch(
                             self._k_resconv_48, (_gx, (_h + 3) // 4), (192,),
-                            (self._act_b, _lw.w, _lw.b, self._act_a, _h, _w, alpha), s)),
-                    ]
-                elif c == 64:
-                    candidates = [
-                        ("f16", lambda s, _lw=lw, _h=hq, _w=wq, _gx=gx: self._tcmod.launch(
+                            (self._act_b, _lw.w, _lw.b, self._act_a, _h, _w, alpha), s),
+                    }
+                    names = _put_default_first(["f16_8x16", "f16_4x16", "f32"], ana_rcs)
+                else:  # c == 64
+                    cand_map = {
+                        "f16_8x16": lambda s, _lw=lw, _h=hq, _w=wq, _gx=gx: self._tcmod.launch(
                             self._k_resconv_64_f16, (_gx, (_h + 7) // 8), (256,),
-                            (self._act_b, _lw.w, _lw.b, self._act_a, _h, _w, alpha), s)),
-                        ("f32", lambda s, _lw=lw, _h=hq, _w=wq, _gx=gx: self._tcmod.launch(
+                            (self._act_b, _lw.w, _lw.b, self._act_a, _h, _w, alpha), s),
+                        "f16_4x16": lambda s, _lw=lw, _h=hq, _w=wq, _gx=gx: self._tcmod.launch(
+                            self._k_resconv_64_4x16_f16, (_gx, (_h + 3) // 4), (128,),
+                            (self._act_b, _lw.w, _lw.b, self._act_a, _h, _w, alpha), s),
+                        "f32": lambda s, _lw=lw, _h=hq, _w=wq, _gx=gx: self._tcmod.launch(
                             self._k_resconv_64, (_gx, (_h + 3) // 4), (256,),
-                            (self._act_b, _lw.w, _lw.b, self._act_a, _h, _w, alpha), s)),
-                    ]
+                            (self._act_b, _lw.w, _lw.b, self._act_a, _h, _w, alpha), s),
+                    }
+                    names = _put_default_first(["f16_8x16", "f16_4x16", "f32"], ana_rcs)
+                candidates = [(n, cand_map[n]) for n in names]
             elif kind == "s2":
                 lw, in_b, out_b, ih, iw, cin, cout = meta
                 names = ["f16", "f32"] if (cin, cout) in ((16, 32), (32, 48), (32, 64)) else ["f16_32", "f16_64", "f32_32"]
+                ana_s2 = _analytical_conv_s2_tactic(ih, iw, cin, cout, self._sm_count, acc_f16=self._acc_f16)
+                names = _put_default_first(names, ana_s2)
                 for name in names:
                     candidates.append((
                         name,
@@ -1639,8 +1831,11 @@ class CudaFusedBackend(VfiBackend):
     def _run_encode_tc(
         self,
         img_work_rgba: _DeviceBuffer,
+        img_half_rgba: _DeviceBuffer | None,
         feat_pa: _DeviceBuffer,
         feat_pb: _DeviceBuffer | None,
+        feat_half_pa: _DeviceBuffer | None,
+        feat_half_pb: _DeviceBuffer | None,
         stream_ptr: int,
     ) -> None:
         assert self._act_a is not None and self._act_b is not None
@@ -1648,6 +1843,16 @@ class CudaFusedBackend(VfiBackend):
         h_f, w_f = self._h_f, self._w_f
         hh, wh = h_f >> 1, w_f >> 1
         alpha = np.float32(self.spec.leaky_alpha)
+
+        # Scaled mode (e.g. 4K s=0.5): emit 1/2-res anti-aliased img_half inside enc CUDA graph
+        if self._is_scaled and self._use_coarse_mip and img_half_rgba is not None:
+            self._tcmod.launch(
+                self._k_ds_rgba,
+                self._grid_half_32x8,
+                (32, 8),
+                (img_work_rgba, img_half_rgba, h_f, w_f, hh, wh),
+                stream_ptr,
+            )
 
         # 1) cnn0: RGBX [h_f, w_f] -> NHWC [hh, wh, c_mid]
         has_act = 0 if ew.encode_kind == "seq2" else 1
@@ -1678,17 +1883,19 @@ class CudaFusedBackend(VfiBackend):
             self._launch_conv3x3_s1(ew.cnn2, self._act_b, self._act_a, hh, wh, ew.c_mid, False, stream_ptr)
             cur = self._act_a
 
-        # 2) cnn3 + D2S(2) -> direct packed feat_pa (/ feat_pb)
+        # 2) cnn3 + D2S(2) -> direct packed feat_pa (/ feat_pb) + optional 1/2 mipmap feat_half
         gx3 = (wh + 15) // 16
         gy3 = (hh + 7) // 8 if self._acc_f16 else (hh + 3) // 4
         fn_enc3 = self._k_enc_d2s2_f16 if self._acc_f16 else self._k_enc_d2s2
+        fh_pa_ptr = np.uint64(0 if (not self._use_coarse_mip or feat_half_pa is None) else feat_half_pa.ptr)
         if ew.c_enc == 16:
             assert feat_pb is not None
+            fh_pb_ptr = np.uint64(0 if (not self._use_coarse_mip or feat_half_pb is None) else feat_half_pb.ptr)
             self._tcmod.launch(
                 fn_enc3,
                 (gx3, gy3),
                 (256,),
-                (cur, ew.cnn3.w, ew.cnn3.b, feat_pa, feat_pb, hh, wh, ew.c_mid),
+                (cur, ew.cnn3.w, ew.cnn3.b, feat_pa, feat_pb, fh_pa_ptr, fh_pb_ptr, hh, wh, ew.c_mid),
                 stream_ptr,
             )
         else:
@@ -1696,7 +1903,7 @@ class CudaFusedBackend(VfiBackend):
                 fn_enc3,
                 (gx3, gy3),
                 (256,),
-                (cur, ew.cnn3.w, ew.cnn3.b, feat_pa, hh, wh, ew.c_mid),
+                (cur, ew.cnn3.w, ew.cnn3.b, feat_pa, fh_pa_ptr, hh, wh, ew.c_mid),
                 stream_ptr,
             )
 
@@ -1706,25 +1913,46 @@ class CudaFusedBackend(VfiBackend):
         src_fmt: int,
         img_full_rgba: _DeviceBuffer,
         img_work_rgba: _DeviceBuffer,
+        img_half_rgba: _DeviceBuffer | None,
         feat_pa: _DeviceBuffer,
         feat_pb: _DeviceBuffer | None,
+        feat_half_pa: _DeviceBuffer | None,
+        feat_half_pb: _DeviceBuffer | None,
         stream_ptr: int,
     ) -> None:
         if not self._is_scaled:
-            self._kmod.launch(
-                self._k_pad_rgba[src_fmt],
-                self._grid_pad_2px,
-                (32, 8),
-                (
-                    np.uint64(src_ptr),
-                    img_full_rgba,
-                    self._h_orig,
-                    self._w_orig,
-                    self._h_pad,
-                    self._w_pad,
-                ),
-                stream_ptr,
-            )
+            if self._use_coarse_mip and img_half_rgba is not None:
+                # Single-pass input read emits BOTH full-res RGBX and 1/2-res 2x2 box-averaged RGBX!
+                self._tcmod.launch(
+                    self._k_pad_2x_rgba[src_fmt],
+                    self._grid_half_32x8,
+                    (32, 8),
+                    (
+                        np.uint64(src_ptr),
+                        img_full_rgba,
+                        img_half_rgba,
+                        self._h_orig,
+                        self._w_orig,
+                        self._h_pad,
+                        self._w_pad,
+                    ),
+                    stream_ptr,
+                )
+            else:
+                self._kmod.launch(
+                    self._k_pad_rgba[src_fmt],
+                    self._grid_pad_2px,
+                    (32, 8),
+                    (
+                        np.uint64(src_ptr),
+                        img_full_rgba,
+                        self._h_orig,
+                        self._w_orig,
+                        self._h_pad,
+                        self._w_pad,
+                    ),
+                    stream_ptr,
+                )
         elif self._is_exact_2x:
             self._tcmod.launch(
                 self._k_pad_2x_rgba[src_fmt],
@@ -1772,7 +2000,7 @@ class CudaFusedBackend(VfiBackend):
             )
 
         if self._use_cuda_graph:
-            ekey = (img_work_rgba.ptr, feat_pa.ptr)
+            ekey = (img_work_rgba.ptr, feat_pa.ptr, int(self._use_coarse_mip))
             e_entry = self._enc_graph_cache.get(ekey)
             if e_entry is not None:
                 _check_rt(self._rt, self._rt.cudaGraphLaunch(e_entry[0], stream_ptr), "cudaGraphLaunch enc")
@@ -1783,7 +2011,10 @@ class CudaFusedBackend(VfiBackend):
                 mode = self._rt.cudaStreamCaptureMode.cudaStreamCaptureModeRelaxed
                 _check_rt(self._rt, self._rt.cudaStreamBeginCapture(self._capture_stream, mode), "beginCapture enc")
                 try:
-                    self._run_encode_tc(img_work_rgba, feat_pa, feat_pb, self._capture_stream)
+                    self._run_encode_tc(
+                        img_work_rgba, img_half_rgba, feat_pa, feat_pb,
+                        feat_half_pa, feat_half_pb, self._capture_stream,
+                    )
                 except Exception:
                     try:
                         self._rt.cudaStreamEndCapture(self._capture_stream)
@@ -1801,7 +2032,10 @@ class CudaFusedBackend(VfiBackend):
             except Exception:
                 pass
 
-        self._run_encode_tc(img_work_rgba, feat_pa, feat_pb, stream_ptr)
+        self._run_encode_tc(
+            img_work_rgba, img_half_rgba, feat_pa, feat_pb,
+            feat_half_pa, feat_half_pb, stream_ptr,
+        )
         self.encode_runs += 1
 
     def _d2d_copy(self, dst: _DeviceBuffer, src: _DeviceBuffer, nbytes: int, stream_ptr: int) -> None:
@@ -1824,7 +2058,10 @@ class CudaFusedBackend(VfiBackend):
         if prev_idx is not None and prev_idx == self._f1_id:
             self._f0_p, self._f1_p = self._f1_p, self._f0_p
             self._f0_pb, self._f1_pb = self._f1_pb, self._f0_pb
+            self._f0_half_p, self._f1_half_p = self._f1_half_p, self._f0_half_p
+            self._f0_half_pb, self._f1_half_pb = self._f1_half_pb, self._f0_half_pb
             self._img0_full_rgba, self._img1_full_rgba = self._img1_full_rgba, self._img0_full_rgba
+            self._img0_half_rgba, self._img1_half_rgba = self._img1_half_rgba, self._img0_half_rgba
             if self._is_scaled:
                 self._img0_work_rgba, self._img1_work_rgba = self._img1_work_rgba, self._img0_work_rgba
             else:
@@ -1836,7 +2073,8 @@ class CudaFusedBackend(VfiBackend):
         else:
             self._encode_slot(
                 src0_ptr, src_fmt, self._img0_full_rgba, self._img0_work_rgba,
-                self._f0_p, self._f0_pb, stream_ptr,
+                self._img0_half_rgba, self._f0_p, self._f0_pb,
+                self._f0_half_p, self._f0_half_pb, stream_ptr,
             )
             self._f0_id = prev_idx
 
@@ -1846,15 +2084,22 @@ class CudaFusedBackend(VfiBackend):
             self._d2d_copy(self._img1_full_rgba, self._img0_full_rgba, self._img0_full_rgba.nbytes, stream_ptr)
             if self._is_scaled:
                 self._d2d_copy(self._img1_work_rgba, self._img0_work_rgba, self._img0_work_rgba.nbytes, stream_ptr)
+            if self._img0_half_rgba is not None and self._img1_half_rgba is not None:
+                self._d2d_copy(self._img1_half_rgba, self._img0_half_rgba, self._img0_half_rgba.nbytes, stream_ptr)
             self._d2d_copy(self._f1_p, self._f0_p, self._f0_p.nbytes, stream_ptr)
             if self._f0_pb is not None and self._f1_pb is not None:
                 self._d2d_copy(self._f1_pb, self._f0_pb, self._f0_pb.nbytes, stream_ptr)
+            if self._f0_half_p is not None and self._f1_half_p is not None:
+                self._d2d_copy(self._f1_half_p, self._f0_half_p, self._f0_half_p.nbytes, stream_ptr)
+            if self._f0_half_pb is not None and self._f1_half_pb is not None:
+                self._d2d_copy(self._f1_half_pb, self._f0_half_pb, self._f0_half_pb.nbytes, stream_ptr)
             self._f1_id = cur_idx
             self.encode_hits += 1
         else:
             self._encode_slot(
                 src1_ptr, src_fmt, self._img1_full_rgba, self._img1_work_rgba,
-                self._f1_p, self._f1_pb, stream_ptr,
+                self._img1_half_rgba, self._f1_p, self._f1_pb,
+                self._f1_half_p, self._f1_half_pb, stream_ptr,
             )
             self._f1_id = cur_idx
 
@@ -1974,63 +2219,123 @@ class CudaFusedBackend(VfiBackend):
             ht, wt = self._h_f // div_nxt, self._w_f // div_nxt
             df_scale = np.float32(float(div_cur))
             fl_in_scale = np.float32(1.0 / float(div_nxt))
-            use_box = (wt < self._w_f) or (ht < self._h_f)
+            is_coarse = (wt < self._w_f) or (ht < self._h_f)
+            mode_tag = "m2" if (is_coarse and self._use_coarse_mip) else f"b{int(is_coarse)}"
             c_out0 = self._blk_w[nxt_idx].c_half
             if self._acc_f16:
-                wkey = f"w0:c{c_enc}:b{int(use_box)}:{ht}x{wt}x{c_out0}:f{self.spec.c_feat}"
+                wkey = f"w0:c{c_enc}:{mode_tag}:{ht}x{wt}x{c_out0}:f{self.spec.c_feat}"
                 wtactic = self._tactics.get(wkey, "f16")
             else:
                 wtactic = "f32"
             self._launch_warp_conv0_tactic(wtactic, k, hb, wb, ht, wt, df_scale, fl_in_scale, stream_ptr)
             self._run_block_body(nxt_idx, ht, wt, stream_ptr)
 
-        # --- Final warp & blend (reuses battle-tested FP32-coord kernel!) ---
-        last_fl = self._fl_buf[-1]
-        assert last_fl is not None
-        if self._is_exact_2x:
-            self._kmod.launch(
-                self._k_final_blend_2x2[out_fmt],
-                self._grid_work_16,
-                (16, 16),
-                (
-                    self._img0_full_rgba,
-                    self._img1_full_rgba,
-                    np.uint64(last_fl.ptr),
-                    self._b_out[-1],
-                    np.uint64(out_ptr),
-                    self._h_orig,
-                    self._w_orig,
-                    self._h_pad,
-                    self._w_pad,
-                    self._h_f,
-                    self._w_f,
-                    self._flow_mul_x,
-                    self._flow_mul_y,
-                ),
-                stream_ptr,
-            )
+        # --- Final warp & blend (Part C: reads coarse fl_prev + b_prev_out directly, zero fl_buf[-1]!) ---
+        if self.spec.n_blocks >= 2:
+            prev_k = self.spec.n_blocks - 2
+            div_prev = self.spec.scales[prev_k]
+            hb_prev, wb_prev = self._h_f // div_prev, self._w_f // div_prev
+            fl_prev_coarse = np.uint64(0 if self._fl_buf[prev_k] is None else self._fl_buf[prev_k].ptr)
+            df_scale_prev = np.float32(float(div_prev))
+            if self._is_exact_2x:
+                self._tcmod.launch(
+                    self._k_final_blend_coarse_2x2[out_fmt],
+                    self._grid_work_16,
+                    (16, 16),
+                    (
+                        self._img0_full_rgba,
+                        self._img1_full_rgba,
+                        fl_prev_coarse,
+                        self._b_out[prev_k],
+                        self._b_out[-1],
+                        np.uint64(out_ptr),
+                        self._h_orig,
+                        self._w_orig,
+                        self._h_pad,
+                        self._w_pad,
+                        self._h_f,
+                        self._w_f,
+                        hb_prev,
+                        wb_prev,
+                        df_scale_prev,
+                        self._flow_mul_x,
+                        self._flow_mul_y,
+                    ),
+                    stream_ptr,
+                )
+            else:
+                self._tcmod.launch(
+                    self._k_final_blend_coarse[out_fmt],
+                    self._grid_orig_16,
+                    (16, 16),
+                    (
+                        self._img0_full_rgba,
+                        self._img1_full_rgba,
+                        fl_prev_coarse,
+                        self._b_out[prev_k],
+                        self._b_out[-1],
+                        np.uint64(out_ptr),
+                        self._h_orig,
+                        self._w_orig,
+                        self._h_pad,
+                        self._w_pad,
+                        self._h_f,
+                        self._w_f,
+                        hb_prev,
+                        wb_prev,
+                        df_scale_prev,
+                        self._flow_mul_x,
+                        self._flow_mul_y,
+                    ),
+                    stream_ptr,
+                )
         else:
-            self._kmod.launch(
-                self._k_final_blend[out_fmt],
-                self._grid_orig_16,
-                (16, 16),
-                (
-                    self._img0_full_rgba,
-                    self._img1_full_rgba,
-                    np.uint64(last_fl.ptr),
-                    self._b_out[-1],
-                    np.uint64(out_ptr),
-                    self._h_orig,
-                    self._w_orig,
-                    self._h_pad,
-                    self._w_pad,
-                    self._h_f,
-                    self._w_f,
-                    self._flow_mul_x,
-                    self._flow_mul_y,
-                ),
-                stream_ptr,
-            )
+            last_fl = self._fl_buf[-1]
+            assert last_fl is not None
+            if self._is_exact_2x:
+                self._kmod.launch(
+                    self._k_final_blend_2x2[out_fmt],
+                    self._grid_work_16,
+                    (16, 16),
+                    (
+                        self._img0_full_rgba,
+                        self._img1_full_rgba,
+                        np.uint64(last_fl.ptr),
+                        self._b_out[-1],
+                        np.uint64(out_ptr),
+                        self._h_orig,
+                        self._w_orig,
+                        self._h_pad,
+                        self._w_pad,
+                        self._h_f,
+                        self._w_f,
+                        self._flow_mul_x,
+                        self._flow_mul_y,
+                    ),
+                    stream_ptr,
+                )
+            else:
+                self._kmod.launch(
+                    self._k_final_blend[out_fmt],
+                    self._grid_orig_16,
+                    (16, 16),
+                    (
+                        self._img0_full_rgba,
+                        self._img1_full_rgba,
+                        np.uint64(last_fl.ptr),
+                        self._b_out[-1],
+                        np.uint64(out_ptr),
+                        self._h_orig,
+                        self._w_orig,
+                        self._h_pad,
+                        self._w_pad,
+                        self._h_f,
+                        self._w_f,
+                        self._flow_mul_x,
+                        self._flow_mul_y,
+                    ),
+                    stream_ptr,
+                )
 
     def _evict_graphs_if_needed(self) -> None:
         while len(self._graph_order) >= self._graph_max_entries:

@@ -523,6 +523,77 @@ class TestCudaFusedOffline(unittest.TestCase):
             c1_force = TacticCache(cp, k1, ignore_existing=True)
             self.assertIsNone(c1_force.get("rcw:136x240x128"))
 
+    def test_v5_high_sm_candidates_and_hysteresis_ranking(self):
+        from neo_rife.backends._tactics import TACTIC_SCHEMA_VERSION, benchmark_candidates
+        from neo_rife.backends.cuda_fused import (
+            _analytical_resconv_small_tactic,
+            _candidate_resconv_ksplits,
+        )
+
+        self.assertEqual(TACTIC_SCHEMA_VERSION, 5)
+        # High-SM Split-K exploration expands on A100 (108 SMs) and G4 (188 SMs)
+        self.assertEqual(_candidate_resconv_ksplits(17, 30, 192, 108), [2, 3, 6])
+        self.assertEqual(_candidate_resconv_ksplits(34, 60, 128, 108), [2, 4])
+        self.assertEqual(_candidate_resconv_ksplits(17, 30, 384, 188), [2, 3, 4, 6, 12])
+        self.assertEqual(_candidate_resconv_ksplits(68, 120, 96, 108), [3])
+        # Full-SMEM ResConv 48/64 analytical tile choice adapts to SM count
+        self.assertEqual(_analytical_resconv_small_tactic(136, 240, 64, 46), "f16_8x16")
+        self.assertEqual(_analytical_resconv_small_tactic(136, 240, 64, 58), "f16_8x16")
+        self.assertEqual(_analytical_resconv_small_tactic(136, 240, 64, 108), "f16_4x16")
+        self.assertEqual(_analytical_resconv_small_tactic(136, 240, 64, 188), "f16_4x16")
+        self.assertEqual(_analytical_resconv_small_tactic(136, 240, 64, 108, acc_f16=False), "f32")
+
+        # Per-round relative-ratio ranking + 2% hysteresis resists clock drift & micro-noise
+        class _FakeRt:
+            def __init__(self, sched: dict[str, list[float]]):
+                self._sched = {k: list(v) for k, v in sched.items()}
+                self._last = None
+                self._ev = 0
+
+            def cudaEventCreate(self):
+                self._ev += 1
+                return 0, self._ev
+
+            def cudaEventDestroy(self, _ev):
+                return 0
+
+            def cudaEventRecord(self, _ev, _s):
+                return 0
+
+            def cudaEventSynchronize(self, _ev):
+                return 0
+
+            def cudaStreamSynchronize(self, _s):
+                return 0
+
+            def cudaEventElapsedTime(self, _a, _b):
+                return 0, self._sched[self._last].pop(0)
+
+        # Case 1: Candidate B is only 1% faster under a 20% upward clock drift -> default A stays winner!
+        drift = [1.00, 1.04, 1.08, 1.12, 1.16, 1.20]
+        rt1 = _FakeRt({
+            "A": [0.5] + [1.0 * d for d in drift],   # pilot + 6 rounds
+            "B": [0.99 * d for d in drift],          # 1% faster (< 2% hysteresis)
+        })
+        w1, _ = benchmark_candidates(
+            rt1, 1,
+            [("A", lambda _s: setattr(rt1, "_last", "A")), ("B", lambda _s: setattr(rt1, "_last", "B"))],
+            capture_stream=0, warmup=0, samples=6, default_hysteresis=0.02,
+        )
+        self.assertEqual(w1, "A")
+
+        # Case 2: Candidate B is genuinely 5% faster -> B wins cleanly despite clock drift!
+        rt2 = _FakeRt({
+            "A": [0.5] + [1.0 * d for d in drift],
+            "B": [0.95 * d for d in drift],
+        })
+        w2, _ = benchmark_candidates(
+            rt2, 1,
+            [("A", lambda _s: setattr(rt2, "_last", "A")), ("B", lambda _s: setattr(rt2, "_last", "B"))],
+            capture_stream=0, warmup=0, samples=6, default_hysteresis=0.02,
+        )
+        self.assertEqual(w2, "B")
+
 
 class TestRootComfyImport(unittest.TestCase):
     def test_root_init_exports_node_mappings(self):

@@ -1,4 +1,4 @@
-"""Zero-compile Micro-Autotuner and persistent tactic cache for NeoRIFE CudaFusedBackend v4.
+"""Zero-compile Micro-Autotuner and persistent tactic cache for NeoRIFE CudaFusedBackend v5.
 
 Selects the hardware-optimal precompiled kernel variant per unique ``(op, shape)``
 across any NVIDIA ``sm_80+`` GPU (RTX 30/40/50, L4, A100, H100, RTX PRO 6000 G4, ...)
@@ -27,7 +27,7 @@ __all__ = [
     "benchmark_candidates",
 ]
 
-TACTIC_SCHEMA_VERSION = 4
+TACTIC_SCHEMA_VERSION = 5
 
 
 def resolve_autotune_mode(autotune: bool | str | None = None) -> str:
@@ -164,9 +164,16 @@ def benchmark_candidates(
     *,
     capture_stream: int = 0,
     warmup: int = 2,
-    samples: int = 5,
+    samples: int = 6,
+    default_hysteresis: float = 0.02,
 ) -> tuple[str, dict[str, float]]:
     """Measure precompiled CUDA kernel candidates on ``stream_ptr`` using ``cudaEvent``.
+
+    ``candidates[0]`` is treated as the analytical default tactic. Interleaved
+    forward/reverse rounds (``A/B/C``, ``C/B/A``, ...) are ranked by per-round
+    relative ratio ``median(t_cand[r] / t_default[r])`` so GPU boost-clock drift
+    between rounds cancels out; a non-default candidate must beat the default by
+    at least ``default_hysteresis`` (default 2%) to override it.
 
     When ``capture_stream`` is provided, each candidate's batched repeats are captured
     into a mini CUDA Graph so multi-kernel tactics (e.g. Split-K + reduce) are timed
@@ -190,8 +197,10 @@ def benchmark_candidates(
         return candidates[0][0], {}
 
     timings: dict[str, float] = {}
+    per_round: dict[str, list[float | None]] = {}
+    default_name = candidates[0][0]
     try:
-        # Pilot the first candidate to choose an appropriate repeat count per bracket
+        # Pilot the default candidate to choose an appropriate repeat count per bracket
         repeats = 1
         try:
             fn0 = candidates[0][1]
@@ -203,11 +212,13 @@ def benchmark_candidates(
             rt.cudaEventSynchronize(ev_e)
             e_ms, pilot_ms = rt.cudaEventElapsedTime(ev_s, ev_e)
             if int(e_ms) == 0 and pilot_ms > 0.0:
-                if pilot_ms < 0.05:
+                if pilot_ms < 0.015:
+                    repeats = 16
+                elif pilot_ms < 0.045:
                     repeats = 8
-                elif pilot_ms < 0.15:
+                elif pilot_ms < 0.13:
                     repeats = 4
-                elif pilot_ms < 0.35:
+                elif pilot_ms < 0.32:
                     repeats = 2
         except Exception:
             repeats = 1
@@ -263,6 +274,8 @@ def benchmark_candidates(
             if not prepared:
                 return candidates[0][0], {}
 
+            default_name = prepared[0][0]
+
             # Interleaved warmup across all candidates
             for _ in range(warmup):
                 for _name, fn, _graph, g_exec in prepared:
@@ -273,7 +286,7 @@ def benchmark_candidates(
             rt.cudaStreamSynchronize(stream_ptr)
 
             # Interleaved alternating-order timed rounds (eliminates GPU clock drift bias!)
-            per_cand: dict[str, list[float]] = {name: [] for name, _, _, _ in prepared}
+            per_round = {name: [None] * samples for name, _, _, _ in prepared}
             for rnd in range(samples):
                 order = prepared if (rnd & 1) == 0 else list(reversed(prepared))
                 for name, fn, _graph, g_exec in order:
@@ -287,14 +300,15 @@ def benchmark_candidates(
                         rt.cudaEventRecord(ev_e, stream_ptr)
                         rt.cudaEventSynchronize(ev_e)
                         e_ms, ms = rt.cudaEventElapsedTime(ev_s, ev_e)
-                        if int(e_ms) == 0:
-                            per_cand[name].append(float(ms) / float(repeats))
+                        if int(e_ms) == 0 and ms > 0.0:
+                            per_round[name][rnd] = float(ms) / float(repeats)
                     except Exception:
                         continue
 
-            for name, vals in per_cand.items():
-                if vals:
-                    timings[name] = float(statistics.median(vals))
+            for name, rvals in per_round.items():
+                valid = [v for v in rvals if v is not None]
+                if valid:
+                    timings[name] = float(statistics.median(valid))
         finally:
             for _name, _fn, graph, g_exec in prepared:
                 if g_exec is not None:
@@ -319,5 +333,33 @@ def benchmark_candidates(
 
     if not timings:
         return candidates[0][0], {}
-    winner = min(timings.items(), key=lambda kv: kv[1])[0]
-    return winner, timings
+
+    # Rank by per-round relative ratio against the analytical default, with hysteresis
+    # so microsecond boost-clock noise never flips away from a proven analytical tactic.
+    ref_rounds = per_round.get(default_name, [])
+    rel_ratios: dict[str, float] = {}
+    for name in timings:
+        if name == default_name:
+            rel_ratios[name] = 1.0
+            continue
+        cand_rounds = per_round.get(name, [])
+        paired = [
+            cv / rv
+            for cv, rv in zip(cand_rounds, ref_rounds)
+            if cv is not None and rv is not None and rv > 0.0
+        ]
+        if paired:
+            rel_ratios[name] = float(statistics.median(paired))
+        elif default_name in timings and timings[default_name] > 0.0:
+            rel_ratios[name] = timings[name] / timings[default_name]
+        else:
+            rel_ratios[name] = timings[name]
+
+    best_name, best_ratio = min(rel_ratios.items(), key=lambda kv: kv[1])
+    if (
+        default_name in timings
+        and best_name != default_name
+        and best_ratio > (1.0 - max(0.0, float(default_hysteresis)))
+    ):
+        return default_name, timings
+    return best_name, timings
