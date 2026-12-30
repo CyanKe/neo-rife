@@ -131,6 +131,7 @@ BACKENDS = [
     {"id": "neo_rife_fused", "hardware": "5070ti", "name": "NeonRIFE v0.5.1 (Fused TC)", "group": "nvidia"},
     {"id": "tas_kernel", "hardware": "5070ti", "name": "TAS 3.2 FP16 (0.8.0)", "group": "nvidia"},
     {"id": "tas_int8", "hardware": "5070ti", "name": "TAS 3.2 INT8 (0.8.0)", "group": "nvidia"},
+    {"id": "libaji_cuda", "hardware": "5070ti", "name": "libaji v0.35.1", "group": "nvidia"},
     {"id": "neo_rife", "hardware": "5070ti", "name": "NeonRIFE v0.2.0 (TRT)", "group": "nvidia"},
     {"id": "torch_fp16", "hardware": "5070ti", "name": "PyTorch FP16", "group": "nvidia"},
     {"id": "vsmlrt", "hardware": "5070ti", "name": "vs-mlrt", "group": "nvidia"},
@@ -758,6 +759,77 @@ def main(argv: list[str] | None = None) -> int:
             sources.append({
                 "file": mip_q_path.name, "stage": "v051_mip2_quality", "backend": "neo_rife_fused",
                 "hardware": "5070ti", "material": "live_action", "records": mq_cnt, "ok": mq_cnt,
+            })
+
+    # 3d) Attach local RTX 5070 Ti Laptop libaji v0.35.1 (aji_cuda.dll) measured latency & 50 ms NVML energy
+    aji_5070_path = res_dir / "final_5070ti_libaji.json"
+    if aji_5070_path.is_file():
+        aj50 = json.loads(aji_5070_path.read_text(encoding="utf-8"))
+        aj_meas_at = aj50.get("measured_at")
+        aj_res_map = {
+            "1080p": ("live_action", 1920, 1080, 1.0),
+            "4k_s10": ("xiph_4k", 3840, 2160, 1.0),
+            "480p": ("davis90", 854, 480, 1.0),
+            "720p": ("snu_film", 1280, 720, 1.0),
+            "2k": ("xiph_2k", 2048, 1080, 1.0),
+        }
+        aj_cnt = 0
+        for rtag, (rmat, rw, rh, rsc) in aj_res_map.items():
+            for rmod, brec in aj50.get("results", {}).get(rtag, {}).items():
+                if not isinstance(brec, dict) or brec.get("status") != "ok":
+                    continue
+                sg = brec["seq_gpu"]
+                sy = brec.get("synth_gpu", {})
+                tel = brec.get("telemetry_summary", {})
+                seq_v = float(sg["median_ms"])
+                p95_v = float(sg["p95_ms"]) if _num(sg.get("p95_ms")) else None
+                syn_v = float(sy["median_ms"]) if _num(sy.get("median_ms")) else None
+                pwr_v = float(tel["avg_power_w"]) if _num(tel.get("avg_power_w")) else None
+                clk_v = float(tel["avg_clk_gr_mhz"]) if _num(tel.get("avg_clk_gr_mhz")) else None
+                mj_v = float(brec["energy_mj_per_frame"]) if _num(brec.get("energy_mj_per_frame")) else None
+                tsrc = "final_5070ti_libaji.json (libaji v0.35.1 aji_cuda.dll, aji_infer_rife_ids 1x encode, 50ms NVML)"
+
+                base = merged.get(("5070ti", "neo_rife", rmat, rmod))
+                if rmat in ("xiph_4k", "xiph_2k") or not base or base.get("status") != "ok":
+                    rec_aj = _make_latency_rec(
+                        "5070ti", "libaji_cuda", rmat, rmod,
+                        seq_ms=seq_v, scale=rsc, width=rw, height=rh,
+                        timing_source=tsrc,
+                        note=f"RTX 5070 Ti Laptop libaji v0.35.1 {rtag} 原生 CUDA 纯延迟与能效实测（50 ms NVML；仅支持 scale=1.0）",
+                        measured_at=aj_meas_at, p95_ms=p95_v, synth_ms=syn_v,
+                        avg_power_w=pwr_v, energy_mj=mj_v,
+                    )
+                    if clk_v is not None:
+                        rec_aj["avg_clk_gr_mhz"] = round(clk_v, 1)
+                    merged[("5070ti", "libaji_cuda", rmat, rmod)] = rec_aj
+                    aj_cnt += 1
+                else:
+                    rec_aj = dict(base)
+                    rec_aj["backend"] = "libaji_cuda"
+                    rec_aj["seq_ms"] = round(seq_v, 3)
+                    rec_aj["seq_ms_median"] = round(seq_v, 3)
+                    if p95_v is not None:
+                        rec_aj["seq_ms_p95"] = round(p95_v, 3)
+                    if syn_v is not None:
+                        rec_aj["synth_ms"] = round(syn_v, 3)
+                    if pwr_v is not None:
+                        rec_aj["avg_power_w"] = round(pwr_v, 2)
+                    if mj_v is not None:
+                        rec_aj["energy_mj_per_frame"] = round(mj_v, 2)
+                    if clk_v is not None:
+                        rec_aj["avg_clk_gr_mhz"] = round(clk_v, 1)
+                    rec_aj["measured_at"] = aj_meas_at or base.get("measured_at")
+                    rec_aj["timing_source"] = tsrc
+                    rec_aj["quality_measured"] = False
+                    rec_aj["latency_only"] = False
+                    rec_aj["quality_ref"] = "延迟与能效实测 (5070 Ti Laptop libaji v0.35.1, 1× encode)；本后端未重测画质，纵轴引用同权重同尺度参考"
+                    rec_aj["parity_note"] = rec_aj["quality_ref"]
+                    merged[("5070ti", "libaji_cuda", rmat, rmod)] = rec_aj
+                    aj_cnt += 1
+        if aj_cnt:
+            sources.append({
+                "file": aji_5070_path.name, "stage": "v051_5070ti_libaji", "backend": "libaji_cuda",
+                "hardware": "5070ti", "material": "multi_res", "records": aj_cnt, "ok": aj_cnt,
             })
 
     # 4) Attach Colab NVIDIA A100 (sm_80, 108 SM, 1410 MHz) measured timings (v0.5.0 + TAS 3.3 + libaji v0.35.1)
