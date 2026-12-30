@@ -19,32 +19,44 @@ _ENGINE_CACHE: dict[tuple[str, str, bool, str, str, str], NeonRife] = {}
 _CACHE_LOCK = threading.Lock()
 
 
-def _discover_weight_files() -> list[str]:
-    """Search local repo ``weights/`` and ComfyUI RIFE/VFI model directories (never ``checkpoints``)."""
-    candidates: list[str] = []
-    search_dirs: list[Path] = [Path(__file__).resolve().parents[1] / "weights"]
+def _weight_search_dirs() -> list[Path]:
+    """Return ordered RIFE/VFI model directories (never ``checkpoints``)."""
+    dirs: list[Path] = [Path(__file__).resolve().parents[1] / "weights"]
     try:
         import folder_paths  # type: ignore
 
         for key in ("frame_interpolation", "rife", "vfi", "interpolation"):
             try:
                 for p in folder_paths.get_folder_paths(key):
-                    search_dirs.append(Path(p))
+                    dirs.append(Path(p))
             except Exception:
                 pass
         models_dir = Path(folder_paths.models_dir)
         for sub in ("frame_interpolation", "rife", "vfi", "interpolation"):
-            search_dirs.append(models_dir / sub)
+            dirs.append(models_dir / sub)
         try:
             for cn in folder_paths.get_folder_paths("custom_nodes"):
-                search_dirs.append(Path(cn) / "ComfyUI-Frame-Interpolation" / "ckpts" / "rife")
+                dirs.append(Path(cn) / "ComfyUI-Frame-Interpolation" / "ckpts" / "rife")
         except Exception:
             pass
     except Exception:
         pass
 
+    dedup: list[Path] = []
     seen: set[str] = set()
-    for d in search_dirs:
+    for d in dirs:
+        k = str(d).lower()
+        if k not in seen:
+            seen.add(k)
+            dedup.append(d)
+    return dedup
+
+
+def _discover_weight_files() -> list[str]:
+    """Search local repo ``weights/`` and ComfyUI RIFE/VFI model directories (never ``checkpoints``)."""
+    candidates: list[str] = []
+    seen: set[str] = set()
+    for d in _weight_search_dirs():
         if not d.is_dir():
             continue
         for p in sorted(d.rglob("*")):
@@ -57,6 +69,63 @@ def _discover_weight_files() -> list[str]:
     # Prefer rife426 / rife* weights as default if multiple files exist
     candidates.sort(key=lambda s: (0 if "rife426" in Path(s).name.lower() else (1 if "rife" in Path(s).name.lower() else 2), s.lower()))
     return candidates
+
+
+def _resolve_weight_path(weights_path: str) -> str:
+    """Resolve absolute, relative (e.g. ``weights/rife426.pth``), bare filename, or ``auto`` weight paths."""
+    raw = str(weights_path or "").strip().strip('"').strip("'")
+    if not raw or raw.lower() == "auto":
+        found = _discover_weight_files()
+        if found:
+            return str(Path(found[0]).resolve())
+        searched = ", ".join(str(d) for d in _weight_search_dirs()[:4])
+        raise FileNotFoundError(
+            f"NeonRifeVFI: no RIFE weight found automatically. Place any Practical-RIFE 4.x checkpoint "
+            f"(.pth / .pkl / .safetensors, from https://github.com/hzwer/ECCV2022-RIFE) into one of: {searched}"
+        )
+
+    p = Path(raw).expanduser()
+    if p.is_file():
+        return str(p.resolve())
+
+    # Resolve relative to plugin root (makes 'weights/rife426.pth' work regardless of ComfyUI CWD)
+    repo_root = Path(__file__).resolve().parents[1]
+    p_repo = repo_root / raw
+    if p_repo.is_file():
+        return str(p_repo.resolve())
+
+    # Resolve relative to ComfyUI models_dir / base_path if available
+    try:
+        import folder_paths  # type: ignore
+
+        for base_attr in ("models_dir", "base_path"):
+            base_val = getattr(folder_paths, base_attr, None)
+            if base_val:
+                p_base = Path(base_val) / raw
+                if p_base.is_file():
+                    return str(p_base.resolve())
+    except Exception:
+        pass
+
+    # Search inside all RIFE/VFI directories by relative subpath or bare filename
+    basename = Path(raw).name
+    for d in _weight_search_dirs():
+        for cand in (d / raw, d / basename):
+            if cand.is_file():
+                return str(cand.resolve())
+
+    # Case-insensitive filename fallback across discovered files
+    target_low = basename.lower()
+    for cand_str in _discover_weight_files():
+        if Path(cand_str).name.lower() == target_low:
+            return str(Path(cand_str).resolve())
+
+    searched = ", ".join(str(d) for d in _weight_search_dirs()[:5])
+    raise FileNotFoundError(
+        f"NeonRifeVFI: weights_path does not exist: {weights_path!r}. "
+        f"Searched plugin root and RIFE model dirs ({searched}). "
+        f"Download Practical-RIFE 4.x checkpoints from https://github.com/hzwer/ECCV2022-RIFE."
+    )
 
 
 def _resolve_cache_key(
@@ -164,10 +233,7 @@ class NeonRifeVFI:
         acc_mode: str = "auto",
         autotune: str = "auto",
     ) -> tuple[Any]:
-        if not weights_path or not Path(weights_path).expanduser().is_file():
-            raise FileNotFoundError(
-                f"NeonRifeVFI: weights_path does not exist: {weights_path!r}"
-            )
+        resolved_weights = _resolve_weight_path(weights_path)
 
         n_frames = int(images.shape[0])
         if n_frames <= 1 or multiplier <= 1:
@@ -206,10 +272,10 @@ class NeonRifeVFI:
         acc_arg = None if str(acc_mode).strip().lower() in ("", "auto") else acc_mode
         auto_arg = None if str(autotune).strip().lower() in ("", "auto") else autotune
         if keep_model_cached:
-            engine = _get_engine(weights_path, scale, use_cuda_graph, acc_mode=acc_mode, autotune=autotune)
+            engine = _get_engine(resolved_weights, scale, use_cuda_graph, acc_mode=acc_mode, autotune=autotune)
         else:
             engine = NeonRife(
-                weights_path,
+                resolved_weights,
                 scale=scale,
                 use_cuda_graph=use_cuda_graph,
                 acc_mode=acc_arg,

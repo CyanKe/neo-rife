@@ -752,10 +752,18 @@ class TestRootComfyImport(unittest.TestCase):
 
             with mock.patch.dict(sys.modules, {"folder_paths": fake_fp}):
                 found = comfy_nodes._discover_weight_files()
+                # Bare filename, relative 'weights/...' path, quoted path, and 'auto' all resolve cleanly
+                res_bare = comfy_nodes._resolve_weight_path("rife426.pth")
+                res_rel = comfy_nodes._resolve_weight_path("weights/rife426.pth")
+                res_quoted = comfy_nodes._resolve_weight_path('"rife426.pth"')
+                res_auto = comfy_nodes._resolve_weight_path("auto")
             names = [Path(p).name for p in found]
             self.assertIn("rife426.pth", names)
             self.assertNotIn("sdxl_base.safetensors", names)
             self.assertNotIn("ignored.onnx", names)
+            for resolved in (res_bare, res_rel, res_quoted, res_auto):
+                self.assertEqual(Path(resolved).name, "rife426.pth")
+                self.assertTrue(Path(resolved).is_file())
 
 
 if __name__ == "__main__":
