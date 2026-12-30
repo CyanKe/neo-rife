@@ -91,7 +91,7 @@ python benchmarks/eval_mip2_quality_spotcheck.py --hardware my_gpu --davis-scene
 
 ## 表 2：v0.5.1 白盒 `f16` 累加器审计（`2f8e916`, `NEON_RIFE_COARSE_MIP=1`）与真实视频画质
 
-零侵入 bit-exact（`max_abs_diff = 0.0`）插桩审计 **692.5B** 次中间 FP16 MMA 输出 + **1.26B** 次 Split-K 中间写入（4 模型 × 9 场景 + 全部 30 个独立 v5 FP16 核），**严格 `0 NaN / 0 Inf`**，全局最极端峰值 **`399.25`（距 `65504` 余量 `≥164.1×`**；真实场景余量 **`2,320×–25,028×`**）：
+零侵入 bit-exact（`max_abs_diff = 0.0`）插桩审计 **692.5B** 个中间 FP16 MMA 输出 + **1.26B** 个 Split-K 中间写入（4 模型 × 9 场景 + 全部 30 个独立 v5 FP16 核），**严格 `0 NaN / 0 Inf`**，全局最极端峰值 **`399.25`（距 `65504` 余量 `≥164.1×`**；真实场景余量 **`2,320×–25,028×`**）：
 
 | 场景（`4.26` 1080p，对齐 Padding 对比关 TF32 `PyTorch FP32`） | FP16 累加峰值 *(余量)* | `f16+mip1` vs `f32+mip1` | **`Neon f16+mip1`** *(默认)* | **`Neon f16+mip0`** *(`COARSE_MIP=0`)* | `PyTorch FP16` *(对照)* |
 |---|---:|---:|---:|---:|---:|

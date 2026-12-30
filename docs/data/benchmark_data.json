@@ -1,6 +1,6 @@
 {
   "schema": 2,
-  "generated_at": "2026-12-30T12:16:59.251057+00:00",
+  "generated_at": "2026-12-30T13:06:49.041790+00:00",
   "sources": [
     {
       "file": "davis90_5070ti_neo_rife.json",
@@ -3029,8 +3029,8 @@
       "timing_source": "v5_5070ti.json (16dd5e4, acc_mode=fp16, autotune=auto)",
       "quality_measured": false,
       "latency_only": false,
-      "quality_ref": "延迟实测 (NeonRIFE v0.5.0 16dd5e4)；纵轴引用同权重同尺度 TRT 基线参考（v0.5.0 mip2 完整画质抽检待封板终测刷新）",
-      "parity_note": "延迟实测 (NeonRIFE v0.5.0 16dd5e4)；纵轴引用同权重同尺度 TRT 基线参考（v0.5.0 mip2 完整画质抽检待封板终测刷新）"
+      "quality_ref": "延迟实测 (NeonRIFE v0.5.0 16dd5e4)；纵轴引用同权重同尺度 TRT 基线参考（核心 4 模型 v0.5.1 mip2 实测见 v051_mip2_quality.md）",
+      "parity_note": "延迟实测 (NeonRIFE v0.5.0 16dd5e4)；纵轴引用同权重同尺度 TRT 基线参考（核心 4 模型 v0.5.1 mip2 实测见 v051_mip2_quality.md）"
     },
     {
       "hardware": "5070ti",
@@ -3113,8 +3113,8 @@
       "timing_source": "v5_5070ti.json (16dd5e4, acc_mode=fp16, autotune=auto)",
       "quality_measured": false,
       "latency_only": false,
-      "quality_ref": "延迟实测 (NeonRIFE v0.5.0 16dd5e4)；纵轴引用同权重同尺度 TRT 基线参考（v0.5.0 mip2 完整画质抽检待封板终测刷新）",
-      "parity_note": "延迟实测 (NeonRIFE v0.5.0 16dd5e4)；纵轴引用同权重同尺度 TRT 基线参考（v0.5.0 mip2 完整画质抽检待封板终测刷新）"
+      "quality_ref": "延迟实测 (NeonRIFE v0.5.0 16dd5e4)；纵轴引用同权重同尺度 TRT 基线参考（核心 4 模型 v0.5.1 mip2 实测见 v051_mip2_quality.md）",
+      "parity_note": "延迟实测 (NeonRIFE v0.5.0 16dd5e4)；纵轴引用同权重同尺度 TRT 基线参考（核心 4 模型 v0.5.1 mip2 实测见 v051_mip2_quality.md）"
     },
     {
       "hardware": "5070ti",
@@ -3281,8 +3281,8 @@
       "timing_source": "v5_5070ti.json (16dd5e4, acc_mode=fp16, autotune=auto)",
       "quality_measured": false,
       "latency_only": false,
-      "quality_ref": "延迟实测 (NeonRIFE v0.5.0 16dd5e4)；纵轴引用同权重同尺度 TRT 基线参考（v0.5.0 mip2 完整画质抽检待封板终测刷新）",
-      "parity_note": "延迟实测 (NeonRIFE v0.5.0 16dd5e4)；纵轴引用同权重同尺度 TRT 基线参考（v0.5.0 mip2 完整画质抽检待封板终测刷新）"
+      "quality_ref": "延迟实测 (NeonRIFE v0.5.0 16dd5e4)；纵轴引用同权重同尺度 TRT 基线参考（核心 4 模型 v0.5.1 mip2 实测见 v051_mip2_quality.md）",
+      "parity_note": "延迟实测 (NeonRIFE v0.5.0 16dd5e4)；纵轴引用同权重同尺度 TRT 基线参考（核心 4 模型 v0.5.1 mip2 实测见 v051_mip2_quality.md）"
     },
     {
       "hardware": "5070ti",
@@ -3323,8 +3323,8 @@
       "timing_source": "v5_5070ti.json (16dd5e4, acc_mode=fp16, autotune=auto)",
       "quality_measured": false,
       "latency_only": false,
-      "quality_ref": "延迟实测 (NeonRIFE v0.5.0 16dd5e4)；纵轴引用同权重同尺度 TRT 基线参考（v0.5.0 mip2 完整画质抽检待封板终测刷新）",
-      "parity_note": "延迟实测 (NeonRIFE v0.5.0 16dd5e4)；纵轴引用同权重同尺度 TRT 基线参考（v0.5.0 mip2 完整画质抽检待封板终测刷新）"
+      "quality_ref": "延迟实测 (NeonRIFE v0.5.0 16dd5e4)；纵轴引用同权重同尺度 TRT 基线参考（核心 4 模型 v0.5.1 mip2 实测见 v051_mip2_quality.md）",
+      "parity_note": "延迟实测 (NeonRIFE v0.5.0 16dd5e4)；纵轴引用同权重同尺度 TRT 基线参考（核心 4 模型 v0.5.1 mip2 实测见 v051_mip2_quality.md）"
     },
     {
       "hardware": "5070ti",
@@ -3407,8 +3407,8 @@
       "timing_source": "v5_5070ti.json (16dd5e4, acc_mode=fp16, autotune=auto)",
       "quality_measured": false,
       "latency_only": false,
-      "quality_ref": "延迟实测 (NeonRIFE v0.5.0 16dd5e4)；纵轴引用同权重同尺度 TRT 基线参考（v0.5.0 mip2 完整画质抽检待封板终测刷新）",
-      "parity_note": "延迟实测 (NeonRIFE v0.5.0 16dd5e4)；纵轴引用同权重同尺度 TRT 基线参考（v0.5.0 mip2 完整画质抽检待封板终测刷新）"
+      "quality_ref": "延迟实测 (NeonRIFE v0.5.0 16dd5e4)；纵轴引用同权重同尺度 TRT 基线参考（核心 4 模型 v0.5.1 mip2 实测见 v051_mip2_quality.md）",
+      "parity_note": "延迟实测 (NeonRIFE v0.5.0 16dd5e4)；纵轴引用同权重同尺度 TRT 基线参考（核心 4 模型 v0.5.1 mip2 实测见 v051_mip2_quality.md）"
     },
     {
       "hardware": "5070ti",
@@ -3449,8 +3449,8 @@
       "timing_source": "v5_5070ti.json (16dd5e4, acc_mode=fp16, autotune=auto)",
       "quality_measured": false,
       "latency_only": false,
-      "quality_ref": "延迟实测 (NeonRIFE v0.5.0 16dd5e4)；纵轴引用同权重同尺度 TRT 基线参考（v0.5.0 mip2 完整画质抽检待封板终测刷新）",
-      "parity_note": "延迟实测 (NeonRIFE v0.5.0 16dd5e4)；纵轴引用同权重同尺度 TRT 基线参考（v0.5.0 mip2 完整画质抽检待封板终测刷新）"
+      "quality_ref": "延迟实测 (NeonRIFE v0.5.0 16dd5e4)；纵轴引用同权重同尺度 TRT 基线参考（核心 4 模型 v0.5.1 mip2 实测见 v051_mip2_quality.md）",
+      "parity_note": "延迟实测 (NeonRIFE v0.5.0 16dd5e4)；纵轴引用同权重同尺度 TRT 基线参考（核心 4 模型 v0.5.1 mip2 实测见 v051_mip2_quality.md）"
     },
     {
       "hardware": "5070ti",
@@ -3764,8 +3764,8 @@
       "height": 1080,
       "quality_measured": false,
       "latency_only": false,
-      "quality_ref": "延迟实测 (NeonRIFE v0.5.0 16dd5e4)；纵轴引用同权重同尺度 TRT 基线参考（v0.5.0 mip2 完整画质抽检待封板终测刷新）",
-      "parity_note": "延迟实测 (NeonRIFE v0.5.0 16dd5e4)；纵轴引用同权重同尺度 TRT 基线参考（v0.5.0 mip2 完整画质抽检待封板终测刷新）"
+      "quality_ref": "延迟实测 (NeonRIFE v0.5.0 16dd5e4)；纵轴引用同权重同尺度 TRT 基线参考（核心 4 模型 v0.5.1 mip2 实测见 v051_mip2_quality.md）",
+      "parity_note": "延迟实测 (NeonRIFE v0.5.0 16dd5e4)；纵轴引用同权重同尺度 TRT 基线参考（核心 4 模型 v0.5.1 mip2 实测见 v051_mip2_quality.md）"
     },
     {
       "hardware": "5070ti",
@@ -3905,8 +3905,8 @@
       "height": 1080,
       "quality_measured": false,
       "latency_only": false,
-      "quality_ref": "延迟实测 (NeonRIFE v0.5.0 16dd5e4)；纵轴引用同权重同尺度 TRT 基线参考（v0.5.0 mip2 完整画质抽检待封板终测刷新）",
-      "parity_note": "延迟实测 (NeonRIFE v0.5.0 16dd5e4)；纵轴引用同权重同尺度 TRT 基线参考（v0.5.0 mip2 完整画质抽检待封板终测刷新）"
+      "quality_ref": "延迟实测 (NeonRIFE v0.5.0 16dd5e4)；纵轴引用同权重同尺度 TRT 基线参考（核心 4 模型 v0.5.1 mip2 实测见 v051_mip2_quality.md）",
+      "parity_note": "延迟实测 (NeonRIFE v0.5.0 16dd5e4)；纵轴引用同权重同尺度 TRT 基线参考（核心 4 模型 v0.5.1 mip2 实测见 v051_mip2_quality.md）"
     },
     {
       "hardware": "5070ti",
@@ -4000,8 +4000,8 @@
       "height": 1080,
       "quality_measured": false,
       "latency_only": false,
-      "quality_ref": "延迟实测 (NeonRIFE v0.5.0 16dd5e4)；纵轴引用同权重同尺度 TRT 基线参考（v0.5.0 mip2 完整画质抽检待封板终测刷新）",
-      "parity_note": "延迟实测 (NeonRIFE v0.5.0 16dd5e4)；纵轴引用同权重同尺度 TRT 基线参考（v0.5.0 mip2 完整画质抽检待封板终测刷新）"
+      "quality_ref": "延迟实测 (NeonRIFE v0.5.0 16dd5e4)；纵轴引用同权重同尺度 TRT 基线参考（核心 4 模型 v0.5.1 mip2 实测见 v051_mip2_quality.md）",
+      "parity_note": "延迟实测 (NeonRIFE v0.5.0 16dd5e4)；纵轴引用同权重同尺度 TRT 基线参考（核心 4 模型 v0.5.1 mip2 实测见 v051_mip2_quality.md）"
     },
     {
       "hardware": "5070ti",
@@ -4190,8 +4190,8 @@
       "height": 1080,
       "quality_measured": false,
       "latency_only": false,
-      "quality_ref": "延迟实测 (NeonRIFE v0.5.0 16dd5e4)；纵轴引用同权重同尺度 TRT 基线参考（v0.5.0 mip2 完整画质抽检待封板终测刷新）",
-      "parity_note": "延迟实测 (NeonRIFE v0.5.0 16dd5e4)；纵轴引用同权重同尺度 TRT 基线参考（v0.5.0 mip2 完整画质抽检待封板终测刷新）"
+      "quality_ref": "延迟实测 (NeonRIFE v0.5.0 16dd5e4)；纵轴引用同权重同尺度 TRT 基线参考（核心 4 模型 v0.5.1 mip2 实测见 v051_mip2_quality.md）",
+      "parity_note": "延迟实测 (NeonRIFE v0.5.0 16dd5e4)；纵轴引用同权重同尺度 TRT 基线参考（核心 4 模型 v0.5.1 mip2 实测见 v051_mip2_quality.md）"
     },
     {
       "hardware": "5070ti",
@@ -4384,8 +4384,8 @@
       "measured_at": "2026-12-30T05:05:57.310108+00:00",
       "quality_measured": false,
       "latency_only": false,
-      "quality_ref": "延迟实测 (NeonRIFE v0.5.0 16dd5e4)；纵轴引用同权重同尺度 TRT 基线参考（v0.5.0 mip2 完整画质抽检待封板终测刷新）",
-      "parity_note": "延迟实测 (NeonRIFE v0.5.0 16dd5e4)；纵轴引用同权重同尺度 TRT 基线参考（v0.5.0 mip2 完整画质抽检待封板终测刷新）"
+      "quality_ref": "延迟实测 (NeonRIFE v0.5.0 16dd5e4)；纵轴引用同权重同尺度 TRT 基线参考（核心 4 模型 v0.5.1 mip2 实测见 v051_mip2_quality.md）",
+      "parity_note": "延迟实测 (NeonRIFE v0.5.0 16dd5e4)；纵轴引用同权重同尺度 TRT 基线参考（核心 4 模型 v0.5.1 mip2 实测见 v051_mip2_quality.md）"
     },
     {
       "hardware": "5070ti",
@@ -4459,8 +4459,8 @@
       "measured_at": "2026-12-30T05:05:57.310108+00:00",
       "quality_measured": false,
       "latency_only": false,
-      "quality_ref": "延迟实测 (NeonRIFE v0.5.0 16dd5e4)；纵轴引用同权重同尺度 TRT 基线参考（v0.5.0 mip2 完整画质抽检待封板终测刷新）",
-      "parity_note": "延迟实测 (NeonRIFE v0.5.0 16dd5e4)；纵轴引用同权重同尺度 TRT 基线参考（v0.5.0 mip2 完整画质抽检待封板终测刷新）"
+      "quality_ref": "延迟实测 (NeonRIFE v0.5.0 16dd5e4)；纵轴引用同权重同尺度 TRT 基线参考（核心 4 模型 v0.5.1 mip2 实测见 v051_mip2_quality.md）",
+      "parity_note": "延迟实测 (NeonRIFE v0.5.0 16dd5e4)；纵轴引用同权重同尺度 TRT 基线参考（核心 4 模型 v0.5.1 mip2 实测见 v051_mip2_quality.md）"
     },
     {
       "hardware": "5070ti",
@@ -4509,8 +4509,8 @@
       "measured_at": "2026-12-30T05:05:57.310108+00:00",
       "quality_measured": false,
       "latency_only": false,
-      "quality_ref": "延迟实测 (NeonRIFE v0.5.0 16dd5e4)；纵轴引用同权重同尺度 TRT 基线参考（v0.5.0 mip2 完整画质抽检待封板终测刷新）",
-      "parity_note": "延迟实测 (NeonRIFE v0.5.0 16dd5e4)；纵轴引用同权重同尺度 TRT 基线参考（v0.5.0 mip2 完整画质抽检待封板终测刷新）"
+      "quality_ref": "延迟实测 (NeonRIFE v0.5.0 16dd5e4)；纵轴引用同权重同尺度 TRT 基线参考（核心 4 模型 v0.5.1 mip2 实测见 v051_mip2_quality.md）",
+      "parity_note": "延迟实测 (NeonRIFE v0.5.0 16dd5e4)；纵轴引用同权重同尺度 TRT 基线参考（核心 4 模型 v0.5.1 mip2 实测见 v051_mip2_quality.md）"
     },
     {
       "hardware": "5070ti",
@@ -4609,8 +4609,8 @@
       "measured_at": "2026-12-30T05:05:57.310108+00:00",
       "quality_measured": false,
       "latency_only": false,
-      "quality_ref": "延迟实测 (NeonRIFE v0.5.0 16dd5e4)；纵轴引用同权重同尺度 TRT 基线参考（v0.5.0 mip2 完整画质抽检待封板终测刷新）",
-      "parity_note": "延迟实测 (NeonRIFE v0.5.0 16dd5e4)；纵轴引用同权重同尺度 TRT 基线参考（v0.5.0 mip2 完整画质抽检待封板终测刷新）"
+      "quality_ref": "延迟实测 (NeonRIFE v0.5.0 16dd5e4)；纵轴引用同权重同尺度 TRT 基线参考（核心 4 模型 v0.5.1 mip2 实测见 v051_mip2_quality.md）",
+      "parity_note": "延迟实测 (NeonRIFE v0.5.0 16dd5e4)；纵轴引用同权重同尺度 TRT 基线参考（核心 4 模型 v0.5.1 mip2 实测见 v051_mip2_quality.md）"
     },
     {
       "hardware": "5070ti",
@@ -4751,8 +4751,8 @@
       "pairs": 1240,
       "quality_measured": false,
       "latency_only": false,
-      "quality_ref": "延迟实测 (NeonRIFE v0.5.0 16dd5e4)；纵轴引用同权重同尺度 TRT 基线参考（v0.5.0 mip2 完整画质抽检待封板终测刷新）",
-      "parity_note": "延迟实测 (NeonRIFE v0.5.0 16dd5e4)；纵轴引用同权重同尺度 TRT 基线参考（v0.5.0 mip2 完整画质抽检待封板终测刷新）"
+      "quality_ref": "延迟实测 (NeonRIFE v0.5.0 16dd5e4)；纵轴引用同权重同尺度 TRT 基线参考（核心 4 模型 v0.5.1 mip2 实测见 v051_mip2_quality.md）",
+      "parity_note": "延迟实测 (NeonRIFE v0.5.0 16dd5e4)；纵轴引用同权重同尺度 TRT 基线参考（核心 4 模型 v0.5.1 mip2 实测见 v051_mip2_quality.md）"
     },
     {
       "hardware": "5070ti",
@@ -4843,8 +4843,8 @@
       "pairs": 1240,
       "quality_measured": false,
       "latency_only": false,
-      "quality_ref": "延迟实测 (NeonRIFE v0.5.0 16dd5e4)；纵轴引用同权重同尺度 TRT 基线参考（v0.5.0 mip2 完整画质抽检待封板终测刷新）",
-      "parity_note": "延迟实测 (NeonRIFE v0.5.0 16dd5e4)；纵轴引用同权重同尺度 TRT 基线参考（v0.5.0 mip2 完整画质抽检待封板终测刷新）"
+      "quality_ref": "延迟实测 (NeonRIFE v0.5.0 16dd5e4)；纵轴引用同权重同尺度 TRT 基线参考（核心 4 模型 v0.5.1 mip2 实测见 v051_mip2_quality.md）",
+      "parity_note": "延迟实测 (NeonRIFE v0.5.0 16dd5e4)；纵轴引用同权重同尺度 TRT 基线参考（核心 4 模型 v0.5.1 mip2 实测见 v051_mip2_quality.md）"
     },
     {
       "hardware": "5070ti",
@@ -5027,8 +5027,8 @@
       "pairs": 1240,
       "quality_measured": false,
       "latency_only": false,
-      "quality_ref": "延迟实测 (NeonRIFE v0.5.0 16dd5e4)；纵轴引用同权重同尺度 TRT 基线参考（v0.5.0 mip2 完整画质抽检待封板终测刷新）",
-      "parity_note": "延迟实测 (NeonRIFE v0.5.0 16dd5e4)；纵轴引用同权重同尺度 TRT 基线参考（v0.5.0 mip2 完整画质抽检待封板终测刷新）"
+      "quality_ref": "延迟实测 (NeonRIFE v0.5.0 16dd5e4)；纵轴引用同权重同尺度 TRT 基线参考（核心 4 模型 v0.5.1 mip2 实测见 v051_mip2_quality.md）",
+      "parity_note": "延迟实测 (NeonRIFE v0.5.0 16dd5e4)；纵轴引用同权重同尺度 TRT 基线参考（核心 4 模型 v0.5.1 mip2 实测见 v051_mip2_quality.md）"
     },
     {
       "hardware": "5070ti",
@@ -5073,8 +5073,8 @@
       "pairs": 1240,
       "quality_measured": false,
       "latency_only": false,
-      "quality_ref": "延迟实测 (NeonRIFE v0.5.0 16dd5e4)；纵轴引用同权重同尺度 TRT 基线参考（v0.5.0 mip2 完整画质抽检待封板终测刷新）",
-      "parity_note": "延迟实测 (NeonRIFE v0.5.0 16dd5e4)；纵轴引用同权重同尺度 TRT 基线参考（v0.5.0 mip2 完整画质抽检待封板终测刷新）"
+      "quality_ref": "延迟实测 (NeonRIFE v0.5.0 16dd5e4)；纵轴引用同权重同尺度 TRT 基线参考（核心 4 模型 v0.5.1 mip2 实测见 v051_mip2_quality.md）",
+      "parity_note": "延迟实测 (NeonRIFE v0.5.0 16dd5e4)；纵轴引用同权重同尺度 TRT 基线参考（核心 4 模型 v0.5.1 mip2 实测见 v051_mip2_quality.md）"
     },
     {
       "hardware": "5070ti",
@@ -5165,8 +5165,8 @@
       "pairs": 1240,
       "quality_measured": false,
       "latency_only": false,
-      "quality_ref": "延迟实测 (NeonRIFE v0.5.0 16dd5e4)；纵轴引用同权重同尺度 TRT 基线参考（v0.5.0 mip2 完整画质抽检待封板终测刷新）",
-      "parity_note": "延迟实测 (NeonRIFE v0.5.0 16dd5e4)；纵轴引用同权重同尺度 TRT 基线参考（v0.5.0 mip2 完整画质抽检待封板终测刷新）"
+      "quality_ref": "延迟实测 (NeonRIFE v0.5.0 16dd5e4)；纵轴引用同权重同尺度 TRT 基线参考（核心 4 模型 v0.5.1 mip2 实测见 v051_mip2_quality.md）",
+      "parity_note": "延迟实测 (NeonRIFE v0.5.0 16dd5e4)；纵轴引用同权重同尺度 TRT 基线参考（核心 4 模型 v0.5.1 mip2 实测见 v051_mip2_quality.md）"
     },
     {
       "hardware": "5070ti",
@@ -5211,8 +5211,8 @@
       "pairs": 1240,
       "quality_measured": false,
       "latency_only": false,
-      "quality_ref": "延迟实测 (NeonRIFE v0.5.0 16dd5e4)；纵轴引用同权重同尺度 TRT 基线参考（v0.5.0 mip2 完整画质抽检待封板终测刷新）",
-      "parity_note": "延迟实测 (NeonRIFE v0.5.0 16dd5e4)；纵轴引用同权重同尺度 TRT 基线参考（v0.5.0 mip2 完整画质抽检待封板终测刷新）"
+      "quality_ref": "延迟实测 (NeonRIFE v0.5.0 16dd5e4)；纵轴引用同权重同尺度 TRT 基线参考（核心 4 模型 v0.5.1 mip2 实测见 v051_mip2_quality.md）",
+      "parity_note": "延迟实测 (NeonRIFE v0.5.0 16dd5e4)；纵轴引用同权重同尺度 TRT 基线参考（核心 4 模型 v0.5.1 mip2 实测见 v051_mip2_quality.md）"
     },
     {
       "hardware": "5070ti",
@@ -10064,7 +10064,7 @@
       "seq_ms_median": 1.309,
       "vmaf": 52.1229,
       "psnr_db": 29.0657,
-      "ssim": 0.825607,
+      "ssim": 0.825608,
       "vmaf_model": "mixed (3d0h + 1d5h_2160)",
       "vmaf_model_rule": "macro-mean over DAVIS-90 + Xiph-2K + Xiph-4K (s=0.5); PSNR/SSIM/ms over + SNU-FILM",
       "vmaf_engine": "TensorVMAF CUDA",
@@ -10110,8 +10110,8 @@
       "status": "ok",
       "weight_file": "rife426.pth",
       "params_m": 5.6648,
-      "seq_ms": 1.306,
-      "seq_ms_median": 1.306,
+      "seq_ms": 1.305,
+      "seq_ms_median": 1.305,
       "vmaf": 52.3803,
       "psnr_db": 29.1128,
       "ssim": 0.826863,
@@ -13885,11 +13885,11 @@
       "status": "ok",
       "weight_file": "rife425.pth",
       "params_m": 6.1393,
-      "seq_ms": 5.697,
+      "seq_ms": 5.696,
       "seq_ms_median": 5.705,
       "vmaf": 52.1229,
       "psnr_db": 29.0657,
-      "ssim": 0.825607,
+      "ssim": 0.825608,
       "vmaf_model": "mixed (3d0h + 1d5h_2160)",
       "vmaf_model_rule": "macro-mean over DAVIS-90 + Xiph-2K + Xiph-4K (s=0.5); PSNR/SSIM/ms over + SNU-FILM",
       "vmaf_engine": "TensorVMAF CUDA",
@@ -14050,7 +14050,7 @@
       "seq_ms_median": 6.184,
       "vmaf": 51.8172,
       "psnr_db": 29.0968,
-      "ssim": 0.829396,
+      "ssim": 0.829395,
       "vmaf_model": "mixed (3d0h + 1d5h_2160)",
       "vmaf_model_rule": "macro-mean over DAVIS-90 + Xiph-2K + Xiph-4K (s=0.5); PSNR/SSIM/ms over + SNU-FILM",
       "vmaf_engine": "TensorVMAF CUDA",
@@ -16142,8 +16142,8 @@
       "params_m": 2.6165,
       "quality_measured": false,
       "latency_only": false,
-      "quality_ref": "延迟实测 (NeonRIFE v0.5.0 16dd5e4)；纵轴引用同权重同尺度 TRT 基线参考（v0.5.0 mip2 完整画质抽检待封板终测刷新）",
-      "parity_note": "延迟实测 (NeonRIFE v0.5.0 16dd5e4)；纵轴引用同权重同尺度 TRT 基线参考（v0.5.0 mip2 完整画质抽检待封板终测刷新）"
+      "quality_ref": "延迟实测 (NeonRIFE v0.5.0 16dd5e4)；纵轴引用同权重同尺度 TRT 基线参考（核心 4 模型 v0.5.1 mip2 实测见 v051_mip2_quality.md）",
+      "parity_note": "延迟实测 (NeonRIFE v0.5.0 16dd5e4)；纵轴引用同权重同尺度 TRT 基线参考（核心 4 模型 v0.5.1 mip2 实测见 v051_mip2_quality.md）"
     },
     {
       "hardware": "l4",
@@ -16216,8 +16216,8 @@
       "params_m": 5.7123,
       "quality_measured": false,
       "latency_only": false,
-      "quality_ref": "延迟实测 (NeonRIFE v0.5.0 16dd5e4)；纵轴引用同权重同尺度 TRT 基线参考（v0.5.0 mip2 完整画质抽检待封板终测刷新）",
-      "parity_note": "延迟实测 (NeonRIFE v0.5.0 16dd5e4)；纵轴引用同权重同尺度 TRT 基线参考（v0.5.0 mip2 完整画质抽检待封板终测刷新）"
+      "quality_ref": "延迟实测 (NeonRIFE v0.5.0 16dd5e4)；纵轴引用同权重同尺度 TRT 基线参考（核心 4 模型 v0.5.1 mip2 实测见 v051_mip2_quality.md）",
+      "parity_note": "延迟实测 (NeonRIFE v0.5.0 16dd5e4)；纵轴引用同权重同尺度 TRT 基线参考（核心 4 模型 v0.5.1 mip2 实测见 v051_mip2_quality.md）"
     },
     {
       "hardware": "l4",
@@ -16364,8 +16364,8 @@
       "params_m": 6.1393,
       "quality_measured": false,
       "latency_only": false,
-      "quality_ref": "延迟实测 (NeonRIFE v0.5.0 16dd5e4)；纵轴引用同权重同尺度 TRT 基线参考（v0.5.0 mip2 完整画质抽检待封板终测刷新）",
-      "parity_note": "延迟实测 (NeonRIFE v0.5.0 16dd5e4)；纵轴引用同权重同尺度 TRT 基线参考（v0.5.0 mip2 完整画质抽检待封板终测刷新）"
+      "quality_ref": "延迟实测 (NeonRIFE v0.5.0 16dd5e4)；纵轴引用同权重同尺度 TRT 基线参考（核心 4 模型 v0.5.1 mip2 实测见 v051_mip2_quality.md）",
+      "parity_note": "延迟实测 (NeonRIFE v0.5.0 16dd5e4)；纵轴引用同权重同尺度 TRT 基线参考（核心 4 模型 v0.5.1 mip2 实测见 v051_mip2_quality.md）"
     },
     {
       "hardware": "l4",
@@ -16401,8 +16401,8 @@
       "params_m": 21.6635,
       "quality_measured": false,
       "latency_only": false,
-      "quality_ref": "延迟实测 (NeonRIFE v0.5.0 16dd5e4)；纵轴引用同权重同尺度 TRT 基线参考（v0.5.0 mip2 完整画质抽检待封板终测刷新）",
-      "parity_note": "延迟实测 (NeonRIFE v0.5.0 16dd5e4)；纵轴引用同权重同尺度 TRT 基线参考（v0.5.0 mip2 完整画质抽检待封板终测刷新）"
+      "quality_ref": "延迟实测 (NeonRIFE v0.5.0 16dd5e4)；纵轴引用同权重同尺度 TRT 基线参考（核心 4 模型 v0.5.1 mip2 实测见 v051_mip2_quality.md）",
+      "parity_note": "延迟实测 (NeonRIFE v0.5.0 16dd5e4)；纵轴引用同权重同尺度 TRT 基线参考（核心 4 模型 v0.5.1 mip2 实测见 v051_mip2_quality.md）"
     },
     {
       "hardware": "l4",
@@ -16475,8 +16475,8 @@
       "params_m": 5.6648,
       "quality_measured": false,
       "latency_only": false,
-      "quality_ref": "延迟实测 (NeonRIFE v0.5.0 16dd5e4)；纵轴引用同权重同尺度 TRT 基线参考（v0.5.0 mip2 完整画质抽检待封板终测刷新）",
-      "parity_note": "延迟实测 (NeonRIFE v0.5.0 16dd5e4)；纵轴引用同权重同尺度 TRT 基线参考（v0.5.0 mip2 完整画质抽检待封板终测刷新）"
+      "quality_ref": "延迟实测 (NeonRIFE v0.5.0 16dd5e4)；纵轴引用同权重同尺度 TRT 基线参考（核心 4 模型 v0.5.1 mip2 实测见 v051_mip2_quality.md）",
+      "parity_note": "延迟实测 (NeonRIFE v0.5.0 16dd5e4)；纵轴引用同权重同尺度 TRT 基线参考（核心 4 模型 v0.5.1 mip2 实测见 v051_mip2_quality.md）"
     },
     {
       "hardware": "l4",
@@ -16512,8 +16512,8 @@
       "params_m": 5.7232,
       "quality_measured": false,
       "latency_only": false,
-      "quality_ref": "延迟实测 (NeonRIFE v0.5.0 16dd5e4)；纵轴引用同权重同尺度 TRT 基线参考（v0.5.0 mip2 完整画质抽检待封板终测刷新）",
-      "parity_note": "延迟实测 (NeonRIFE v0.5.0 16dd5e4)；纵轴引用同权重同尺度 TRT 基线参考（v0.5.0 mip2 完整画质抽检待封板终测刷新）"
+      "quality_ref": "延迟实测 (NeonRIFE v0.5.0 16dd5e4)；纵轴引用同权重同尺度 TRT 基线参考（核心 4 模型 v0.5.1 mip2 实测见 v051_mip2_quality.md）",
+      "parity_note": "延迟实测 (NeonRIFE v0.5.0 16dd5e4)；纵轴引用同权重同尺度 TRT 基线参考（核心 4 模型 v0.5.1 mip2 实测见 v051_mip2_quality.md）"
     },
     {
       "hardware": "l4",
@@ -16785,8 +16785,8 @@
       "measured_at": "2026-12-30T11:07:27.379284+00:00",
       "quality_measured": false,
       "latency_only": false,
-      "quality_ref": "延迟实测 (NeonRIFE v0.5.0 16dd5e4)；纵轴引用同权重同尺度 TRT 基线参考（v0.5.0 mip2 完整画质抽检待封板终测刷新）",
-      "parity_note": "延迟实测 (NeonRIFE v0.5.0 16dd5e4)；纵轴引用同权重同尺度 TRT 基线参考（v0.5.0 mip2 完整画质抽检待封板终测刷新）"
+      "quality_ref": "延迟实测 (NeonRIFE v0.5.0 16dd5e4)；纵轴引用同权重同尺度 TRT 基线参考（核心 4 模型 v0.5.1 mip2 实测见 v051_mip2_quality.md）",
+      "parity_note": "延迟实测 (NeonRIFE v0.5.0 16dd5e4)；纵轴引用同权重同尺度 TRT 基线参考（核心 4 模型 v0.5.1 mip2 实测见 v051_mip2_quality.md）"
     },
     {
       "hardware": "l4",
@@ -16835,8 +16835,8 @@
       "measured_at": "2026-12-30T05:15:53.169291+00:00",
       "quality_measured": false,
       "latency_only": false,
-      "quality_ref": "延迟实测 (NeonRIFE v0.5.0 16dd5e4)；纵轴引用同权重同尺度 TRT 基线参考（v0.5.0 mip2 完整画质抽检待封板终测刷新）",
-      "parity_note": "延迟实测 (NeonRIFE v0.5.0 16dd5e4)；纵轴引用同权重同尺度 TRT 基线参考（v0.5.0 mip2 完整画质抽检待封板终测刷新）"
+      "quality_ref": "延迟实测 (NeonRIFE v0.5.0 16dd5e4)；纵轴引用同权重同尺度 TRT 基线参考（核心 4 模型 v0.5.1 mip2 实测见 v051_mip2_quality.md）",
+      "parity_note": "延迟实测 (NeonRIFE v0.5.0 16dd5e4)；纵轴引用同权重同尺度 TRT 基线参考（核心 4 模型 v0.5.1 mip2 实测见 v051_mip2_quality.md）"
     },
     {
       "hardware": "l4",
@@ -16925,7 +16925,7 @@
       "seq_ms_median": 2.732,
       "vmaf": 52.1229,
       "psnr_db": 29.0657,
-      "ssim": 0.825607,
+      "ssim": 0.825608,
       "vmaf_model": "mixed (3d0h + 1d5h_2160)",
       "vmaf_model_rule": "macro-mean over DAVIS-90 + Xiph-2K + Xiph-4K (s=0.5); PSNR/SSIM/ms over + SNU-FILM",
       "vmaf_engine": "TensorVMAF CUDA",
@@ -16935,8 +16935,8 @@
       "measured_at": "2026-12-30T11:07:27.379284+00:00",
       "quality_measured": false,
       "latency_only": false,
-      "quality_ref": "延迟实测 (NeonRIFE v0.5.0 16dd5e4)；纵轴引用同权重同尺度 TRT 基线参考（v0.5.0 mip2 完整画质抽检待封板终测刷新）",
-      "parity_note": "延迟实测 (NeonRIFE v0.5.0 16dd5e4)；纵轴引用同权重同尺度 TRT 基线参考（v0.5.0 mip2 完整画质抽检待封板终测刷新）"
+      "quality_ref": "延迟实测 (NeonRIFE v0.5.0 16dd5e4)；纵轴引用同权重同尺度 TRT 基线参考（核心 4 模型 v0.5.1 mip2 实测见 v051_mip2_quality.md）",
+      "parity_note": "延迟实测 (NeonRIFE v0.5.0 16dd5e4)；纵轴引用同权重同尺度 TRT 基线参考（核心 4 模型 v0.5.1 mip2 实测见 v051_mip2_quality.md）"
     },
     {
       "hardware": "l4",
@@ -16960,8 +16960,8 @@
       "measured_at": "2026-12-30T05:15:53.169291+00:00",
       "quality_measured": false,
       "latency_only": false,
-      "quality_ref": "延迟实测 (NeonRIFE v0.5.0 16dd5e4)；纵轴引用同权重同尺度 TRT 基线参考（v0.5.0 mip2 完整画质抽检待封板终测刷新）",
-      "parity_note": "延迟实测 (NeonRIFE v0.5.0 16dd5e4)；纵轴引用同权重同尺度 TRT 基线参考（v0.5.0 mip2 完整画质抽检待封板终测刷新）"
+      "quality_ref": "延迟实测 (NeonRIFE v0.5.0 16dd5e4)；纵轴引用同权重同尺度 TRT 基线参考（核心 4 模型 v0.5.1 mip2 实测见 v051_mip2_quality.md）",
+      "parity_note": "延迟实测 (NeonRIFE v0.5.0 16dd5e4)；纵轴引用同权重同尺度 TRT 基线参考（核心 4 模型 v0.5.1 mip2 实测见 v051_mip2_quality.md）"
     },
     {
       "hardware": "l4",
@@ -17010,8 +17010,8 @@
       "measured_at": "2026-12-30T11:07:27.379284+00:00",
       "quality_measured": false,
       "latency_only": false,
-      "quality_ref": "延迟实测 (NeonRIFE v0.5.0 16dd5e4)；纵轴引用同权重同尺度 TRT 基线参考（v0.5.0 mip2 完整画质抽检待封板终测刷新）",
-      "parity_note": "延迟实测 (NeonRIFE v0.5.0 16dd5e4)；纵轴引用同权重同尺度 TRT 基线参考（v0.5.0 mip2 完整画质抽检待封板终测刷新）"
+      "quality_ref": "延迟实测 (NeonRIFE v0.5.0 16dd5e4)；纵轴引用同权重同尺度 TRT 基线参考（核心 4 模型 v0.5.1 mip2 实测见 v051_mip2_quality.md）",
+      "parity_note": "延迟实测 (NeonRIFE v0.5.0 16dd5e4)；纵轴引用同权重同尺度 TRT 基线参考（核心 4 模型 v0.5.1 mip2 实测见 v051_mip2_quality.md）"
     },
     {
       "hardware": "l4",
@@ -17035,8 +17035,8 @@
       "measured_at": "2026-12-30T11:07:27.379284+00:00",
       "quality_measured": false,
       "latency_only": false,
-      "quality_ref": "延迟实测 (NeonRIFE v0.5.0 16dd5e4)；纵轴引用同权重同尺度 TRT 基线参考（v0.5.0 mip2 完整画质抽检待封板终测刷新）",
-      "parity_note": "延迟实测 (NeonRIFE v0.5.0 16dd5e4)；纵轴引用同权重同尺度 TRT 基线参考（v0.5.0 mip2 完整画质抽检待封板终测刷新）"
+      "quality_ref": "延迟实测 (NeonRIFE v0.5.0 16dd5e4)；纵轴引用同权重同尺度 TRT 基线参考（核心 4 模型 v0.5.1 mip2 实测见 v051_mip2_quality.md）",
+      "parity_note": "延迟实测 (NeonRIFE v0.5.0 16dd5e4)；纵轴引用同权重同尺度 TRT 基线参考（核心 4 模型 v0.5.1 mip2 实测见 v051_mip2_quality.md）"
     },
     {
       "hardware": "l4",
@@ -17100,7 +17100,7 @@
       "seq_ms_median": 4.393,
       "vmaf": 51.8172,
       "psnr_db": 29.0968,
-      "ssim": 0.829396,
+      "ssim": 0.829395,
       "vmaf_model": "mixed (3d0h + 1d5h_2160)",
       "vmaf_model_rule": "macro-mean over DAVIS-90 + Xiph-2K + Xiph-4K (s=0.5); PSNR/SSIM/ms over + SNU-FILM",
       "vmaf_engine": "TensorVMAF CUDA",
@@ -17202,8 +17202,8 @@
       "pairs": 1240,
       "quality_measured": false,
       "latency_only": false,
-      "quality_ref": "延迟实测 (NeonRIFE v0.5.0 16dd5e4)；纵轴引用同权重同尺度 TRT 基线参考（v0.5.0 mip2 完整画质抽检待封板终测刷新）",
-      "parity_note": "延迟实测 (NeonRIFE v0.5.0 16dd5e4)；纵轴引用同权重同尺度 TRT 基线参考（v0.5.0 mip2 完整画质抽检待封板终测刷新）"
+      "quality_ref": "延迟实测 (NeonRIFE v0.5.0 16dd5e4)；纵轴引用同权重同尺度 TRT 基线参考（核心 4 模型 v0.5.1 mip2 实测见 v051_mip2_quality.md）",
+      "parity_note": "延迟实测 (NeonRIFE v0.5.0 16dd5e4)；纵轴引用同权重同尺度 TRT 基线参考（核心 4 模型 v0.5.1 mip2 实测见 v051_mip2_quality.md）"
     },
     {
       "hardware": "l4",
@@ -17294,8 +17294,8 @@
       "pairs": 1240,
       "quality_measured": false,
       "latency_only": false,
-      "quality_ref": "延迟实测 (NeonRIFE v0.5.0 16dd5e4)；纵轴引用同权重同尺度 TRT 基线参考（v0.5.0 mip2 完整画质抽检待封板终测刷新）",
-      "parity_note": "延迟实测 (NeonRIFE v0.5.0 16dd5e4)；纵轴引用同权重同尺度 TRT 基线参考（v0.5.0 mip2 完整画质抽检待封板终测刷新）"
+      "quality_ref": "延迟实测 (NeonRIFE v0.5.0 16dd5e4)；纵轴引用同权重同尺度 TRT 基线参考（核心 4 模型 v0.5.1 mip2 实测见 v051_mip2_quality.md）",
+      "parity_note": "延迟实测 (NeonRIFE v0.5.0 16dd5e4)；纵轴引用同权重同尺度 TRT 基线参考（核心 4 模型 v0.5.1 mip2 实测见 v051_mip2_quality.md）"
     },
     {
       "hardware": "l4",
@@ -17478,8 +17478,8 @@
       "pairs": 1240,
       "quality_measured": false,
       "latency_only": false,
-      "quality_ref": "延迟实测 (NeonRIFE v0.5.0 16dd5e4)；纵轴引用同权重同尺度 TRT 基线参考（v0.5.0 mip2 完整画质抽检待封板终测刷新）",
-      "parity_note": "延迟实测 (NeonRIFE v0.5.0 16dd5e4)；纵轴引用同权重同尺度 TRT 基线参考（v0.5.0 mip2 完整画质抽检待封板终测刷新）"
+      "quality_ref": "延迟实测 (NeonRIFE v0.5.0 16dd5e4)；纵轴引用同权重同尺度 TRT 基线参考（核心 4 模型 v0.5.1 mip2 实测见 v051_mip2_quality.md）",
+      "parity_note": "延迟实测 (NeonRIFE v0.5.0 16dd5e4)；纵轴引用同权重同尺度 TRT 基线参考（核心 4 模型 v0.5.1 mip2 实测见 v051_mip2_quality.md）"
     },
     {
       "hardware": "l4",
@@ -17524,8 +17524,8 @@
       "pairs": 1240,
       "quality_measured": false,
       "latency_only": false,
-      "quality_ref": "延迟实测 (NeonRIFE v0.5.0 16dd5e4)；纵轴引用同权重同尺度 TRT 基线参考（v0.5.0 mip2 完整画质抽检待封板终测刷新）",
-      "parity_note": "延迟实测 (NeonRIFE v0.5.0 16dd5e4)；纵轴引用同权重同尺度 TRT 基线参考（v0.5.0 mip2 完整画质抽检待封板终测刷新）"
+      "quality_ref": "延迟实测 (NeonRIFE v0.5.0 16dd5e4)；纵轴引用同权重同尺度 TRT 基线参考（核心 4 模型 v0.5.1 mip2 实测见 v051_mip2_quality.md）",
+      "parity_note": "延迟实测 (NeonRIFE v0.5.0 16dd5e4)；纵轴引用同权重同尺度 TRT 基线参考（核心 4 模型 v0.5.1 mip2 实测见 v051_mip2_quality.md）"
     },
     {
       "hardware": "l4",
@@ -17616,8 +17616,8 @@
       "pairs": 1240,
       "quality_measured": false,
       "latency_only": false,
-      "quality_ref": "延迟实测 (NeonRIFE v0.5.0 16dd5e4)；纵轴引用同权重同尺度 TRT 基线参考（v0.5.0 mip2 完整画质抽检待封板终测刷新）",
-      "parity_note": "延迟实测 (NeonRIFE v0.5.0 16dd5e4)；纵轴引用同权重同尺度 TRT 基线参考（v0.5.0 mip2 完整画质抽检待封板终测刷新）"
+      "quality_ref": "延迟实测 (NeonRIFE v0.5.0 16dd5e4)；纵轴引用同权重同尺度 TRT 基线参考（核心 4 模型 v0.5.1 mip2 实测见 v051_mip2_quality.md）",
+      "parity_note": "延迟实测 (NeonRIFE v0.5.0 16dd5e4)；纵轴引用同权重同尺度 TRT 基线参考（核心 4 模型 v0.5.1 mip2 实测见 v051_mip2_quality.md）"
     },
     {
       "hardware": "l4",
@@ -17662,8 +17662,8 @@
       "pairs": 1240,
       "quality_measured": false,
       "latency_only": false,
-      "quality_ref": "延迟实测 (NeonRIFE v0.5.0 16dd5e4)；纵轴引用同权重同尺度 TRT 基线参考（v0.5.0 mip2 完整画质抽检待封板终测刷新）",
-      "parity_note": "延迟实测 (NeonRIFE v0.5.0 16dd5e4)；纵轴引用同权重同尺度 TRT 基线参考（v0.5.0 mip2 完整画质抽检待封板终测刷新）"
+      "quality_ref": "延迟实测 (NeonRIFE v0.5.0 16dd5e4)；纵轴引用同权重同尺度 TRT 基线参考（核心 4 模型 v0.5.1 mip2 实测见 v051_mip2_quality.md）",
+      "parity_note": "延迟实测 (NeonRIFE v0.5.0 16dd5e4)；纵轴引用同权重同尺度 TRT 基线参考（核心 4 模型 v0.5.1 mip2 实测见 v051_mip2_quality.md）"
     },
     {
       "hardware": "l4",
@@ -17896,8 +17896,8 @@
       "quality_measured": false,
       "latency_only": false,
       "measured_at": "2026-12-30T05:15:53.169291+00:00",
-      "quality_ref": "延迟实测 (NeonRIFE v0.5.0 16dd5e4)；纵轴引用同权重同尺度 TRT 基线参考（v0.5.0 mip2 完整画质抽检待封板终测刷新）",
-      "parity_note": "延迟实测 (NeonRIFE v0.5.0 16dd5e4)；纵轴引用同权重同尺度 TRT 基线参考（v0.5.0 mip2 完整画质抽检待封板终测刷新）"
+      "quality_ref": "延迟实测 (NeonRIFE v0.5.0 16dd5e4)；纵轴引用同权重同尺度 TRT 基线参考（核心 4 模型 v0.5.1 mip2 实测见 v051_mip2_quality.md）",
+      "parity_note": "延迟实测 (NeonRIFE v0.5.0 16dd5e4)；纵轴引用同权重同尺度 TRT 基线参考（核心 4 模型 v0.5.1 mip2 实测见 v051_mip2_quality.md）"
     },
     {
       "hardware": "l4",
@@ -17992,8 +17992,8 @@
       "quality_measured": false,
       "latency_only": false,
       "measured_at": "2026-12-30T05:15:53.169291+00:00",
-      "quality_ref": "延迟实测 (NeonRIFE v0.5.0 16dd5e4)；纵轴引用同权重同尺度 TRT 基线参考（v0.5.0 mip2 完整画质抽检待封板终测刷新）",
-      "parity_note": "延迟实测 (NeonRIFE v0.5.0 16dd5e4)；纵轴引用同权重同尺度 TRT 基线参考（v0.5.0 mip2 完整画质抽检待封板终测刷新）"
+      "quality_ref": "延迟实测 (NeonRIFE v0.5.0 16dd5e4)；纵轴引用同权重同尺度 TRT 基线参考（核心 4 模型 v0.5.1 mip2 实测见 v051_mip2_quality.md）",
+      "parity_note": "延迟实测 (NeonRIFE v0.5.0 16dd5e4)；纵轴引用同权重同尺度 TRT 基线参考（核心 4 模型 v0.5.1 mip2 实测见 v051_mip2_quality.md）"
     },
     {
       "hardware": "l4",
@@ -18184,8 +18184,8 @@
       "quality_measured": false,
       "latency_only": false,
       "measured_at": "2026-12-30T05:15:53.169291+00:00",
-      "quality_ref": "延迟实测 (NeonRIFE v0.5.0 16dd5e4)；纵轴引用同权重同尺度 TRT 基线参考（v0.5.0 mip2 完整画质抽检待封板终测刷新）",
-      "parity_note": "延迟实测 (NeonRIFE v0.5.0 16dd5e4)；纵轴引用同权重同尺度 TRT 基线参考（v0.5.0 mip2 完整画质抽检待封板终测刷新）"
+      "quality_ref": "延迟实测 (NeonRIFE v0.5.0 16dd5e4)；纵轴引用同权重同尺度 TRT 基线参考（核心 4 模型 v0.5.1 mip2 实测见 v051_mip2_quality.md）",
+      "parity_note": "延迟实测 (NeonRIFE v0.5.0 16dd5e4)；纵轴引用同权重同尺度 TRT 基线参考（核心 4 模型 v0.5.1 mip2 实测见 v051_mip2_quality.md）"
     },
     {
       "hardware": "l4",
@@ -18232,8 +18232,8 @@
       "quality_measured": false,
       "latency_only": false,
       "measured_at": "2026-12-30T05:15:53.169291+00:00",
-      "quality_ref": "延迟实测 (NeonRIFE v0.5.0 16dd5e4)；纵轴引用同权重同尺度 TRT 基线参考（v0.5.0 mip2 完整画质抽检待封板终测刷新）",
-      "parity_note": "延迟实测 (NeonRIFE v0.5.0 16dd5e4)；纵轴引用同权重同尺度 TRT 基线参考（v0.5.0 mip2 完整画质抽检待封板终测刷新）"
+      "quality_ref": "延迟实测 (NeonRIFE v0.5.0 16dd5e4)；纵轴引用同权重同尺度 TRT 基线参考（核心 4 模型 v0.5.1 mip2 实测见 v051_mip2_quality.md）",
+      "parity_note": "延迟实测 (NeonRIFE v0.5.0 16dd5e4)；纵轴引用同权重同尺度 TRT 基线参考（核心 4 模型 v0.5.1 mip2 实测见 v051_mip2_quality.md）"
     },
     {
       "hardware": "l4",
@@ -18328,8 +18328,8 @@
       "quality_measured": false,
       "latency_only": false,
       "measured_at": "2026-12-30T05:15:53.169291+00:00",
-      "quality_ref": "延迟实测 (NeonRIFE v0.5.0 16dd5e4)；纵轴引用同权重同尺度 TRT 基线参考（v0.5.0 mip2 完整画质抽检待封板终测刷新）",
-      "parity_note": "延迟实测 (NeonRIFE v0.5.0 16dd5e4)；纵轴引用同权重同尺度 TRT 基线参考（v0.5.0 mip2 完整画质抽检待封板终测刷新）"
+      "quality_ref": "延迟实测 (NeonRIFE v0.5.0 16dd5e4)；纵轴引用同权重同尺度 TRT 基线参考（核心 4 模型 v0.5.1 mip2 实测见 v051_mip2_quality.md）",
+      "parity_note": "延迟实测 (NeonRIFE v0.5.0 16dd5e4)；纵轴引用同权重同尺度 TRT 基线参考（核心 4 模型 v0.5.1 mip2 实测见 v051_mip2_quality.md）"
     },
     {
       "hardware": "l4",
@@ -18376,8 +18376,8 @@
       "quality_measured": false,
       "latency_only": false,
       "measured_at": "2026-12-30T05:15:53.169291+00:00",
-      "quality_ref": "延迟实测 (NeonRIFE v0.5.0 16dd5e4)；纵轴引用同权重同尺度 TRT 基线参考（v0.5.0 mip2 完整画质抽检待封板终测刷新）",
-      "parity_note": "延迟实测 (NeonRIFE v0.5.0 16dd5e4)；纵轴引用同权重同尺度 TRT 基线参考（v0.5.0 mip2 完整画质抽检待封板终测刷新）"
+      "quality_ref": "延迟实测 (NeonRIFE v0.5.0 16dd5e4)；纵轴引用同权重同尺度 TRT 基线参考（核心 4 模型 v0.5.1 mip2 实测见 v051_mip2_quality.md）",
+      "parity_note": "延迟实测 (NeonRIFE v0.5.0 16dd5e4)；纵轴引用同权重同尺度 TRT 基线参考（核心 4 模型 v0.5.1 mip2 实测见 v051_mip2_quality.md）"
     },
     {
       "hardware": "l4",
@@ -19016,8 +19016,8 @@
       "quality_measured": false,
       "latency_only": false,
       "measured_at": "2026-12-30T11:07:27.379284+00:00",
-      "quality_ref": "延迟实测 (NeonRIFE v0.5.0 16dd5e4)；纵轴引用同权重同尺度 TRT 基线参考（v0.5.0 mip2 完整画质抽检待封板终测刷新）",
-      "parity_note": "延迟实测 (NeonRIFE v0.5.0 16dd5e4)；纵轴引用同权重同尺度 TRT 基线参考（v0.5.0 mip2 完整画质抽检待封板终测刷新）",
+      "quality_ref": "延迟实测 (NeonRIFE v0.5.0 16dd5e4)；纵轴引用同权重同尺度 TRT 基线参考（核心 4 模型 v0.5.1 mip2 实测见 v051_mip2_quality.md）",
+      "parity_note": "延迟实测 (NeonRIFE v0.5.0 16dd5e4)；纵轴引用同权重同尺度 TRT 基线参考（核心 4 模型 v0.5.1 mip2 实测见 v051_mip2_quality.md）",
       "energy_mj_per_frame": 356.62
     },
     {
@@ -19113,8 +19113,8 @@
       "quality_measured": false,
       "latency_only": false,
       "measured_at": "2026-12-30T05:15:53.169291+00:00",
-      "quality_ref": "延迟实测 (NeonRIFE v0.5.0 16dd5e4)；纵轴引用同权重同尺度 TRT 基线参考（v0.5.0 mip2 完整画质抽检待封板终测刷新）",
-      "parity_note": "延迟实测 (NeonRIFE v0.5.0 16dd5e4)；纵轴引用同权重同尺度 TRT 基线参考（v0.5.0 mip2 完整画质抽检待封板终测刷新）"
+      "quality_ref": "延迟实测 (NeonRIFE v0.5.0 16dd5e4)；纵轴引用同权重同尺度 TRT 基线参考（核心 4 模型 v0.5.1 mip2 实测见 v051_mip2_quality.md）",
+      "parity_note": "延迟实测 (NeonRIFE v0.5.0 16dd5e4)；纵轴引用同权重同尺度 TRT 基线参考（核心 4 模型 v0.5.1 mip2 实测见 v051_mip2_quality.md）"
     },
     {
       "hardware": "l4",
@@ -19305,8 +19305,8 @@
       "quality_measured": false,
       "latency_only": false,
       "measured_at": "2026-12-30T11:07:27.379284+00:00",
-      "quality_ref": "延迟实测 (NeonRIFE v0.5.0 16dd5e4)；纵轴引用同权重同尺度 TRT 基线参考（v0.5.0 mip2 完整画质抽检待封板终测刷新）",
-      "parity_note": "延迟实测 (NeonRIFE v0.5.0 16dd5e4)；纵轴引用同权重同尺度 TRT 基线参考（v0.5.0 mip2 完整画质抽检待封板终测刷新）",
+      "quality_ref": "延迟实测 (NeonRIFE v0.5.0 16dd5e4)；纵轴引用同权重同尺度 TRT 基线参考（核心 4 模型 v0.5.1 mip2 实测见 v051_mip2_quality.md）",
+      "parity_note": "延迟实测 (NeonRIFE v0.5.0 16dd5e4)；纵轴引用同权重同尺度 TRT 基线参考（核心 4 模型 v0.5.1 mip2 实测见 v051_mip2_quality.md）",
       "energy_mj_per_frame": 326.95
     },
     {
@@ -19354,8 +19354,8 @@
       "quality_measured": false,
       "latency_only": false,
       "measured_at": "2026-12-30T05:15:53.169291+00:00",
-      "quality_ref": "延迟实测 (NeonRIFE v0.5.0 16dd5e4)；纵轴引用同权重同尺度 TRT 基线参考（v0.5.0 mip2 完整画质抽检待封板终测刷新）",
-      "parity_note": "延迟实测 (NeonRIFE v0.5.0 16dd5e4)；纵轴引用同权重同尺度 TRT 基线参考（v0.5.0 mip2 完整画质抽检待封板终测刷新）"
+      "quality_ref": "延迟实测 (NeonRIFE v0.5.0 16dd5e4)；纵轴引用同权重同尺度 TRT 基线参考（核心 4 模型 v0.5.1 mip2 实测见 v051_mip2_quality.md）",
+      "parity_note": "延迟实测 (NeonRIFE v0.5.0 16dd5e4)；纵轴引用同权重同尺度 TRT 基线参考（核心 4 模型 v0.5.1 mip2 实测见 v051_mip2_quality.md）"
     },
     {
       "hardware": "l4",
@@ -19450,8 +19450,8 @@
       "quality_measured": false,
       "latency_only": false,
       "measured_at": "2026-12-30T11:07:27.379284+00:00",
-      "quality_ref": "延迟实测 (NeonRIFE v0.5.0 16dd5e4)；纵轴引用同权重同尺度 TRT 基线参考（v0.5.0 mip2 完整画质抽检待封板终测刷新）",
-      "parity_note": "延迟实测 (NeonRIFE v0.5.0 16dd5e4)；纵轴引用同权重同尺度 TRT 基线参考（v0.5.0 mip2 完整画质抽检待封板终测刷新）",
+      "quality_ref": "延迟实测 (NeonRIFE v0.5.0 16dd5e4)；纵轴引用同权重同尺度 TRT 基线参考（核心 4 模型 v0.5.1 mip2 实测见 v051_mip2_quality.md）",
+      "parity_note": "延迟实测 (NeonRIFE v0.5.0 16dd5e4)；纵轴引用同权重同尺度 TRT 基线参考（核心 4 模型 v0.5.1 mip2 实测见 v051_mip2_quality.md）",
       "energy_mj_per_frame": 324.16
     },
     {
@@ -19499,8 +19499,8 @@
       "quality_measured": false,
       "latency_only": false,
       "measured_at": "2026-12-30T11:07:27.379284+00:00",
-      "quality_ref": "延迟实测 (NeonRIFE v0.5.0 16dd5e4)；纵轴引用同权重同尺度 TRT 基线参考（v0.5.0 mip2 完整画质抽检待封板终测刷新）",
-      "parity_note": "延迟实测 (NeonRIFE v0.5.0 16dd5e4)；纵轴引用同权重同尺度 TRT 基线参考（v0.5.0 mip2 完整画质抽检待封板终测刷新）",
+      "quality_ref": "延迟实测 (NeonRIFE v0.5.0 16dd5e4)；纵轴引用同权重同尺度 TRT 基线参考（核心 4 模型 v0.5.1 mip2 实测见 v051_mip2_quality.md）",
+      "parity_note": "延迟实测 (NeonRIFE v0.5.0 16dd5e4)；纵轴引用同权重同尺度 TRT 基线参考（核心 4 模型 v0.5.1 mip2 实测见 v051_mip2_quality.md）",
       "energy_mj_per_frame": 423.32
     },
     {
@@ -20105,7 +20105,7 @@
       "seq_ms_median": 3.77,
       "vmaf": 52.1229,
       "psnr_db": 29.0657,
-      "ssim": 0.825607,
+      "ssim": 0.825608,
       "vmaf_model": "mixed (3d0h + 1d5h_2160)",
       "vmaf_model_rule": "macro-mean over DAVIS-90 + Xiph-2K + Xiph-4K (s=0.5); PSNR/SSIM/ms over + SNU-FILM",
       "vmaf_engine": "TensorVMAF CUDA",
@@ -21607,7 +21607,7 @@
       "seq_ms": 61.505,
       "seq_ms_median": 61.415,
       "vmaf": 51.8418,
-      "psnr_db": 28.9666,
+      "psnr_db": 28.9665,
       "ssim": 0.826777,
       "vmaf_model": "mixed (3d0h + 1d5h_2160)",
       "vmaf_model_rule": "macro-mean over DAVIS-90 + Xiph-2K + Xiph-4K (s=0.5); PSNR/SSIM/ms over + SNU-FILM",
@@ -21654,7 +21654,7 @@
       "seq_ms_median": 46.953,
       "vmaf": 50.7728,
       "psnr_db": 28.8525,
-      "ssim": 0.827505,
+      "ssim": 0.827504,
       "vmaf_model": "mixed (3d0h + 1d5h_2160)",
       "vmaf_model_rule": "macro-mean over DAVIS-90 + Xiph-2K + Xiph-4K (s=0.5); PSNR/SSIM/ms over + SNU-FILM",
       "vmaf_engine": "TensorVMAF CUDA",

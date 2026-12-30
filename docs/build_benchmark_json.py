@@ -614,7 +614,7 @@ def main(argv: list[str] | None = None) -> int:
             else:
                 rec["quality_measured"] = False
                 rec["latency_only"] = False
-                rec["quality_ref"] = "延迟实测 (NeonRIFE v0.5.0 16dd5e4)；纵轴引用同权重同尺度 TRT 基线参考（v0.5.0 mip2 完整画质抽检待封板终测刷新）"
+                rec["quality_ref"] = "延迟实测 (NeonRIFE v0.5.0 16dd5e4)；纵轴引用同权重同尺度 TRT 基线参考（核心 4 模型 v0.5.1 mip2 实测见 v051_mip2_quality.md）"
                 rec["parity_note"] = rec["quality_ref"]
             updated += 1
         sources.append({

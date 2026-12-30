@@ -1,6 +1,6 @@
 # NeonRIFE v0.5.1 (`f627e28`) — Turing `sm_75` 双卡真机评测与算子诊断反馈（Colab T4 + RTX 2060 Laptop 完测）
 
-> **状态**：本地暂存（未提交 git），可直接交回算子 Session 决策 `sm_75` 是否做二次调优及是否定版 **`v0.5.1`**。  
+> **状态**：已合入 `v0.5.1`（`2f8e916` 已合入本报告全部低风险 Python 侧优化：T4 低功耗 `4x16` 守卫 + `sm_75` 小编码器 `enc_d2s2` FP32 加速路径；2-stage 寄存器预取留待 `v0.5.2`）。  
 > **双卡实测产物**：
 > - **目标 A — Colab Tesla T4 (`TU104`, `sm_75`, 40 SM, L2 4 MiB, 16 GB, 70W TDP, Driver `580.82.07`, Linux)**：[`v5_t4.json`](v5_t4.json) + [`v5_t4_libaji.json`](v5_t4_libaji.json)（实例已销毁，`colab_list` 确认零残留）。
 > - **目标 B — 局域网 RTX 2060 Laptop (`TU106`, `sm_75`, 30 SM, L2 3 MiB, 6 GB, 110W TGP, Driver `581.94`, Windows 10 WDDM)**：[`v5_rtx2060m.json`](v5_rtx2060m.json) + [`v5_rtx2060m_torch.json`](v5_rtx2060m_torch.json)。
