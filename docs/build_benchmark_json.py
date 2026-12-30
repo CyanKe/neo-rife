@@ -1317,7 +1317,7 @@ def main(argv: list[str] | None = None) -> int:
             "provenance_rule": "scale=0.5 quality is never copied onto scale=1.0 (xiph_4k); records with quality_measured=false are explicitly flagged or rendered as latency-only bar charts.",
             "measured_status": {
                 "cli": "实测通过（仓库既有测试 + 多卡 GPU 环境）",
-                "comfyui": "仅通过单元测试，尚未在真实 ComfyUI 客户端端到端验证",
+                "comfyui": "端到端实测通过（ComfyUI v0.47.3 · Python 3.13 + PyTorch 2.12+cu130 · RTX 5070 Ti Laptop，含真实 /prompt 工作流）",
             },
         },
     }

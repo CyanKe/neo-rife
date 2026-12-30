@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from pathlib import Path
+import sys
 import threading
 from typing import Any
 
@@ -13,27 +14,32 @@ from ._env import env_get
 
 __all__ = ["NeonRifeVFI", "NeoRifeVFI", "NODE_CLASS_MAPPINGS", "NODE_DISPLAY_NAME_MAPPINGS"]
 
-_WEIGHT_EXTENSIONS = (".pth", ".pkl", ".safetensors", ".onnx")
+_WEIGHT_EXTENSIONS = (".pth", ".pkl", ".safetensors")
 _ENGINE_CACHE: dict[tuple[str, str, bool, str, str, str], NeonRife] = {}
 _CACHE_LOCK = threading.Lock()
 
 
 def _discover_weight_files() -> list[str]:
-    """Search local repo ``weights/`` and standard ComfyUI model directories for RIFE weights."""
+    """Search local repo ``weights/`` and ComfyUI RIFE/VFI model directories (never ``checkpoints``)."""
     candidates: list[str] = []
     search_dirs: list[Path] = [Path(__file__).resolve().parents[1] / "weights"]
     try:
         import folder_paths  # type: ignore
 
-        for key in ("rife", "vfi", "checkpoints"):
+        for key in ("frame_interpolation", "rife", "vfi", "interpolation"):
             try:
                 for p in folder_paths.get_folder_paths(key):
                     search_dirs.append(Path(p))
             except Exception:
                 pass
         models_dir = Path(folder_paths.models_dir)
-        for sub in ("rife", "vfi", "interpolation"):
+        for sub in ("frame_interpolation", "rife", "vfi", "interpolation"):
             search_dirs.append(models_dir / sub)
+        try:
+            for cn in folder_paths.get_folder_paths("custom_nodes"):
+                search_dirs.append(Path(cn) / "ComfyUI-Frame-Interpolation" / "ckpts" / "rife")
+        except Exception:
+            pass
     except Exception:
         pass
 
@@ -47,6 +53,9 @@ def _discover_weight_files() -> list[str]:
                 if s not in seen:
                     seen.add(s)
                     candidates.append(s)
+
+    # Prefer rife426 / rife* weights as default if multiple files exist
+    candidates.sort(key=lambda s: (0 if "rife426" in Path(s).name.lower() else (1 if "rife" in Path(s).name.lower() else 2), s.lower()))
     return candidates
 
 
@@ -166,6 +175,8 @@ class NeonRifeVFI:
 
         # Detect PyTorch Tensor vs NumPy array without importing torch
         is_torch = hasattr(images, "data_ptr") and hasattr(images, "is_cuda")
+        if is_torch and str(getattr(images, "dtype", "")) != "torch.float32":
+            images = images.float()
         is_cuda = bool(getattr(images, "is_cuda", False)) if is_torch else False
         h = int(images.shape[1])
         w = int(images.shape[2])
@@ -175,6 +186,22 @@ class NeonRifeVFI:
 
         total_out = (n_frames - 1) * multiplier + 1
         timesteps = [j / float(multiplier) for j in range(1, multiplier)]
+
+        # Politely release unused PyTorch cached VRAM in ComfyUI before CUDA allocations
+        comfy_mm = sys.modules.get("comfy.model_management")
+        if comfy_mm is not None:
+            try:
+                comfy_mm.soft_empty_cache()
+            except Exception:
+                pass
+
+        pbar = None
+        comfy_utils = sys.modules.get("comfy.utils")
+        if comfy_utils is not None and hasattr(comfy_utils, "ProgressBar"):
+            try:
+                pbar = comfy_utils.ProgressBar(n_frames - 1)
+            except Exception:
+                pbar = None
 
         acc_arg = None if str(acc_mode).strip().lower() in ("", "auto") else acc_mode
         auto_arg = None if str(autotune).strip().lower() in ("", "auto") else autotune
@@ -199,6 +226,9 @@ class NeonRifeVFI:
             write_idx = 0
             engine.invalidate_cache()
             for i in range(n_frames - 1):
+                if comfy_mm is not None and hasattr(comfy_mm, "throw_exception_if_processing_interrupted"):
+                    comfy_mm.throw_exception_if_processing_interrupted()
+
                 f0 = images[i]
                 f1 = images[i + 1]
                 out_all[write_idx] = f0
@@ -237,6 +267,12 @@ class NeonRifeVFI:
                         for p in (preds if isinstance(preds, list) else [preds]):
                             out_all[write_idx] = p
                             write_idx += 1
+
+                if pbar is not None:
+                    try:
+                        pbar.update(1)
+                    except Exception:
+                        pass
 
             out_all[write_idx] = images[n_frames - 1]
             return (out_all,)

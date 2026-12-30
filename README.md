@@ -150,7 +150,7 @@ neon-rife -i input.mp4 -o output_60fps.mp4 -m rife426.pth -x 2 --scale auto
 
 - **Supported Models & Weights**: All 15 official Practical-RIFE 4.x checkpoints (`4.7`, `4.8.1`, `4.9`, `4.13_lite`, `4.15_lite`, `4.17_lite`, `4.18`, `4.20`, `4.22`, `4.22_lite`, `4.25_lite`, `4.25`, `4.25_heavy`, `4.26`, `4.26_heavy`). No third-party weights are bundled—download official `.pth` / `.pkl` checkpoints from upstream [`hzwer/ECCV2022-RIFE`](https://github.com/hzwer/ECCV2022-RIFE) (model links in its README).
 - **2D Anime DRBA Example**: [`examples/drba_tmap_demo.py`](examples/drba_tmap_demo.py).
-- **Verification Status**: Python SDK & CLI verified end-to-end across 6 real GPUs; ComfyUI node (`git clone https://github.com/CyanKe/neon-rife.git` into `ComfyUI/custom_nodes`) is unit-tested only and not yet E2E verified in a live ComfyUI client.
+- **Verification Status & ComfyUI**: Python SDK & CLI verified end-to-end across 6 real GPUs; **ComfyUI custom node (`NeonRifeVFI`)** verified end-to-end on live **ComfyUI v0.47.3** (Python 3.13, PyTorch 2.12+cu130, RTX 5070 Ti Laptop: `0.0 s` plugin import, `0.17 s` cold start, `5.81 ms/pair` 720p CPU `IMAGE` / `2.96 ms/pair` zero-copy CUDA, live `/prompt` graph `LoadImage → ImageBatch → NeonRifeVFI → SaveImage`). Clone into `ComfyUI/custom_nodes/neon-rife` and install `requirements.txt` (includes `ProgressBar`, cancel-interrupt support, and `soft_empty_cache()` VRAM coexistence).
 
 <details>
 <summary>📝 Recent Release Changelog (v0.1.0 → v0.5.1 <code>2f8e916</code>)</summary>

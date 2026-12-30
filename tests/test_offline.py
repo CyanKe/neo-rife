@@ -727,6 +727,36 @@ class TestRootComfyImport(unittest.TestCase):
         self.assertTrue(canon_cf._use_enc_d2s2_f16(True, (8, 9), 4))
         self.assertFalse(canon_cf._use_enc_d2s2_f16(False, (8, 9), 16))
 
+    def test_comfy_requirements_and_weight_discovery_ignores_checkpoints(self):
+        import types
+        from unittest import mock
+        from neon_rife import comfy_nodes
+
+        req = REPO_ROOT / "requirements.txt"
+        self.assertTrue(req.is_file())
+        req_text = req.read_text(encoding="utf-8")
+        self.assertIn("numpy", req_text)
+        self.assertIn("cuda-python", req_text)
+
+        with tempfile.TemporaryDirectory() as td:
+            models = Path(td) / "models"
+            (models / "checkpoints").mkdir(parents=True)
+            (models / "frame_interpolation").mkdir(parents=True)
+            (models / "checkpoints" / "sdxl_base.safetensors").write_bytes(b"0")
+            (models / "frame_interpolation" / "rife426.pth").write_bytes(b"0")
+            (models / "frame_interpolation" / "ignored.onnx").write_bytes(b"0")
+
+            fake_fp = types.ModuleType("folder_paths")
+            fake_fp.models_dir = str(models)
+            fake_fp.get_folder_paths = lambda key: [str(models / key)] if (models / key).is_dir() else []
+
+            with mock.patch.dict(sys.modules, {"folder_paths": fake_fp}):
+                found = comfy_nodes._discover_weight_files()
+            names = [Path(p).name for p in found]
+            self.assertIn("rife426.pth", names)
+            self.assertNotIn("sdxl_base.safetensors", names)
+            self.assertNotIn("ignored.onnx", names)
+
 
 if __name__ == "__main__":
     unittest.main()
