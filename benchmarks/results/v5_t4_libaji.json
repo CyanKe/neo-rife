@@ -1,0 +1,212 @@
+{
+  "schema": 1,
+  "protocol": "community_hardcore_v1",
+  "backend": "libaji_cuda_v0.35.1",
+  "measured_at": "2026-12-30T08:16:34.010457+00:00",
+  "topology": {
+    "name": "Tesla T4",
+    "sm_major": 7,
+    "sm_minor": 5,
+    "sm_arch": 75,
+    "sm_count": 40,
+    "l2_cache_bytes": 4194304,
+    "total_global_mem_mib": 14913,
+    "driver": "580.82.07",
+    "os": "Linux 6.6.159+",
+    "python": "3.13.18"
+  },
+  "onnx_sha256": {
+    "4.15_lite": "45f60a99f2b2bbdbbde79a9cebde39ac6ef60f70980b2c7328ba499884295b54",
+    "4.18": "c70ad8dc760d191fab3143adca57e6e71a9c1a0c49d85a77454ac5686cb158fc",
+    "4.22_lite": "a8112dcaa1d5c16995d8fb6e44220bd76990b486a50e55813adca50ea4ed63e7",
+    "4.25": "084f56a0c1e49f404d7a0a171b62a5d49078efdb02fea14d969069e604c60fe9",
+    "4.26": "af8392796b0ed769b8fcaeee0fbf5feee9c647d11a2575e50b620786f2536114",
+    "4.26_heavy": "bb49a35d0536c850fa37dfcb2e46baa145d90d54ce84586b8525acfd8e338295"
+  },
+  "config": {
+    "width": 1920,
+    "height": 1080,
+    "ring_frames": 16,
+    "rounds": 2,
+    "warmup": 20,
+    "iters": 80
+  },
+  "summary_rows": [
+    {
+      "model": "4.15_lite",
+      "backend": "libaji_cuda",
+      "status": "error",
+      "reason": "RuntimeError: aji_create failed for libaji_cuda.so"
+    },
+    {
+      "model": "4.18",
+      "backend": "libaji_cuda",
+      "status": "error",
+      "reason": "RuntimeError: aji_create failed for libaji_cuda.so"
+    },
+    {
+      "model": "4.22_lite",
+      "backend": "libaji_cuda",
+      "status": "error",
+      "reason": "RuntimeError: aji_create failed for libaji_cuda.so"
+    },
+    {
+      "model": "4.25",
+      "backend": "libaji_cuda",
+      "status": "error",
+      "reason": "RuntimeError: aji_create failed for libaji_cuda.so"
+    },
+    {
+      "model": "4.25_heavy",
+      "backend": "libaji_cuda",
+      "status": "unsupported",
+      "reason": "libaji aji_rife_model_name has no code for 4.25_heavy"
+    },
+    {
+      "model": "4.26",
+      "backend": "libaji_cuda",
+      "status": "error",
+      "reason": "RuntimeError: aji_create failed for libaji_cuda.so"
+    },
+    {
+      "model": "4.26_heavy",
+      "backend": "libaji_cuda",
+      "status": "error",
+      "reason": "RuntimeError: aji_create failed for libaji_cuda.so"
+    }
+  ],
+  "multires": {
+    "4.15_lite": {
+      "480p": {
+        "status": "error",
+        "reason": "RuntimeError: aji_create failed for libaji_cuda.so"
+      },
+      "720p": {
+        "status": "error",
+        "reason": "RuntimeError: aji_create failed for libaji_cuda.so"
+      },
+      "1080p": {
+        "status": "error",
+        "reason": "RuntimeError: aji_create failed for libaji_cuda.so"
+      },
+      "2k": {
+        "status": "error",
+        "reason": "RuntimeError: aji_create failed for libaji_cuda.so"
+      },
+      "4k": {
+        "status": "error",
+        "reason": "RuntimeError: aji_create failed for libaji_cuda.so"
+      }
+    },
+    "4.18": {
+      "480p": {
+        "status": "error",
+        "reason": "RuntimeError: aji_create failed for libaji_cuda.so"
+      },
+      "720p": {
+        "status": "error",
+        "reason": "RuntimeError: aji_create failed for libaji_cuda.so"
+      },
+      "1080p": {
+        "status": "error",
+        "reason": "RuntimeError: aji_create failed for libaji_cuda.so"
+      },
+      "2k": {
+        "status": "error",
+        "reason": "RuntimeError: aji_create failed for libaji_cuda.so"
+      },
+      "4k": {
+        "status": "error",
+        "reason": "RuntimeError: aji_create failed for libaji_cuda.so"
+      }
+    },
+    "4.22_lite": {
+      "480p": {
+        "status": "error",
+        "reason": "RuntimeError: aji_create failed for libaji_cuda.so"
+      },
+      "720p": {
+        "status": "error",
+        "reason": "RuntimeError: aji_create failed for libaji_cuda.so"
+      },
+      "1080p": {
+        "status": "error",
+        "reason": "RuntimeError: aji_create failed for libaji_cuda.so"
+      },
+      "2k": {
+        "status": "error",
+        "reason": "RuntimeError: aji_create failed for libaji_cuda.so"
+      },
+      "4k": {
+        "status": "error",
+        "reason": "RuntimeError: aji_create failed for libaji_cuda.so"
+      }
+    },
+    "4.25": {
+      "480p": {
+        "status": "error",
+        "reason": "RuntimeError: aji_create failed for libaji_cuda.so"
+      },
+      "720p": {
+        "status": "error",
+        "reason": "RuntimeError: aji_create failed for libaji_cuda.so"
+      },
+      "1080p": {
+        "status": "error",
+        "reason": "RuntimeError: aji_create failed for libaji_cuda.so"
+      },
+      "2k": {
+        "status": "error",
+        "reason": "RuntimeError: aji_create failed for libaji_cuda.so"
+      },
+      "4k": {
+        "status": "error",
+        "reason": "RuntimeError: aji_create failed for libaji_cuda.so"
+      }
+    },
+    "4.26": {
+      "480p": {
+        "status": "error",
+        "reason": "RuntimeError: aji_create failed for libaji_cuda.so"
+      },
+      "720p": {
+        "status": "error",
+        "reason": "RuntimeError: aji_create failed for libaji_cuda.so"
+      },
+      "1080p": {
+        "status": "error",
+        "reason": "RuntimeError: aji_create failed for libaji_cuda.so"
+      },
+      "2k": {
+        "status": "error",
+        "reason": "RuntimeError: aji_create failed for libaji_cuda.so"
+      },
+      "4k": {
+        "status": "error",
+        "reason": "RuntimeError: aji_create failed for libaji_cuda.so"
+      }
+    },
+    "4.26_heavy": {
+      "480p": {
+        "status": "error",
+        "reason": "RuntimeError: aji_create failed for libaji_cuda.so"
+      },
+      "720p": {
+        "status": "error",
+        "reason": "RuntimeError: aji_create failed for libaji_cuda.so"
+      },
+      "1080p": {
+        "status": "error",
+        "reason": "RuntimeError: aji_create failed for libaji_cuda.so"
+      },
+      "2k": {
+        "status": "error",
+        "reason": "RuntimeError: aji_create failed for libaji_cuda.so"
+      },
+      "4k": {
+        "status": "error",
+        "reason": "RuntimeError: aji_create failed for libaji_cuda.so"
+      }
+    }
+  }
+}

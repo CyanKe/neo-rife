@@ -155,6 +155,64 @@ def measure_roofline() -> dict:
         torch.cuda.empty_cache()
         return out
 
+    # CuPy fallback: measure cuBLAS FP16 GEMM (4096 & 8192) + 256 MiB D2D bandwidth
+    try:
+        import cupy as cp  # type: ignore
+    except ImportError:
+        cp = None  # type: ignore
+
+    if cp is not None:
+        try:
+            cp.cuda.Device(0).synchronize()
+            rng = np.random.default_rng(42)
+            for n in (4096, 8192):
+                a_np = rng.standard_normal((n, n), dtype=np.float32).astype(np.float16)
+                b_np = rng.standard_normal((n, n), dtype=np.float32).astype(np.float16)
+                a = cp.asarray(a_np)
+                b = cp.asarray(b_np)
+                del a_np, b_np
+                for _ in range(10):
+                    _ = cp.matmul(a, b)
+                cp.cuda.Device(0).synchronize()
+                iters = 40 if n == 4096 else 15
+                ev0 = cp.cuda.Event()
+                ev1 = cp.cuda.Event()
+                ev0.record()
+                for _ in range(iters):
+                    _ = cp.matmul(a, b)
+                ev1.record()
+                ev1.synchronize()
+                ms = float(cp.cuda.get_elapsed_time(ev0, ev1)) / iters
+                tflops = (2.0 * (n ** 3)) / (ms * 1e-3) / 1e12
+                out[f"gemm_fp16_{n}_ms"] = _round(ms, 4)
+                out[f"gemm_fp16_{n}_tflops"] = _round(tflops, 2)
+                del a, b
+
+            n_bytes = 256 * 1024 * 1024
+            src = cp.empty((n_bytes // 4,), dtype=cp.float32)
+            dst = cp.empty_like(src)
+            for _ in range(10):
+                dst.data.copy_from_device(src.data, n_bytes)
+            cp.cuda.Device(0).synchronize()
+            iters = 50
+            ev0 = cp.cuda.Event()
+            ev1 = cp.cuda.Event()
+            ev0.record()
+            for _ in range(iters):
+                dst.data.copy_from_device_async(src.data, n_bytes)
+            ev1.record()
+            ev1.synchronize()
+            ms = float(cp.cuda.get_elapsed_time(ev0, ev1)) / iters
+            gbps = (2.0 * n_bytes) / (ms * 1e-3) / 1e9
+            out["d2d_256mib_ms"] = _round(ms, 4)
+            out["d2d_bw_gbps"] = _round(gbps, 2)
+            out["note"] = "cupy cuBLAS FP16 GEMM + D2D"
+            del src, dst
+            cp.get_default_memory_pool().free_all_blocks()
+            return out
+        except Exception as exc:
+            out["cupy_roofline_error"] = f"{type(exc).__name__}: {exc}"
+
     # Zero-PyTorch fallback: measure 256 MiB D2D bandwidth via cuda-python
     from cuda.bindings import runtime as rt  # type: ignore
 

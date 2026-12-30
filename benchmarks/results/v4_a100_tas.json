@@ -1,0 +1,646 @@
+{
+  "schema": 1,
+  "hardware": "a100",
+  "measured_at": "2026-12-30T02:31:50.386909+00:00",
+  "topology": {
+    "name": "NVIDIA A100-SXM4-40GB",
+    "sm_major": 8,
+    "sm_minor": 0,
+    "sm_arch": 80,
+    "sm_count": 108,
+    "l2_cache_bytes": 41943040,
+    "total_global_mem_mib": 40441,
+    "driver": "580.82.07",
+    "os": "Linux 6.6.159+",
+    "python": "3.14.11"
+  },
+  "tas_version": "0.9.0",
+  "results_1080p": {
+    "4.15_lite": {
+      "status": "ok",
+      "init_s": 1.4369,
+      "seq_gpu": {
+        "n": 150,
+        "median_ms": 1.366,
+        "iqr_ms": 0.089,
+        "p95_ms": 1.466,
+        "mean_ms": 1.394,
+        "min_ms": 1.352
+      },
+      "synth_gpu": {
+        "n": 100,
+        "median_ms": 1.203,
+        "iqr_ms": 0.006,
+        "p95_ms": 1.226,
+        "mean_ms": 1.205,
+        "min_ms": 1.19
+      },
+      "telemetry": {
+        "telemetry_backend": "pynvml",
+        "n_samples": 1,
+        "avg_clk_gr_mhz": 1305.0,
+        "median_clk_gr_mhz": 1305.0,
+        "clk_gr_max_dev_mhz": 0.0,
+        "avg_clk_mem_mhz": 1215.0,
+        "mclk_stable": true,
+        "avg_power_w": 58.4,
+        "max_power_w": 58.4,
+        "avg_temp_c": 37.0,
+        "max_temp_c": 37.0,
+        "peak_mem_mib": 1406.6,
+        "throttle_sw_power_cap": false,
+        "throttle_hw_thermal": false,
+        "throttle_sw_thermal": false,
+        "throttle_hw_slowdown": false,
+        "isothermal_valid": true
+      }
+    },
+    "4.18": {
+      "status": "ok",
+      "init_s": 0.0558,
+      "seq_gpu": {
+        "n": 150,
+        "median_ms": 2.144,
+        "iqr_ms": 0.011,
+        "p95_ms": 2.175,
+        "mean_ms": 2.148,
+        "min_ms": 2.134
+      },
+      "synth_gpu": {
+        "n": 100,
+        "median_ms": 1.83,
+        "iqr_ms": 0.007,
+        "p95_ms": 1.842,
+        "mean_ms": 1.832,
+        "min_ms": 1.822
+      },
+      "telemetry": {
+        "telemetry_backend": "pynvml",
+        "n_samples": 2,
+        "avg_clk_gr_mhz": 1410.0,
+        "median_clk_gr_mhz": 1410.0,
+        "clk_gr_max_dev_mhz": 0.0,
+        "avg_clk_mem_mhz": 1215.0,
+        "mclk_stable": true,
+        "avg_power_w": 224.54,
+        "max_power_w": 359.82,
+        "avg_temp_c": 46.0,
+        "max_temp_c": 48.0,
+        "peak_mem_mib": 1426.6,
+        "throttle_sw_power_cap": false,
+        "throttle_hw_thermal": false,
+        "throttle_sw_thermal": false,
+        "throttle_hw_slowdown": false,
+        "isothermal_valid": true
+      }
+    },
+    "4.22_lite": {
+      "status": "ok",
+      "init_s": 0.0553,
+      "seq_gpu": {
+        "n": 150,
+        "median_ms": 1.358,
+        "iqr_ms": 0.01,
+        "p95_ms": 1.374,
+        "mean_ms": 1.36,
+        "min_ms": 1.349
+      },
+      "synth_gpu": {
+        "n": 100,
+        "median_ms": 1.203,
+        "iqr_ms": 0.005,
+        "p95_ms": 1.215,
+        "mean_ms": 1.205,
+        "min_ms": 1.197
+      },
+      "telemetry": {
+        "telemetry_backend": "pynvml",
+        "n_samples": 1,
+        "avg_clk_gr_mhz": 1410.0,
+        "median_clk_gr_mhz": 1410.0,
+        "clk_gr_max_dev_mhz": 0.0,
+        "avg_clk_mem_mhz": 1215.0,
+        "mclk_stable": true,
+        "avg_power_w": 361.62,
+        "max_power_w": 361.62,
+        "avg_temp_c": 46.0,
+        "max_temp_c": 46.0,
+        "peak_mem_mib": 1404.6,
+        "throttle_sw_power_cap": false,
+        "throttle_hw_thermal": false,
+        "throttle_sw_thermal": false,
+        "throttle_hw_slowdown": false,
+        "isothermal_valid": true
+      }
+    },
+    "4.25": {
+      "status": "ok",
+      "init_s": 0.0624,
+      "seq_gpu": {
+        "n": 150,
+        "median_ms": 1.362,
+        "iqr_ms": 0.007,
+        "p95_ms": 1.375,
+        "mean_ms": 1.363,
+        "min_ms": 1.351
+      },
+      "synth_gpu": {
+        "n": 100,
+        "median_ms": 1.212,
+        "iqr_ms": 0.01,
+        "p95_ms": 1.232,
+        "mean_ms": 1.215,
+        "min_ms": 1.195
+      },
+      "telemetry": {
+        "telemetry_backend": "pynvml",
+        "n_samples": 1,
+        "avg_clk_gr_mhz": 1410.0,
+        "median_clk_gr_mhz": 1410.0,
+        "clk_gr_max_dev_mhz": 0.0,
+        "avg_clk_mem_mhz": 1215.0,
+        "mclk_stable": true,
+        "avg_power_w": 308.02,
+        "max_power_w": 308.02,
+        "avg_temp_c": 43.0,
+        "max_temp_c": 43.0,
+        "peak_mem_mib": 1402.6,
+        "throttle_sw_power_cap": false,
+        "throttle_hw_thermal": false,
+        "throttle_sw_thermal": false,
+        "throttle_hw_slowdown": false,
+        "isothermal_valid": true
+      }
+    },
+    "4.25_heavy": {
+      "status": "ok",
+      "init_s": 0.1818,
+      "seq_gpu": {
+        "n": 150,
+        "median_ms": 2.733,
+        "iqr_ms": 0.013,
+        "p95_ms": 2.757,
+        "mean_ms": 2.734,
+        "min_ms": 2.705
+      },
+      "synth_gpu": {
+        "n": 100,
+        "median_ms": 2.584,
+        "iqr_ms": 0.009,
+        "p95_ms": 2.602,
+        "mean_ms": 2.585,
+        "min_ms": 2.569
+      },
+      "telemetry": {
+        "telemetry_backend": "pynvml",
+        "n_samples": 2,
+        "avg_clk_gr_mhz": 1410.0,
+        "median_clk_gr_mhz": 1410.0,
+        "clk_gr_max_dev_mhz": 0.0,
+        "avg_clk_mem_mhz": 1215.0,
+        "mclk_stable": true,
+        "avg_power_w": 206.37,
+        "max_power_w": 343.73,
+        "avg_temp_c": 47.0,
+        "max_temp_c": 50.0,
+        "peak_mem_mib": 1456.6,
+        "throttle_sw_power_cap": false,
+        "throttle_hw_thermal": false,
+        "throttle_sw_thermal": false,
+        "throttle_hw_slowdown": false,
+        "isothermal_valid": true
+      }
+    },
+    "4.26": {
+      "status": "ok",
+      "init_s": 0.0618,
+      "seq_gpu": {
+        "n": 150,
+        "median_ms": 1.353,
+        "iqr_ms": 0.009,
+        "p95_ms": 1.367,
+        "mean_ms": 1.354,
+        "min_ms": 1.341
+      },
+      "synth_gpu": {
+        "n": 100,
+        "median_ms": 1.202,
+        "iqr_ms": 0.006,
+        "p95_ms": 1.217,
+        "mean_ms": 1.203,
+        "min_ms": 1.194
+      },
+      "telemetry": {
+        "telemetry_backend": "pynvml",
+        "n_samples": 1,
+        "avg_clk_gr_mhz": 1410.0,
+        "median_clk_gr_mhz": 1410.0,
+        "clk_gr_max_dev_mhz": 0.0,
+        "avg_clk_mem_mhz": 1215.0,
+        "mclk_stable": true,
+        "avg_power_w": 361.89,
+        "max_power_w": 361.89,
+        "avg_temp_c": 47.0,
+        "max_temp_c": 47.0,
+        "peak_mem_mib": 1402.6,
+        "throttle_sw_power_cap": false,
+        "throttle_hw_thermal": false,
+        "throttle_sw_thermal": false,
+        "throttle_hw_slowdown": false,
+        "isothermal_valid": true
+      }
+    },
+    "4.26_int8": {
+      "status": "ok",
+      "init_s": 0.2605,
+      "seq_gpu": {
+        "n": 150,
+        "median_ms": 1.336,
+        "iqr_ms": 0.007,
+        "p95_ms": 1.353,
+        "mean_ms": 1.338,
+        "min_ms": 1.326
+      },
+      "synth_gpu": {
+        "n": 100,
+        "median_ms": 1.185,
+        "iqr_ms": 0.005,
+        "p95_ms": 1.197,
+        "mean_ms": 1.186,
+        "min_ms": 1.179
+      },
+      "telemetry": {
+        "telemetry_backend": "pynvml",
+        "n_samples": 1,
+        "avg_clk_gr_mhz": 1410.0,
+        "median_clk_gr_mhz": 1410.0,
+        "clk_gr_max_dev_mhz": 0.0,
+        "avg_clk_mem_mhz": 1215.0,
+        "mclk_stable": true,
+        "avg_power_w": 70.48,
+        "max_power_w": 70.48,
+        "avg_temp_c": 42.0,
+        "max_temp_c": 42.0,
+        "peak_mem_mib": 1404.6,
+        "throttle_sw_power_cap": false,
+        "throttle_hw_thermal": false,
+        "throttle_sw_thermal": false,
+        "throttle_hw_slowdown": false,
+        "isothermal_valid": true
+      }
+    },
+    "4.26_heavy": {
+      "status": "ok",
+      "init_s": 0.064,
+      "seq_gpu": {
+        "n": 150,
+        "median_ms": 1.964,
+        "iqr_ms": 0.008,
+        "p95_ms": 1.982,
+        "mean_ms": 1.967,
+        "min_ms": 1.956
+      },
+      "synth_gpu": {
+        "n": 100,
+        "median_ms": 1.776,
+        "iqr_ms": 0.008,
+        "p95_ms": 1.791,
+        "mean_ms": 1.777,
+        "min_ms": 1.767
+      },
+      "telemetry": {
+        "telemetry_backend": "pynvml",
+        "n_samples": 2,
+        "avg_clk_gr_mhz": 1410.0,
+        "median_clk_gr_mhz": 1410.0,
+        "clk_gr_max_dev_mhz": 0.0,
+        "avg_clk_mem_mhz": 1215.0,
+        "mclk_stable": true,
+        "avg_power_w": 218.28,
+        "max_power_w": 317.62,
+        "avg_temp_c": 47.5,
+        "max_temp_c": 50.0,
+        "peak_mem_mib": 1508.6,
+        "throttle_sw_power_cap": false,
+        "throttle_hw_thermal": false,
+        "throttle_sw_thermal": false,
+        "throttle_hw_slowdown": false,
+        "isothermal_valid": true
+      }
+    }
+  },
+  "results_4k_s05": {
+    "4.15_lite": {
+      "status": "ok",
+      "init_s": 0.0358,
+      "seq_gpu": {
+        "n": 50,
+        "median_ms": 2.571,
+        "iqr_ms": 0.01,
+        "p95_ms": 2.6,
+        "mean_ms": 2.575,
+        "min_ms": 2.56
+      },
+      "synth_gpu": {
+        "n": 50,
+        "median_ms": 2.025,
+        "iqr_ms": 0.004,
+        "p95_ms": 2.043,
+        "mean_ms": 2.027,
+        "min_ms": 2.02
+      },
+      "telemetry": {
+        "telemetry_backend": "pynvml",
+        "n_samples": 1,
+        "avg_clk_gr_mhz": 1410.0,
+        "median_clk_gr_mhz": 1410.0,
+        "clk_gr_max_dev_mhz": 0.0,
+        "avg_clk_mem_mhz": 1215.0,
+        "mclk_stable": true,
+        "avg_power_w": 342.87,
+        "max_power_w": 342.87,
+        "avg_temp_c": 44.0,
+        "max_temp_c": 44.0,
+        "peak_mem_mib": 2102.6,
+        "throttle_sw_power_cap": false,
+        "throttle_hw_thermal": false,
+        "throttle_sw_thermal": false,
+        "throttle_hw_slowdown": false,
+        "isothermal_valid": true
+      }
+    },
+    "4.18": {
+      "status": "ok",
+      "init_s": 0.0567,
+      "seq_gpu": {
+        "n": 50,
+        "median_ms": 3.951,
+        "iqr_ms": 0.009,
+        "p95_ms": 3.971,
+        "mean_ms": 3.954,
+        "min_ms": 3.936
+      },
+      "synth_gpu": {
+        "n": 50,
+        "median_ms": 2.87,
+        "iqr_ms": 0.006,
+        "p95_ms": 2.883,
+        "mean_ms": 2.872,
+        "min_ms": 2.863
+      },
+      "telemetry": {
+        "telemetry_backend": "pynvml",
+        "n_samples": 1,
+        "avg_clk_gr_mhz": 1410.0,
+        "median_clk_gr_mhz": 1410.0,
+        "clk_gr_max_dev_mhz": 0.0,
+        "avg_clk_mem_mhz": 1215.0,
+        "mclk_stable": true,
+        "avg_power_w": 222.34,
+        "max_power_w": 222.34,
+        "avg_temp_c": 48.0,
+        "max_temp_c": 48.0,
+        "peak_mem_mib": 2220.6,
+        "throttle_sw_power_cap": false,
+        "throttle_hw_thermal": false,
+        "throttle_sw_thermal": false,
+        "throttle_hw_slowdown": false,
+        "isothermal_valid": true
+      }
+    },
+    "4.22_lite": {
+      "status": "ok",
+      "init_s": 0.0595,
+      "seq_gpu": {
+        "n": 50,
+        "median_ms": 2.694,
+        "iqr_ms": 0.005,
+        "p95_ms": 2.714,
+        "mean_ms": 2.698,
+        "min_ms": 2.687
+      },
+      "synth_gpu": {
+        "n": 50,
+        "median_ms": 2.151,
+        "iqr_ms": 0.006,
+        "p95_ms": 2.166,
+        "mean_ms": 2.152,
+        "min_ms": 2.144
+      },
+      "telemetry": {
+        "telemetry_backend": "pynvml",
+        "n_samples": 1,
+        "avg_clk_gr_mhz": 1410.0,
+        "median_clk_gr_mhz": 1410.0,
+        "clk_gr_max_dev_mhz": 0.0,
+        "avg_clk_mem_mhz": 1215.0,
+        "mclk_stable": true,
+        "avg_power_w": 321.17,
+        "max_power_w": 321.17,
+        "avg_temp_c": 44.0,
+        "max_temp_c": 44.0,
+        "peak_mem_mib": 2136.6,
+        "throttle_sw_power_cap": false,
+        "throttle_hw_thermal": false,
+        "throttle_sw_thermal": false,
+        "throttle_hw_slowdown": false,
+        "isothermal_valid": true
+      }
+    },
+    "4.25": {
+      "status": "ok",
+      "init_s": 0.0615,
+      "seq_gpu": {
+        "n": 50,
+        "median_ms": 2.786,
+        "iqr_ms": 0.005,
+        "p95_ms": 2.8,
+        "mean_ms": 2.788,
+        "min_ms": 2.778
+      },
+      "synth_gpu": {
+        "n": 50,
+        "median_ms": 2.239,
+        "iqr_ms": 0.009,
+        "p95_ms": 2.256,
+        "mean_ms": 2.24,
+        "min_ms": 2.226
+      },
+      "telemetry": {
+        "telemetry_backend": "pynvml",
+        "n_samples": 1,
+        "avg_clk_gr_mhz": 1410.0,
+        "median_clk_gr_mhz": 1410.0,
+        "clk_gr_max_dev_mhz": 0.0,
+        "avg_clk_mem_mhz": 1215.0,
+        "mclk_stable": true,
+        "avg_power_w": 101.89,
+        "max_power_w": 101.89,
+        "avg_temp_c": 47.0,
+        "max_temp_c": 47.0,
+        "peak_mem_mib": 2128.6,
+        "throttle_sw_power_cap": false,
+        "throttle_hw_thermal": false,
+        "throttle_sw_thermal": false,
+        "throttle_hw_slowdown": false,
+        "isothermal_valid": true
+      }
+    },
+    "4.25_heavy": {
+      "status": "ok",
+      "init_s": 0.1871,
+      "seq_gpu": {
+        "n": 50,
+        "median_ms": 4.079,
+        "iqr_ms": 0.009,
+        "p95_ms": 4.097,
+        "mean_ms": 4.083,
+        "min_ms": 4.062
+      },
+      "synth_gpu": {
+        "n": 50,
+        "median_ms": 3.568,
+        "iqr_ms": 0.012,
+        "p95_ms": 3.59,
+        "mean_ms": 3.569,
+        "min_ms": 3.549
+      },
+      "telemetry": {
+        "telemetry_backend": "pynvml",
+        "n_samples": 1,
+        "avg_clk_gr_mhz": 1410.0,
+        "median_clk_gr_mhz": 1410.0,
+        "clk_gr_max_dev_mhz": 0.0,
+        "avg_clk_mem_mhz": 1215.0,
+        "mclk_stable": true,
+        "avg_power_w": 137.85,
+        "max_power_w": 137.85,
+        "avg_temp_c": 48.0,
+        "max_temp_c": 48.0,
+        "peak_mem_mib": 2174.6,
+        "throttle_sw_power_cap": false,
+        "throttle_hw_thermal": false,
+        "throttle_sw_thermal": false,
+        "throttle_hw_slowdown": false,
+        "isothermal_valid": true
+      }
+    },
+    "4.26": {
+      "status": "ok",
+      "init_s": 0.0615,
+      "seq_gpu": {
+        "n": 50,
+        "median_ms": 2.778,
+        "iqr_ms": 0.009,
+        "p95_ms": 2.798,
+        "mean_ms": 2.781,
+        "min_ms": 2.766
+      },
+      "synth_gpu": {
+        "n": 50,
+        "median_ms": 2.232,
+        "iqr_ms": 0.01,
+        "p95_ms": 2.253,
+        "mean_ms": 2.234,
+        "min_ms": 2.217
+      },
+      "telemetry": {
+        "telemetry_backend": "pynvml",
+        "n_samples": 1,
+        "avg_clk_gr_mhz": 1410.0,
+        "median_clk_gr_mhz": 1410.0,
+        "clk_gr_max_dev_mhz": 0.0,
+        "avg_clk_mem_mhz": 1215.0,
+        "mclk_stable": true,
+        "avg_power_w": 96.86,
+        "max_power_w": 96.86,
+        "avg_temp_c": 47.0,
+        "max_temp_c": 47.0,
+        "peak_mem_mib": 2128.6,
+        "throttle_sw_power_cap": false,
+        "throttle_hw_thermal": false,
+        "throttle_sw_thermal": false,
+        "throttle_hw_slowdown": false,
+        "isothermal_valid": true
+      }
+    },
+    "4.26_int8": {
+      "status": "ok",
+      "init_s": 0.2414,
+      "seq_gpu": {
+        "n": 50,
+        "median_ms": 2.765,
+        "iqr_ms": 0.012,
+        "p95_ms": 2.788,
+        "mean_ms": 2.766,
+        "min_ms": 2.747
+      },
+      "synth_gpu": {
+        "n": 50,
+        "median_ms": 2.21,
+        "iqr_ms": 0.007,
+        "p95_ms": 2.226,
+        "mean_ms": 2.213,
+        "min_ms": 2.204
+      },
+      "telemetry": {
+        "telemetry_backend": "pynvml",
+        "n_samples": 1,
+        "avg_clk_gr_mhz": 1410.0,
+        "median_clk_gr_mhz": 1410.0,
+        "clk_gr_max_dev_mhz": 0.0,
+        "avg_clk_mem_mhz": 1215.0,
+        "mclk_stable": true,
+        "avg_power_w": 69.27,
+        "max_power_w": 69.27,
+        "avg_temp_c": 44.0,
+        "max_temp_c": 44.0,
+        "peak_mem_mib": 2130.6,
+        "throttle_sw_power_cap": false,
+        "throttle_hw_thermal": false,
+        "throttle_sw_thermal": false,
+        "throttle_hw_slowdown": false,
+        "isothermal_valid": true
+      }
+    },
+    "4.26_heavy": {
+      "status": "ok",
+      "init_s": 0.0648,
+      "seq_gpu": {
+        "n": 50,
+        "median_ms": 4.034,
+        "iqr_ms": 0.018,
+        "p95_ms": 4.063,
+        "mean_ms": 4.038,
+        "min_ms": 4.018
+      },
+      "synth_gpu": {
+        "n": 50,
+        "median_ms": 3.348,
+        "iqr_ms": 0.012,
+        "p95_ms": 3.371,
+        "mean_ms": 3.351,
+        "min_ms": 3.333
+      },
+      "telemetry": {
+        "telemetry_backend": "pynvml",
+        "n_samples": 1,
+        "avg_clk_gr_mhz": 1410.0,
+        "median_clk_gr_mhz": 1410.0,
+        "clk_gr_max_dev_mhz": 0.0,
+        "avg_clk_mem_mhz": 1215.0,
+        "mclk_stable": true,
+        "avg_power_w": 307.7,
+        "max_power_w": 307.7,
+        "avg_temp_c": 49.0,
+        "max_temp_c": 49.0,
+        "peak_mem_mib": 2482.6,
+        "throttle_sw_power_cap": false,
+        "throttle_hw_thermal": false,
+        "throttle_sw_thermal": false,
+        "throttle_hw_slowdown": false,
+        "isothermal_valid": true
+      }
+    }
+  }
+}

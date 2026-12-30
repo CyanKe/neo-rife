@@ -1,0 +1,224 @@
+{
+  "torch_version": "2.3.1",
+  "cuda_version": "11.8",
+  "roofline_torch": {
+    "gemm_fp16_4096_ms": 7.1599,
+    "gemm_fp16_4096_tflops": 19.2,
+    "gemm_fp16_8192_ms": 42.0017,
+    "gemm_fp16_8192_tflops": 26.18,
+    "d2d_256mib_ms": 2.3872,
+    "d2d_bw_gbps": 224.9
+  },
+  "models": {
+    "4.15_lite": {
+      "status": "ok",
+      "seq_gpu": {
+        "n": 25,
+        "median_ms": 62.535,
+        "iqr_ms": 0.131,
+        "p95_ms": 63.138,
+        "mean_ms": 62.636,
+        "min_ms": 62.391
+      },
+      "telemetry": {
+        "telemetry_backend": "nvidia-smi",
+        "n_samples": 10,
+        "avg_clk_gr_mhz": 1905.0,
+        "median_clk_gr_mhz": 1905.0,
+        "clk_gr_max_dev_mhz": 0.0,
+        "avg_clk_mem_mhz": 5409.0,
+        "mclk_stable": true,
+        "avg_power_w": 92.68,
+        "max_power_w": 93.86,
+        "avg_temp_c": 54.3,
+        "max_temp_c": 55.0,
+        "peak_mem_mib": 1604.0,
+        "throttle_sw_power_cap": false,
+        "throttle_hw_thermal": false,
+        "throttle_sw_thermal": false,
+        "throttle_hw_slowdown": false,
+        "isothermal_valid": true
+      }
+    },
+    "4.18": {
+      "status": "ok",
+      "seq_gpu": {
+        "n": 25,
+        "median_ms": 84.798,
+        "iqr_ms": 0.103,
+        "p95_ms": 85.923,
+        "mean_ms": 84.934,
+        "min_ms": 84.705
+      },
+      "telemetry": {
+        "telemetry_backend": "nvidia-smi",
+        "n_samples": 15,
+        "avg_clk_gr_mhz": 1905.0,
+        "median_clk_gr_mhz": 1905.0,
+        "clk_gr_max_dev_mhz": 0.0,
+        "avg_clk_mem_mhz": 5409.0,
+        "mclk_stable": true,
+        "avg_power_w": 94.79,
+        "max_power_w": 96.02,
+        "avg_temp_c": 55.8,
+        "max_temp_c": 56.0,
+        "peak_mem_mib": 1856.0,
+        "throttle_sw_power_cap": false,
+        "throttle_hw_thermal": false,
+        "throttle_sw_thermal": false,
+        "throttle_hw_slowdown": false,
+        "isothermal_valid": true
+      }
+    },
+    "4.22_lite": {
+      "status": "ok",
+      "seq_gpu": {
+        "n": 25,
+        "median_ms": 64.435,
+        "iqr_ms": 0.084,
+        "p95_ms": 64.73,
+        "mean_ms": 64.48,
+        "min_ms": 64.314
+      },
+      "telemetry": {
+        "telemetry_backend": "nvidia-smi",
+        "n_samples": 11,
+        "avg_clk_gr_mhz": 1905.0,
+        "median_clk_gr_mhz": 1905.0,
+        "clk_gr_max_dev_mhz": 0.0,
+        "avg_clk_mem_mhz": 5409.0,
+        "mclk_stable": true,
+        "avg_power_w": 94.86,
+        "max_power_w": 95.98,
+        "avg_temp_c": 57.0,
+        "max_temp_c": 57.0,
+        "peak_mem_mib": 1666.0,
+        "throttle_sw_power_cap": false,
+        "throttle_hw_thermal": false,
+        "throttle_sw_thermal": false,
+        "throttle_hw_slowdown": false,
+        "isothermal_valid": true
+      }
+    },
+    "4.25": {
+      "status": "ok",
+      "seq_gpu": {
+        "n": 25,
+        "median_ms": 71.796,
+        "iqr_ms": 0.191,
+        "p95_ms": 72.684,
+        "mean_ms": 71.902,
+        "min_ms": 71.674
+      },
+      "telemetry": {
+        "telemetry_backend": "nvidia-smi",
+        "n_samples": 12,
+        "avg_clk_gr_mhz": 1905.0,
+        "median_clk_gr_mhz": 1905.0,
+        "clk_gr_max_dev_mhz": 0.0,
+        "avg_clk_mem_mhz": 5409.0,
+        "mclk_stable": true,
+        "avg_power_w": 94.35,
+        "max_power_w": 95.23,
+        "avg_temp_c": 58.0,
+        "max_temp_c": 58.0,
+        "peak_mem_mib": 1584.0,
+        "throttle_sw_power_cap": false,
+        "throttle_hw_thermal": false,
+        "throttle_sw_thermal": false,
+        "throttle_hw_slowdown": false,
+        "isothermal_valid": true
+      }
+    },
+    "4.25_heavy": {
+      "status": "ok",
+      "seq_gpu": {
+        "n": 25,
+        "median_ms": 91.869,
+        "iqr_ms": 0.109,
+        "p95_ms": 92.932,
+        "mean_ms": 91.988,
+        "min_ms": 91.714
+      },
+      "telemetry": {
+        "telemetry_backend": "nvidia-smi",
+        "n_samples": 16,
+        "avg_clk_gr_mhz": 1905.0,
+        "median_clk_gr_mhz": 1905.0,
+        "clk_gr_max_dev_mhz": 0.0,
+        "avg_clk_mem_mhz": 5409.0,
+        "mclk_stable": true,
+        "avg_power_w": 97.43,
+        "max_power_w": 98.52,
+        "avg_temp_c": 59.1,
+        "max_temp_c": 60.0,
+        "peak_mem_mib": 1716.0,
+        "throttle_sw_power_cap": false,
+        "throttle_hw_thermal": false,
+        "throttle_sw_thermal": false,
+        "throttle_hw_slowdown": false,
+        "isothermal_valid": true
+      }
+    },
+    "4.26": {
+      "status": "ok",
+      "seq_gpu": {
+        "n": 25,
+        "median_ms": 71.839,
+        "iqr_ms": 0.127,
+        "p95_ms": 72.495,
+        "mean_ms": 71.905,
+        "min_ms": 71.732
+      },
+      "telemetry": {
+        "telemetry_backend": "nvidia-smi",
+        "n_samples": 12,
+        "avg_clk_gr_mhz": 1905.0,
+        "median_clk_gr_mhz": 1905.0,
+        "clk_gr_max_dev_mhz": 0.0,
+        "avg_clk_mem_mhz": 5409.0,
+        "mclk_stable": true,
+        "avg_power_w": 95.57,
+        "max_power_w": 96.89,
+        "avg_temp_c": 60.0,
+        "max_temp_c": 60.0,
+        "peak_mem_mib": 1618.0,
+        "throttle_sw_power_cap": false,
+        "throttle_hw_thermal": false,
+        "throttle_sw_thermal": false,
+        "throttle_hw_slowdown": false,
+        "isothermal_valid": true
+      }
+    },
+    "4.26_heavy": {
+      "status": "ok",
+      "seq_gpu": {
+        "n": 25,
+        "median_ms": 111.299,
+        "iqr_ms": 0.216,
+        "p95_ms": 113.347,
+        "mean_ms": 111.7,
+        "min_ms": 111.041
+      },
+      "telemetry": {
+        "telemetry_backend": "nvidia-smi",
+        "n_samples": 21,
+        "avg_clk_gr_mhz": 1905.0,
+        "median_clk_gr_mhz": 1905.0,
+        "clk_gr_max_dev_mhz": 0.0,
+        "avg_clk_mem_mhz": 5409.0,
+        "mclk_stable": true,
+        "avg_power_w": 96.17,
+        "max_power_w": 96.83,
+        "avg_temp_c": 61.0,
+        "max_temp_c": 61.0,
+        "peak_mem_mib": 2322.0,
+        "throttle_sw_power_cap": false,
+        "throttle_hw_thermal": false,
+        "throttle_sw_thermal": false,
+        "throttle_hw_slowdown": false,
+        "isothermal_valid": true
+      }
+    }
+  }
+}

@@ -1,0 +1,350 @@
+{
+  "schema": 1,
+  "protocol": "v051_mip2_quality_spotcheck",
+  "git_head": "2f8e916",
+  "package": "neon_rife 0.5.1",
+  "hardware": "5070ti",
+  "measured_at": "2026-12-30T12:16:42.648156+00:00",
+  "software": {
+    "python": "3.12.9",
+    "platform": "Windows-11-10.0.26300-SP0",
+    "neo_rife": "0.5.1",
+    "ffmpeg": "ffmpeg version 9.1-full_build-www.gyan.dev Copyright (c) 2000-2026 the FFmpeg developers"
+  },
+  "live_action": {
+    "status": "ok",
+    "width": 1920,
+    "height": 1080,
+    "vmaf_model": "vmaf_v1.0.16_3d0h.json",
+    "vmaf_model_rule": "max(W,H)=1920 (<2200), fps=30 (<45)",
+    "models": {
+      "4.15_lite": {
+        "f16_mip1": {
+          "status": "ok",
+          "pairs": 449,
+          "vmaf": 69.741,
+          "psnr_db": 28.5478,
+          "ssim": 0.912714,
+          "wall_s": 19.22
+        },
+        "f16_mip0": {
+          "status": "ok",
+          "pairs": 449,
+          "vmaf": 69.6948,
+          "psnr_db": 28.5429,
+          "ssim": 0.912582,
+          "wall_s": 18.89
+        },
+        "f32_mip1": {
+          "status": "ok",
+          "pairs": 449,
+          "vmaf": 69.7406,
+          "psnr_db": 28.548,
+          "ssim": 0.912716,
+          "wall_s": 19.22
+        },
+        "delta_mip1_minus_mip0": {
+          "vmaf": 0.0462,
+          "psnr_db": 0.0049,
+          "ssim": 0.000132
+        },
+        "delta_f16_minus_f32_mip1": {
+          "vmaf": 0.0004,
+          "psnr_db": -0.0002,
+          "ssim": -2e-06
+        }
+      },
+      "4.25": {
+        "f16_mip1": {
+          "status": "ok",
+          "pairs": 449,
+          "vmaf": 68.7004,
+          "psnr_db": 28.4094,
+          "ssim": 0.908291,
+          "wall_s": 19.16
+        },
+        "f16_mip0": {
+          "status": "ok",
+          "pairs": 449,
+          "vmaf": 68.6636,
+          "psnr_db": 28.4071,
+          "ssim": 0.908272,
+          "wall_s": 19.13
+        },
+        "f32_mip1": {
+          "status": "ok",
+          "pairs": 449,
+          "vmaf": 68.701,
+          "psnr_db": 28.4094,
+          "ssim": 0.90829,
+          "wall_s": 19.35
+        },
+        "delta_mip1_minus_mip0": {
+          "vmaf": 0.0368,
+          "psnr_db": 0.0023,
+          "ssim": 1.9e-05
+        },
+        "delta_f16_minus_f32_mip1": {
+          "vmaf": -0.0006,
+          "psnr_db": 0.0,
+          "ssim": 1e-06
+        }
+      },
+      "4.26": {
+        "f16_mip1": {
+          "status": "ok",
+          "pairs": 449,
+          "vmaf": 69.0536,
+          "psnr_db": 28.4927,
+          "ssim": 0.909538,
+          "wall_s": 18.95
+        },
+        "f16_mip0": {
+          "status": "ok",
+          "pairs": 449,
+          "vmaf": 69.0163,
+          "psnr_db": 28.4871,
+          "ssim": 0.909437,
+          "wall_s": 18.94
+        },
+        "f32_mip1": {
+          "status": "ok",
+          "pairs": 449,
+          "vmaf": 69.055,
+          "psnr_db": 28.4928,
+          "ssim": 0.909544,
+          "wall_s": 19.2
+        },
+        "delta_mip1_minus_mip0": {
+          "vmaf": 0.0373,
+          "psnr_db": 0.0056,
+          "ssim": 0.000101
+        },
+        "delta_f16_minus_f32_mip1": {
+          "vmaf": -0.0014,
+          "psnr_db": -0.0001,
+          "ssim": -6e-06
+        }
+      },
+      "4.26_heavy": {
+        "f16_mip1": {
+          "status": "ok",
+          "pairs": 449,
+          "vmaf": 69.3251,
+          "psnr_db": 28.5762,
+          "ssim": 0.909615,
+          "wall_s": 19.37
+        },
+        "f16_mip0": {
+          "status": "ok",
+          "pairs": 449,
+          "vmaf": 69.2887,
+          "psnr_db": 28.5722,
+          "ssim": 0.909602,
+          "wall_s": 19.61
+        },
+        "f32_mip1": {
+          "status": "ok",
+          "pairs": 449,
+          "vmaf": 69.3254,
+          "psnr_db": 28.5762,
+          "ssim": 0.909615,
+          "wall_s": 20.01
+        },
+        "delta_mip1_minus_mip0": {
+          "vmaf": 0.0364,
+          "psnr_db": 0.004,
+          "ssim": 1.3e-05
+        },
+        "delta_f16_minus_f32_mip1": {
+          "vmaf": -0.0003,
+          "psnr_db": 0.0,
+          "ssim": 0.0
+        }
+      }
+    }
+  },
+  "davis90": {
+    "status": "ok",
+    "scenes_selected": 15,
+    "scenes_total_available": 90,
+    "scene_names": [
+      "bear",
+      "breakdance",
+      "car-turn",
+      "dancing",
+      "drift-chicane",
+      "goat",
+      "judo",
+      "lady-running",
+      "mallard-fly",
+      "night-race",
+      "rallye",
+      "scooter-gray",
+      "stunt",
+      "tuk-tuk",
+      "shooting"
+    ],
+    "vmaf_enabled": true,
+    "vmaf_model": "vmaf_v1.0.16_3d0h.json",
+    "vmaf_model_rule": "max(W,H)=854 (<2200), fps=30 (<45)",
+    "models": {
+      "4.15_lite": {
+        "f16_mip1": {
+          "status": "ok",
+          "scenes": 15,
+          "pairs": 467,
+          "vmaf": 63.8693,
+          "psnr_db": 27.3253,
+          "ssim": 0.826075,
+          "wall_s": 17.62
+        },
+        "f16_mip0": {
+          "status": "ok",
+          "scenes": 15,
+          "pairs": 467,
+          "vmaf": 63.8607,
+          "psnr_db": 27.3236,
+          "ssim": 0.826113,
+          "wall_s": 16.82
+        },
+        "f32_mip1": {
+          "status": "ok",
+          "scenes": 15,
+          "pairs": 467,
+          "vmaf": 63.8693,
+          "psnr_db": 27.3253,
+          "ssim": 0.826075,
+          "wall_s": 17.04
+        },
+        "delta_mip1_minus_mip0": {
+          "vmaf": 0.0086,
+          "psnr_db": 0.0017,
+          "ssim": -3.8e-05
+        },
+        "delta_f16_minus_f32_mip1": {
+          "vmaf": 0.0,
+          "psnr_db": 0.0,
+          "ssim": 0.0
+        }
+      },
+      "4.25": {
+        "f16_mip1": {
+          "status": "ok",
+          "scenes": 15,
+          "pairs": 467,
+          "vmaf": 62.2215,
+          "psnr_db": 26.7835,
+          "ssim": 0.813843,
+          "wall_s": 16.91
+        },
+        "f16_mip0": {
+          "status": "ok",
+          "scenes": 15,
+          "pairs": 467,
+          "vmaf": 62.2006,
+          "psnr_db": 26.7868,
+          "ssim": 0.813947,
+          "wall_s": 16.97
+        },
+        "f32_mip1": {
+          "status": "ok",
+          "scenes": 15,
+          "pairs": 467,
+          "vmaf": 62.2203,
+          "psnr_db": 26.7834,
+          "ssim": 0.813838,
+          "wall_s": 17.11
+        },
+        "delta_mip1_minus_mip0": {
+          "vmaf": 0.0209,
+          "psnr_db": -0.0033,
+          "ssim": -0.000104
+        },
+        "delta_f16_minus_f32_mip1": {
+          "vmaf": 0.0012,
+          "psnr_db": 0.0001,
+          "ssim": 5e-06
+        }
+      },
+      "4.26": {
+        "f16_mip1": {
+          "status": "ok",
+          "scenes": 15,
+          "pairs": 467,
+          "vmaf": 62.5819,
+          "psnr_db": 26.8364,
+          "ssim": 0.816187,
+          "wall_s": 16.87
+        },
+        "f16_mip0": {
+          "status": "ok",
+          "scenes": 15,
+          "pairs": 467,
+          "vmaf": 62.5433,
+          "psnr_db": 26.8412,
+          "ssim": 0.816318,
+          "wall_s": 16.81
+        },
+        "f32_mip1": {
+          "status": "ok",
+          "scenes": 15,
+          "pairs": 467,
+          "vmaf": 62.5838,
+          "psnr_db": 26.8365,
+          "ssim": 0.816188,
+          "wall_s": 16.53
+        },
+        "delta_mip1_minus_mip0": {
+          "vmaf": 0.0386,
+          "psnr_db": -0.0048,
+          "ssim": -0.000131
+        },
+        "delta_f16_minus_f32_mip1": {
+          "vmaf": -0.0019,
+          "psnr_db": -0.0001,
+          "ssim": -1e-06
+        }
+      },
+      "4.26_heavy": {
+        "f16_mip1": {
+          "status": "ok",
+          "scenes": 15,
+          "pairs": 467,
+          "vmaf": 63.0082,
+          "psnr_db": 26.8935,
+          "ssim": 0.819591,
+          "wall_s": 16.49
+        },
+        "f16_mip0": {
+          "status": "ok",
+          "scenes": 15,
+          "pairs": 467,
+          "vmaf": 63.0104,
+          "psnr_db": 26.9022,
+          "ssim": 0.819754,
+          "wall_s": 16.48
+        },
+        "f32_mip1": {
+          "status": "ok",
+          "scenes": 15,
+          "pairs": 467,
+          "vmaf": 63.0066,
+          "psnr_db": 26.8933,
+          "ssim": 0.81959,
+          "wall_s": 16.34
+        },
+        "delta_mip1_minus_mip0": {
+          "vmaf": -0.0022,
+          "psnr_db": -0.0087,
+          "ssim": -0.000163
+        },
+        "delta_f16_minus_f32_mip1": {
+          "vmaf": 0.0016,
+          "psnr_db": 0.0002,
+          "ssim": 1e-06
+        }
+      }
+    }
+  }
+}
