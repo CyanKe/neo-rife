@@ -1,4 +1,4 @@
-"""Zero-TensorRT, zero-PyTorch universal Tensor Core FP16 + CUDA Graph backend for NeoRIFE.
+"""Zero-TensorRT, zero-PyTorch universal Tensor Core FP16 + CUDA Graph backend for NeonRIFE.
 
 Hardware & precision notes:
   * Runs natively on NVIDIA Turing Tensor-Core GPUs (``sm_75``: GeForce RTX 20
@@ -18,8 +18,8 @@ Hardware & precision notes:
     ``FusedWarpConv0``, and dynamic Split-K for coarse pyramid blocks, while
     preserving exact FP32 warp coordinates, optical-flow accumulation, epilogues,
     Split-K reductions, and final warp/blend.
-  * Pass ``acc_mode="fp32"`` or set ``NEO_RIFE_ACC_MODE=fp32`` for strict FP32 MMA
-    accumulation.
+  * Pass ``acc_mode="fp32"`` or set ``NEON_RIFE_ACC_MODE=fp32`` (legacy
+    ``NEO_RIFE_ACC_MODE=fp32`` also supported) for strict FP32 MMA accumulation.
 """
 
 from __future__ import annotations
@@ -34,6 +34,7 @@ from typing import Any, Sequence
 import numpy as np
 
 from .base import VfiBackend
+from .._env import env_get
 from ._cuda_common import (
     _FMT_NCHW_F32,
     _FMT_NHWC_F32,
@@ -97,9 +98,10 @@ def _sm75_has_tensor_cores(device_name: str) -> bool:
     ``cudaErrorIllegalInstruction`` if an ``mma`` kernel were launched. Only
     TU102/TU104/TU106 Tensor-Core SKUs (RTX 20xx, TITAN RTX, Quadro RTX,
     Tesla/GRID T4/T4G/T10) pass the pre-filter. Override via
-    ``NEO_RIFE_FORCE_SM75_TC=1`` (force enable) or ``0`` (force fallback).
+    ``NEON_RIFE_FORCE_SM75_TC=1`` (or legacy ``NEO_RIFE_FORCE_SM75_TC=1``) to
+    force enable, or ``0`` to force fallback.
     """
-    override = os.environ.get("NEO_RIFE_FORCE_SM75_TC", "").strip().lower()
+    override = env_get("FORCE_SM75_TC", "").strip().lower()
     if override in ("1", "true", "yes", "on"):
         return True
     if override in ("0", "false", "no", "off"):
@@ -110,6 +112,22 @@ def _sm75_has_tensor_cores(device_name: str) -> bool:
     if _SM75_NO_TC_RE.search(name):
         return False
     return bool(_SM75_TC_ALLOW_RE.search(name))
+
+
+_SM75_LOW_TDP_RE = re.compile(r"\bT4G?\b", re.IGNORECASE)
+
+
+def _is_low_tdp_sm75(sm_version: tuple[int, int], device_name: str) -> bool:
+    """Detect 70W slot-powered Turing boards (Tesla T4 / T4G) where short autotune bursts
+    can pick higher-power 4x16 ResConv kernels that throttle clocks in steady state.
+    Higher-TGP Turing GPUs (e.g. 110W RTX 2060 Laptop / RTX 2070-2080 Ti) keep 4x16 enabled.
+    """
+    return sm_version == (7, 5) and bool(_SM75_LOW_TDP_RE.search(device_name or ""))
+
+
+def _use_enc_d2s2_f16(acc_f16: bool, sm_version: tuple[int, int], c_enc: int) -> bool:
+    """On Turing ``sm_75``, narrow ``c_enc <= 4`` encoders run 5-7% faster on FP32 ``enc_d2s2``."""
+    return bool(acc_f16) and not (sm_version == (7, 5) and int(c_enc) <= 4)
 
 
 def _probe_tensor_core_mma(rt, tcmod: _KernelModule) -> tuple[float, float, float, float]:
@@ -129,7 +147,7 @@ def _probe_tensor_core_mma(rt, tcmod: _KernelModule) -> tuple[float, float, floa
 
 def _resolve_acc_mode(acc_mode: str | None = None) -> str:
     """Resolve Tensor Core MMA accumulation mode (``'fp16'`` default on sm_75 TC / sm_80+, or ``'fp32'``)."""
-    raw = os.environ.get("NEO_RIFE_ACC_MODE", "fp16") if acc_mode is None else str(acc_mode)
+    raw = env_get("ACC_MODE", "fp16") if acc_mode is None else str(acc_mode)
     norm = raw.strip().lower()
     if norm in ("", "auto", "fp16", "f16", "1", "true"):
         return "fp16"
@@ -699,7 +717,7 @@ class CudaFusedBackend(VfiBackend):
         ):
             raise FusedUnsupportedError(
                 f"Detected Turing sm_75 GPU without Tensor Cores ({self._dev_info.get('name', 'unknown')!r}); "
-                f"falling back to CudaTrtBackend. Set NEO_RIFE_FORCE_SM75_TC=1 to override."
+                f"falling back to CudaTrtBackend. Set NEON_RIFE_FORCE_SM75_TC=1 to override."
             )
 
         self.weights_path = Path(weights_path).expanduser().resolve()
@@ -717,7 +735,7 @@ class CudaFusedBackend(VfiBackend):
         self._acc_f16 = self._acc_mode == "fp16"
         self._autotune_mode = resolve_autotune_mode(autotune)
         self._use_coarse_mip = (
-            os.environ.get("NEO_RIFE_COARSE_MIP", "1").strip().lower()
+            env_get("COARSE_MIP", "1").strip().lower()
             not in ("0", "false", "no", "off")
         )
         self._cache_dir = cache_dir
@@ -1739,9 +1757,17 @@ class CudaFusedBackend(VfiBackend):
             return
 
         # Check persistent cache first
+        low_tdp_t4 = _is_low_tdp_sm75(self._sm_version, str(self._dev_info.get("name", "")))
         missing: list[tuple[str, str, Any]] = []
         for key, kind, meta in tasks:
             cached = self._tactic_cache.get(key)
+            if cached is not None and low_tdp_t4:
+                if kind == "rcw" and cached == "wide64_4x16":
+                    cached = None
+                elif kind == "rcs" and cached == "f16_4x16":
+                    _lw, hq, wq, _c = meta
+                    if ((wq + 15) // 16) * ((hq + 7) // 8) >= 2 * self._sm_count:
+                        cached = None
             if cached is not None:
                 self._tactics[key] = cached
             else:
@@ -1807,7 +1833,9 @@ class CudaFusedBackend(VfiBackend):
                 if self._acc_f16:
                     names = ["wide32"]
                     if (c % 64) == 0:
-                        names.extend(["wide64_4x16", "wide64_8x16"])
+                        if not low_tdp_t4:
+                            names.append("wide64_4x16")
+                        names.append("wide64_8x16")
                     if (c % 48) == 0:
                         names.append("wide48_8x16")
                     if self._use_cuda_graph_req and self._splitk_ws is not None:
@@ -1856,7 +1884,9 @@ class CudaFusedBackend(VfiBackend):
                             self._k_resconv_48, (_gx, (_h + 3) // 4), (192,),
                             (self._act_b, _lw.w, _lw.b, self._act_a, _h, _w, alpha), s),
                     }
-                    names = _put_default_first(["f16_8x16", "f16_4x16", "f32"], ana_rcs)
+                    allow_4x16_rcs = (not low_tdp_t4) or (gx * ((hq + 7) // 8) < 2 * self._sm_count)
+                    base_rcs = ["f16_8x16", "f16_4x16", "f32"] if allow_4x16_rcs else ["f16_8x16", "f32"]
+                    names = _put_default_first(base_rcs, ana_rcs if allow_4x16_rcs else "f16_8x16")
                 else:  # c == 64
                     cand_map = {
                         "f16_8x16": lambda s, _lw=lw, _h=hq, _w=wq, _gx=gx: self._tcmod.launch(
@@ -1869,7 +1899,9 @@ class CudaFusedBackend(VfiBackend):
                             self._k_resconv_64, (_gx, (_h + 3) // 4), (256,),
                             (self._act_b, _lw.w, _lw.b, self._act_a, _h, _w, alpha), s),
                     }
-                    names = _put_default_first(["f16_8x16", "f16_4x16", "f32"], ana_rcs)
+                    allow_4x16_rcs = (not low_tdp_t4) or (gx * ((hq + 7) // 8) < 2 * self._sm_count)
+                    base_rcs = ["f16_8x16", "f16_4x16", "f32"] if allow_4x16_rcs else ["f16_8x16", "f32"]
+                    names = _put_default_first(base_rcs, ana_rcs if allow_4x16_rcs else "f16_8x16")
                 candidates = [(n, cand_map[n]) for n in names]
             elif kind == "s2":
                 lw, in_b, out_b, ih, iw, cin, cout = meta
@@ -1960,9 +1992,10 @@ class CudaFusedBackend(VfiBackend):
             cur = self._act_a
 
         # 2) cnn3 + D2S(2) -> direct packed feat_pa (/ feat_pb) + optional 1/2 mipmap feat_half
+        enc_f16 = _use_enc_d2s2_f16(self._acc_f16, self._sm_version, ew.c_enc)
         gx3 = (wh + 15) // 16
-        gy3 = (hh + 7) // 8 if self._acc_f16 else (hh + 3) // 4
-        fn_enc3 = self._k_enc_d2s2_f16 if self._acc_f16 else self._k_enc_d2s2
+        gy3 = (hh + 7) // 8 if enc_f16 else (hh + 3) // 4
+        fn_enc3 = self._k_enc_d2s2_f16 if enc_f16 else self._k_enc_d2s2
         fh_pa_ptr = np.uint64(0 if (not self._use_coarse_mip or feat_half_pa is None) else feat_half_pa.ptr)
         if ew.c_enc == 16:
             assert feat_pb is not None

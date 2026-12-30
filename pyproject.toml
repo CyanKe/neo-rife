@@ -3,9 +3,9 @@ requires = ["setuptools>=68.0", "wheel"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "neo-rife"
-version = "0.2.0"
-description = "Zero-PyTorch, Zero-CuPy RIFE video frame interpolation engine (NVIDIA TensorRT FP16 + CUDA Graph & Apple Silicon native Metal/MPSGraph; Python SDK, CLI, and ComfyUI custom node)."
+name = "neon-rife"
+version = "0.5.1"
+description = "Clean-room, zero-PyTorch, zero-TensorRT, zero-CuPy universal RIFE 4.x video frame interpolation engine (NVIDIA sm_75..sm_120 fused Tensor Core CUDA + CUDA Graph & Apple Silicon native Metal/MPSGraph; Python SDK, CLI, and ComfyUI custom node)."
 readme = "README.md"
 license = "MIT"
 requires-python = ">=3.10"
@@ -14,11 +14,13 @@ authors = [
 ]
 keywords = [
     "rife",
+    "neon-rife",
     "video-frame-interpolation",
     "vfi",
-    "tensorrt",
     "cuda",
+    "tensor-core",
     "cuda-graph",
+    "metal",
     "comfyui",
     "fp16",
 ]
@@ -38,37 +40,44 @@ classifiers = [
 ]
 dependencies = [
     "numpy>=1.24",
-    "onnx>=1.14",
 ]
 
 [project.optional-dependencies]
 cuda = [
     "cuda-python>=12.4",
+]
+trt = [
+    "cuda-python>=12.4",
     "tensorrt>=10.0",
+    "onnx>=1.14",
 ]
 cuda-bindings = [
     "cuda-python>=12.4",
     "tensorrt_bindings>=10.0",
+    "onnx>=1.14",
 ]
 all = [
     "cuda-python>=12.4",
     "tensorrt>=10.0",
+    "onnx>=1.14",
 ]
 dev = [
+    "onnx>=1.14",
     "onnxruntime>=1.16",
 ]
 
 [project.scripts]
-neo-rife = "neo_rife.cli:main"
+neon-rife = "neon_rife.cli:main"
+neo-rife = "neon_rife.cli:main"
 
 [project.urls]
-Homepage = "https://github.com/CyanKe/neo-rife"
-Repository = "https://github.com/CyanKe/neo-rife"
-Issues = "https://github.com/CyanKe/neo-rife/issues"
+Homepage = "https://github.com/CyanKe/neon-rife"
+Repository = "https://github.com/CyanKe/neon-rife"
+Issues = "https://github.com/CyanKe/neon-rife/issues"
 
 [tool.setuptools]
-packages = ["neo_rife", "neo_rife.backends", "neo_rife.kernels"]
+packages = ["neon_rife", "neon_rife.backends", "neon_rife.kernels", "neo_rife"]
 include-package-data = true
 
 [tool.setuptools.package-data]
-"neo_rife.kernels" = ["*.fatbin", "*.cu", "*.dylib", "*.mm"]
+"neon_rife.kernels" = ["*.fatbin", "*.cu", "*.dylib", "*.mm"]

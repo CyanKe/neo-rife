@@ -1,4 +1,4 @@
-"""GPU integration tests for NeoRIFE (TensorRT FP16 + CUDA Graph + CLI + ComfyUI node)."""
+"""GPU integration tests for NeonRIFE (zero-TRT fused CUDA / TensorRT + CUDA Graph + CLI + ComfyUI node)."""
 
 from __future__ import annotations
 
@@ -17,14 +17,14 @@ REPO_ROOT = Path(__file__).resolve().parents[1]
 if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
 
-from neo_rife import NeoRife
-from neo_rife.comfy_nodes import NeoRifeVFI
+from neon_rife import NeonRife
+from neon_rife.comfy_nodes import NeonRifeVFI
 
 _DEFAULT_CACHE_ROOT = REPO_ROOT / ".neo_rife_cache"
 
 
 def _resolve_dir(env_key: str, repo_rel: Path, fallback: Path) -> Path:
-    env = os.environ.get(env_key)
+    env = os.environ.get(f"NEON_RIFE_{env_key}") or os.environ.get(f"NEO_RIFE_{env_key}")
     if env:
         return Path(env)
     if repo_rel.exists():
@@ -33,22 +33,24 @@ def _resolve_dir(env_key: str, repo_rel: Path, fallback: Path) -> Path:
 
 
 WEIGHTS_DIR = _resolve_dir(
-    "NEO_RIFE_TEST_WEIGHTS_DIR",
+    "TEST_WEIGHTS_DIR",
     REPO_ROOT / "weights",
-    Path.home() / ".cache" / "neo_rife" / "test_weights",
+    Path.home() / ".cache" / "neon_rife" / "test_weights",
 )
 ONNX_DIR = _resolve_dir(
-    "NEO_RIFE_TEST_ONNX_DIR",
+    "TEST_ONNX_DIR",
     REPO_ROOT / "weights",
-    Path.home() / ".cache" / "neo_rife" / "test_onnx",
+    Path.home() / ".cache" / "neon_rife" / "test_onnx",
 )
 TEST_CLIP = _resolve_dir(
-    "NEO_RIFE_TEST_CLIP",
+    "TEST_CLIP",
     REPO_ROOT / "test_data" / "clips" / "vivian_1080p30_120f.mp4",
-    Path.home() / ".cache" / "neo_rife" / "test_clips" / "sample_1080p.mp4",
+    Path.home() / ".cache" / "neon_rife" / "test_clips" / "sample_1080p.mp4",
 )
 CACHE_DIR = Path(
-    os.environ.get("NEO_RIFE_TEST_CACHE_DIR", str(_DEFAULT_CACHE_ROOT / "test_engines"))
+    os.environ.get("NEON_RIFE_TEST_CACHE_DIR")
+    or os.environ.get("NEO_RIFE_TEST_CACHE_DIR")
+    or str(_DEFAULT_CACHE_ROOT / "test_engines")
 )
 
 
@@ -106,8 +108,8 @@ class TestGpuIntegration(unittest.TestCase):
         f0_nchw = np.ascontiguousarray(f0_nhwc.transpose(2, 0, 1))
         f1_nchw = np.ascontiguousarray(f1_nhwc.transpose(2, 0, 1))
 
-        with NeoRife(pth_path, scale="1.0", cache_dir=CACHE_DIR) as r_pth, \
-             NeoRife(onnx_path, scale="1.0", cache_dir=CACHE_DIR) as r_onnx:
+        with NeonRife(pth_path, scale="1.0", cache_dir=CACHE_DIR) as r_pth, \
+             NeonRife(onnx_path, scale="1.0", cache_dir=CACHE_DIR) as r_onnx:
             # Unpadded 1080p NHWC
             out_pth_nhwc = r_pth.interpolate_pair(f0_nhwc, f1_nhwc, 0.5)
             out_onnx_nhwc = r_onnx.interpolate_pair(f0_nhwc, f1_nhwc, 0.5)
@@ -141,7 +143,7 @@ class TestGpuIntegration(unittest.TestCase):
         if not pth426.is_file():
             self.skipTest("rife426.pth not found")
 
-        with NeoRife(pth426, scale="1.0", cache_dir=CACHE_DIR) as rife:
+        with NeonRife(pth426, scale="1.0", cache_dir=CACHE_DIR) as rife:
             self.assertEqual(rife.spec.n_blocks, 5)
             self.assertEqual(rife.spec.modulo, 64)
 
@@ -260,9 +262,9 @@ class TestGpuIntegration(unittest.TestCase):
         f0, f1 = _make_moving_pair_nhwc(480, 832)
         hard_cut = np.full_like(f0, 0.95)
         batch = np.stack([f0, f1, hard_cut], axis=0)
-        node = NeoRifeVFI()
-        old_env = os.environ.get("NEO_RIFE_CACHE_DIR")
-        os.environ["NEO_RIFE_CACHE_DIR"] = str(CACHE_DIR)
+        node = NeonRifeVFI()
+        old_env = os.environ.get("NEON_RIFE_CACHE_DIR")
+        os.environ["NEON_RIFE_CACHE_DIR"] = str(CACHE_DIR)
         try:
             (out,) = node.interpolate(
                 batch,
@@ -274,9 +276,9 @@ class TestGpuIntegration(unittest.TestCase):
             )
         finally:
             if old_env is None:
-                os.environ.pop("NEO_RIFE_CACHE_DIR", None)
+                os.environ.pop("NEON_RIFE_CACHE_DIR", None)
             else:
-                os.environ["NEO_RIFE_CACHE_DIR"] = old_env
+                os.environ["NEON_RIFE_CACHE_DIR"] = old_env
         self.assertEqual(out.shape, (5, 480, 832, 3))
         # Exact original frames preserved
         np.testing.assert_array_equal(out[0], f0)
@@ -285,8 +287,8 @@ class TestGpuIntegration(unittest.TestCase):
         # Hard scene cut between f1 and hard_cut must freeze f1 instead of morphing
         np.testing.assert_array_equal(out[3], f1)
 
-        # Also verify NeoRife.interpolate_sequence and spatially varying t_map parity
-        with NeoRife(pth_path, scale="1.0", cache_dir=CACHE_DIR) as rife:
+        # Also verify NeonRife.interpolate_sequence and spatially varying t_map parity
+        with NeonRife(pth_path, scale="1.0", cache_dir=CACHE_DIR) as rife:
             seq_out = list(
                 rife.interpolate_sequence(
                     [f0, f1, hard_cut],
@@ -316,7 +318,7 @@ class TestGpuIntegration(unittest.TestCase):
             cmd = [
                 sys.executable,
                 "-m",
-                "neo_rife.cli",
+                "neon_rife.cli",
                 "-i", str(TEST_CLIP),
                 "-o", str(out_mp4),
                 "-m", str(pth_path),
@@ -348,9 +350,9 @@ class TestGpuIntegration(unittest.TestCase):
             self.assertGreater(orig_psnr, 35.0)
 
     def test_05_tensor_core_mma_probe(self):
-        from neo_rife.backends._cuda_common import _KernelModule, _check_rt, _import_cuda
-        from neo_rife.backends.cuda_fused import _probe_tensor_core_mma
-        from neo_rife.kernels import load_tc_fatbin_bytes
+        from neon_rife.backends._cuda_common import _KernelModule, _check_rt, _import_cuda
+        from neon_rife.backends.cuda_fused import _probe_tensor_core_mma
+        from neon_rife.kernels import load_tc_fatbin_bytes
 
         drv, rt = _import_cuda()
         _check_rt(rt, rt.cudaFree(0), "init primary context")

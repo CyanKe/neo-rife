@@ -1,4 +1,4 @@
-"""Backend factory for NeoRIFE (Universal Tensor Core CUDA / TensorRT on NVIDIA; Metal/MPSGraph on Apple Silicon)."""
+"""Backend factory for NeonRIFE (Universal Tensor Core CUDA / TensorRT on NVIDIA; Metal/MPSGraph on Apple Silicon)."""
 
 from __future__ import annotations
 
@@ -29,7 +29,8 @@ def create_backend(
     Ampere+ (``sm_80+``: RTX 30/40/50, L4, A100, H100, G4 and newer) GPUs,
     ``backend='auto'`` selects ``CudaFusedBackend`` (default ``acc_mode='fp16'``
     MMA accumulation with exact FP32 warp/blend; pass ``acc_mode='fp32'`` or set
-    ``NEO_RIFE_ACC_MODE=fp32`` for strict FP32 MMA accumulation). Non-Tensor-Core
+    ``NEON_RIFE_ACC_MODE=fp32`` / legacy ``NEO_RIFE_ACC_MODE=fp32`` for strict
+    FP32 MMA accumulation). Non-Tensor-Core
     ``sm_75`` GPUs (GTX 16 / MX / T400..T2000), pre-Turing GPUs, and ``.onnx``
     inputs fall back to ``CudaTrtBackend``.
     """
@@ -94,6 +95,6 @@ def create_backend(
         )
 
     raise ValueError(
-        f"Unknown NeoRIFE backend {backend!r}. "
+        f"Unknown NeonRIFE backend {backend!r}. "
         "Expected 'auto', 'cuda_fused', 'cuda_trt', or 'metal'."
     )

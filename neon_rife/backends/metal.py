@@ -62,7 +62,7 @@ def _load_metal_library() -> ctypes.CDLL:
         return _METAL_LIB
 
     if sys.platform != "darwin":
-        raise RuntimeError(f"NeoRIFE Metal backend is only supported on macOS (current: {sys.platform}).")
+        raise RuntimeError(f"NeonRIFE Metal backend is only supported on macOS (current: {sys.platform}).")
 
     kernels_dir = Path(__file__).resolve().parents[1] / "kernels"
     dylib_path = kernels_dir / "libneo_rife_metal.dylib"
@@ -72,7 +72,7 @@ def _load_metal_library() -> ctypes.CDLL:
         # Auto-compile from bundled Objective-C++ source if CommandLineTools clang++ is available
         clangxx = shutil.which("clang++")
         if clangxx and src_path.is_file():
-            cache_lib = Path.home() / ".cache" / "neo_rife" / "libneo_rife_metal.dylib"
+            cache_lib = Path.home() / ".cache" / "neon_rife" / "libneo_rife_metal.dylib"
             cache_lib.parent.mkdir(parents=True, exist_ok=True)
             if not cache_lib.is_file() or cache_lib.stat().st_mtime < src_path.stat().st_mtime:
                 cmd = [

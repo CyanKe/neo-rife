@@ -17,6 +17,8 @@ import statistics
 import tempfile
 from typing import Any, Callable
 
+from .._env import env_get
+
 __all__ = [
     "TACTIC_SCHEMA_VERSION",
     "resolve_autotune_mode",
@@ -33,7 +35,7 @@ TACTIC_SCHEMA_VERSION = 5
 def resolve_autotune_mode(autotune: bool | str | None = None) -> str:
     """Resolve Micro-Autotuner mode: ``'auto'``, ``'off'``, or ``'force'``."""
     if autotune is None:
-        raw = os.environ.get("NEO_RIFE_AUTOTUNE", "auto")
+        raw = env_get("AUTOTUNE", "auto")
     elif isinstance(autotune, bool):
         return "auto" if autotune else "off"
     else:
@@ -56,8 +58,8 @@ def resolve_tactics_cache_path(cache_dir: str | Path | None = None) -> Path:
     if cache_dir is not None:
         base = Path(cache_dir).expanduser()
     else:
-        env_dir = os.environ.get("NEO_RIFE_CACHE_DIR", "").strip()
-        base = Path(env_dir).expanduser() if env_dir else (Path.home() / ".cache" / "neo_rife")
+        env_dir = env_get("CACHE_DIR", "").strip()
+        base = Path(env_dir).expanduser() if env_dir else (Path.home() / ".cache" / "neon_rife")
     return base / f"tactics_v{TACTIC_SCHEMA_VERSION}.json"
 
 

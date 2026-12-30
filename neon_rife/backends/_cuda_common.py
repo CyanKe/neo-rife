@@ -13,6 +13,8 @@ import site
 import sys
 from typing import Any
 
+from .._env import env_get
+
 import numpy as np
 
 from ..kernels import load_fatbin_bytes
@@ -53,7 +55,7 @@ def _prepare_windows_dlls() -> None:
     _DLLS_PREPARED = True
 
     candidates: list[Path] = []
-    env_override = os.environ.get("NEO_RIFE_TRT_PATH", "")
+    env_override = env_get("TRT_PATH", "")
     if env_override:
         for part in env_override.split(os.pathsep):
             if part.strip():

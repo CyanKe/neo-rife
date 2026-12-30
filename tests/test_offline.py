@@ -1,4 +1,4 @@
-"""Offline unit tests for NeoRIFE (zero GPU required)."""
+"""Offline unit tests for NeonRIFE (zero GPU required)."""
 
 from __future__ import annotations
 
@@ -22,15 +22,15 @@ REPO_ROOT = Path(__file__).resolve().parents[1]
 if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
 
-from neo_rife.backends import create_backend
-from neo_rife.spec import (
+from neon_rife.backends import create_backend
+from neon_rife.spec import (
     MODEL_SPECS,
     compute_pad_dims,
     compute_work_dims,
     infer_spec_from_state_dict,
     spec_for,
 )
-from neo_rife.weights import (
+from neon_rife.weights import (
     _ct4x4_s2_p1_to_conv3x3_d2s_weights,
     fold_mul_into_conv,
     load_pth_state_dict,
@@ -40,13 +40,13 @@ from neo_rife.weights import (
 )
 
 def _resolve_weights_dir() -> Path:
-    env = os.environ.get("NEO_RIFE_TEST_WEIGHTS_DIR")
+    env = os.environ.get("NEON_RIFE_TEST_WEIGHTS_DIR") or os.environ.get("NEO_RIFE_TEST_WEIGHTS_DIR")
     if env:
         return Path(env)
     local = REPO_ROOT / "weights"
     if local.is_dir():
         return local
-    return Path.home() / ".cache" / "neo_rife" / "test_weights"
+    return Path.home() / ".cache" / "neon_rife" / "test_weights"
 
 
 WEIGHTS_DIR = _resolve_weights_dir()
@@ -655,14 +655,77 @@ class TestCudaFusedOffline(unittest.TestCase):
 
 class TestRootComfyImport(unittest.TestCase):
     def test_root_init_exports_node_mappings(self):
-        spec = importlib.util.spec_from_file_location("neo_rife_root_entry", REPO_ROOT / "__init__.py")
+        spec = importlib.util.spec_from_file_location("neon_rife_root_entry", REPO_ROOT / "__init__.py")
         assert spec is not None and spec.loader is not None
         mod = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(mod)
+        self.assertIn("NeonRifeVFI", mod.NODE_CLASS_MAPPINGS)
+        self.assertIn("NeonRifeVFI", mod.NODE_DISPLAY_NAME_MAPPINGS)
         self.assertIn("NeoRifeVFI", mod.NODE_CLASS_MAPPINGS)
         self.assertIn("NeoRifeVFI", mod.NODE_DISPLAY_NAME_MAPPINGS)
         self.assertNotIn("torch", sys.modules)
         self.assertNotIn("cupy", sys.modules)
+
+    def test_neon_rife_package_alias_env_and_comfy_cache_key(self):
+        from unittest import mock
+        import neo_rife
+        import neo_rife.backends.cuda_fused as legacy_cf
+        import neon_rife
+        import neon_rife.backends.cuda_fused as canon_cf
+        from neon_rife.backends._tactics import resolve_autotune_mode, resolve_tactics_cache_path
+        from neon_rife.comfy_nodes import _resolve_cache_key
+
+        # Canonical package & legacy shim share identical classes and module objects
+        self.assertEqual(neon_rife.__version__, "0.5.1")
+        self.assertEqual(neo_rife.__version__, "0.5.1")
+        self.assertIs(neon_rife.NeonRife, neo_rife.NeoRife)
+        self.assertIs(neon_rife.NeonRife, neo_rife.NeonRife)
+        self.assertIs(legacy_cf, canon_cf)
+        self.assertIs(legacy_cf.CudaFusedBackend, canon_cf.CudaFusedBackend)
+
+        # Dual NEON_RIFE_* (priority) + legacy NEO_RIFE_* fallback across all env vars
+        with mock.patch.dict(os.environ, {}, clear=False):
+            for k in (
+                "NEON_RIFE_ACC_MODE", "NEO_RIFE_ACC_MODE",
+                "NEON_RIFE_AUTOTUNE", "NEO_RIFE_AUTOTUNE",
+                "NEON_RIFE_FORCE_SM75_TC", "NEO_RIFE_FORCE_SM75_TC",
+                "NEON_RIFE_CACHE_DIR", "NEO_RIFE_CACHE_DIR",
+                "NEON_RIFE_COARSE_MIP", "NEO_RIFE_COARSE_MIP",
+            ):
+                os.environ.pop(k, None)
+
+            with mock.patch.dict(os.environ, {"NEO_RIFE_ACC_MODE": "fp32", "NEON_RIFE_ACC_MODE": "fp16"}):
+                self.assertEqual(canon_cf._resolve_acc_mode(None), "fp16")
+            with mock.patch.dict(os.environ, {"NEON_RIFE_ACC_MODE": "fp32"}):
+                self.assertEqual(canon_cf._resolve_acc_mode(None), "fp32")
+            with mock.patch.dict(os.environ, {"NEON_RIFE_AUTOTUNE": "off", "NEO_RIFE_AUTOTUNE": "force"}):
+                self.assertEqual(resolve_autotune_mode(None), "off")
+            with mock.patch.dict(os.environ, {"NEON_RIFE_FORCE_SM75_TC": "0", "NEO_RIFE_FORCE_SM75_TC": "1"}):
+                self.assertFalse(canon_cf._sm75_has_tensor_cores("Tesla T4"))
+            with mock.patch.dict(os.environ, {"NEON_RIFE_CACHE_DIR": "/tmp/neon_cache_test"}):
+                self.assertIn("neon_cache_test", str(resolve_tactics_cache_path(None)))
+
+            # ComfyUI cache key distinguishes acc_mode, autotune, and COARSE_MIP
+            k_a = _resolve_cache_key("w.pth", "auto", True, acc_mode="fp16", autotune="auto")
+            k_b = _resolve_cache_key("w.pth", "auto", True, acc_mode="fp32", autotune="auto")
+            k_c = _resolve_cache_key("w.pth", "auto", True, acc_mode="fp16", autotune="off")
+            self.assertNotEqual(k_a, k_b)
+            self.assertNotEqual(k_a, k_c)
+            with mock.patch.dict(os.environ, {"NEON_RIFE_COARSE_MIP": "0"}):
+                k_d = _resolve_cache_key("w.pth", "auto", True, acc_mode="fp16", autotune="auto")
+            self.assertNotEqual(k_a, k_d)
+
+        # Low-TDP Turing T4 guard preserves 110W RTX 2060M 4x16 while guarding 70W T4,
+        # and sm_75 narrow c_enc<=4 falls back to faster FP32 enc_d2s2
+        self.assertTrue(canon_cf._is_low_tdp_sm75((7, 5), "Tesla T4"))
+        self.assertTrue(canon_cf._is_low_tdp_sm75((7, 5), "NVIDIA T4G"))
+        self.assertFalse(canon_cf._is_low_tdp_sm75((7, 5), "NVIDIA GeForce RTX 2060"))
+        self.assertFalse(canon_cf._is_low_tdp_sm75((8, 9), "NVIDIA L4"))
+        self.assertFalse(canon_cf._use_enc_d2s2_f16(True, (7, 5), 4))
+        self.assertTrue(canon_cf._use_enc_d2s2_f16(True, (7, 5), 8))
+        self.assertTrue(canon_cf._use_enc_d2s2_f16(True, (7, 5), 16))
+        self.assertTrue(canon_cf._use_enc_d2s2_f16(True, (8, 9), 4))
+        self.assertFalse(canon_cf._use_enc_d2s2_f16(False, (8, 9), 16))
 
 
 if __name__ == "__main__":

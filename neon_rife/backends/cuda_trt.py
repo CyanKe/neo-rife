@@ -18,6 +18,7 @@ from typing import Any, Sequence
 import numpy as np
 
 from .base import VfiBackend
+from .._env import env_get
 from ..kernels import load_fatbin_bytes
 from ..spec import (
     RifeSpec,
@@ -63,7 +64,7 @@ def _prepare_windows_dlls() -> None:
     _DLLS_PREPARED = True
 
     candidates: list[Path] = []
-    env_override = os.environ.get("NEO_RIFE_TRT_PATH", "")
+    env_override = env_get("TRT_PATH", "")
     if env_override:
         for part in env_override.split(os.pathsep):
             if part.strip():
@@ -142,7 +143,7 @@ def _import_cuda_and_trt():
         raise ImportError(
             "NeoRIFE CUDA backend could not import TensorRT ('tensorrt_bindings' or 'tensorrt'). "
             "Install with 'pip install neo-rife[cuda]' and ensure nvinfer_10.dll is discoverable "
-            "(or set NEO_RIFE_TRT_PATH)."
+            "(or set NEON_RIFE_TRT_PATH)."
         ) from last_err
 
     return drv, rt, trt
@@ -791,11 +792,11 @@ class CudaTrtBackend(VfiBackend):
         if not self.weights_path.is_file():
             raise FileNotFoundError(f"RIFE weights not found: {self.weights_path}")
 
-        env_cache = os.environ.get("NEO_RIFE_CACHE_DIR", "")
+        env_cache = env_get("CACHE_DIR", "")
         self._cache_dir = (
             Path(cache_dir).expanduser().resolve()
             if cache_dir is not None
-            else (Path(env_cache) if env_cache else (Path.home() / ".cache" / "neo_rife"))
+            else (Path(env_cache) if env_cache else (Path.home() / ".cache" / "neon_rife"))
         )
         self._scale_setting = normalize_scale(scale)
         self._use_cuda_graph_req = bool(use_cuda_graph)

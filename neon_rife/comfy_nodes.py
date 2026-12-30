@@ -1,4 +1,4 @@
-"""ComfyUI custom node for NeoRIFE (zero-copy CUDA NHWC or CPU streaming, <350 MB VRAM)."""
+"""ComfyUI custom node for NeonRIFE (zero-TRT fused CUDA / Metal, zero-copy NHWC or CPU streaming)."""
 
 from __future__ import annotations
 
@@ -8,12 +8,13 @@ from typing import Any
 
 import numpy as np
 
-from . import NeoRife
+from . import NeonRife
+from ._env import env_get
 
-__all__ = ["NeoRifeVFI", "NODE_CLASS_MAPPINGS", "NODE_DISPLAY_NAME_MAPPINGS"]
+__all__ = ["NeonRifeVFI", "NeoRifeVFI", "NODE_CLASS_MAPPINGS", "NODE_DISPLAY_NAME_MAPPINGS"]
 
 _WEIGHT_EXTENSIONS = (".pth", ".pkl", ".safetensors", ".onnx")
-_ENGINE_CACHE: dict[tuple[str, str, bool], NeoRife] = {}
+_ENGINE_CACHE: dict[tuple[str, str, bool, str, str, str], NeonRife] = {}
 _CACHE_LOCK = threading.Lock()
 
 
@@ -49,19 +50,59 @@ def _discover_weight_files() -> list[str]:
     return candidates
 
 
-def _get_engine(weights_path: str, scale: str, use_cuda_graph: bool) -> NeoRife:
-    key = (str(Path(weights_path).expanduser().resolve()), str(scale), bool(use_cuda_graph))
+def _resolve_cache_key(
+    weights_path: str,
+    scale: str,
+    use_cuda_graph: bool,
+    acc_mode: str | None = None,
+    autotune: bool | str | None = None,
+) -> tuple[str, str, bool, str, str, str]:
+    eff_acc = (
+        env_get("ACC_MODE", "fp16")
+        if (acc_mode is None or str(acc_mode).strip().lower() in ("", "auto"))
+        else str(acc_mode)
+    ).strip().lower()
+    eff_auto = (
+        env_get("AUTOTUNE", "auto")
+        if (autotune is None or str(autotune).strip().lower() in ("", "auto"))
+        else str(autotune)
+    ).strip().lower()
+    eff_mip = "0" if env_get("COARSE_MIP", "1").strip().lower() in ("0", "false", "no", "off") else "1"
+    return (
+        str(Path(weights_path).expanduser().resolve()),
+        str(scale),
+        bool(use_cuda_graph),
+        eff_acc,
+        eff_auto,
+        eff_mip,
+    )
+
+
+def _get_engine(
+    weights_path: str,
+    scale: str,
+    use_cuda_graph: bool,
+    acc_mode: str | None = None,
+    autotune: bool | str | None = None,
+) -> NeonRife:
+    key = _resolve_cache_key(weights_path, scale, use_cuda_graph, acc_mode=acc_mode, autotune=autotune)
     with _CACHE_LOCK:
         eng = _ENGINE_CACHE.get(key)
         if eng is not None:
             return eng
-        eng = NeoRife(key[0], scale=scale, use_cuda_graph=use_cuda_graph)
+        eng = NeonRife(
+            key[0],
+            scale=scale,
+            use_cuda_graph=use_cuda_graph,
+            acc_mode=None if (acc_mode is None or str(acc_mode).strip().lower() in ("", "auto")) else acc_mode,
+            autotune=None if (autotune is None or str(autotune).strip().lower() in ("", "auto")) else autotune,
+        )
         _ENGINE_CACHE[key] = eng
         return eng
 
 
-class NeoRifeVFI:
-    """ComfyUI node performing ultra-fast TensorRT FP16 RIFE frame interpolation."""
+class NeonRifeVFI:
+    """ComfyUI node performing zero-TRT universal CUDA Tensor Core / Metal RIFE 4.x interpolation."""
 
     CATEGORY = "video/interpolation"
     FUNCTION = "interpolate"
@@ -97,6 +138,8 @@ class NeoRifeVFI:
                 ),
                 "use_cuda_graph": ("BOOLEAN", {"default": True}),
                 "keep_model_cached": ("BOOLEAN", {"default": True}),
+                "acc_mode": (["auto", "fp16", "fp32"], {"default": "auto"}),
+                "autotune": (["auto", "off", "force"], {"default": "auto"}),
             },
         }
 
@@ -109,10 +152,12 @@ class NeoRifeVFI:
         scene_cut_threshold: float = 0.25,
         use_cuda_graph: bool = True,
         keep_model_cached: bool = True,
+        acc_mode: str = "auto",
+        autotune: str = "auto",
     ) -> tuple[Any]:
         if not weights_path or not Path(weights_path).expanduser().is_file():
             raise FileNotFoundError(
-                f"NeoRifeVFI: weights_path does not exist: {weights_path!r}"
+                f"NeonRifeVFI: weights_path does not exist: {weights_path!r}"
             )
 
         n_frames = int(images.shape[0])
@@ -126,15 +171,23 @@ class NeoRifeVFI:
         w = int(images.shape[2])
         c = int(images.shape[3])
         if c != 3:
-            raise ValueError(f"NeoRifeVFI expects [N, H, W, 3] RGB images, got shape {tuple(images.shape)}")
+            raise ValueError(f"NeonRifeVFI expects [N, H, W, 3] RGB images, got shape {tuple(images.shape)}")
 
         total_out = (n_frames - 1) * multiplier + 1
         timesteps = [j / float(multiplier) for j in range(1, multiplier)]
 
+        acc_arg = None if str(acc_mode).strip().lower() in ("", "auto") else acc_mode
+        auto_arg = None if str(autotune).strip().lower() in ("", "auto") else autotune
         if keep_model_cached:
-            engine = _get_engine(weights_path, scale, use_cuda_graph)
+            engine = _get_engine(weights_path, scale, use_cuda_graph, acc_mode=acc_mode, autotune=autotune)
         else:
-            engine = NeoRife(weights_path, scale=scale, use_cuda_graph=use_cuda_graph)
+            engine = NeonRife(
+                weights_path,
+                scale=scale,
+                use_cuda_graph=use_cuda_graph,
+                acc_mode=acc_arg,
+                autotune=auto_arg,
+            )
 
         try:
             # Allocate output tensor on the same device as input (CPU for standard ComfyUI, CUDA for zero-copy)
@@ -192,10 +245,15 @@ class NeoRifeVFI:
                 engine.close()
 
 
+# Legacy class alias kept for backwards compatibility with saved ComfyUI workflows.
+NeoRifeVFI = NeonRifeVFI
+
 NODE_CLASS_MAPPINGS = {
-    "NeoRifeVFI": NeoRifeVFI,
+    "NeonRifeVFI": NeonRifeVFI,
+    "NeoRifeVFI": NeonRifeVFI,
 }
 
 NODE_DISPLAY_NAME_MAPPINGS = {
-    "NeoRifeVFI": "NeoRIFE VFI (TensorRT FP16)",
+    "NeonRifeVFI": "NeonRIFE VFI (Zero-TRT CUDA / Metal)",
+    "NeoRifeVFI": "NeonRIFE VFI (Legacy Alias)",
 }

@@ -1,4 +1,4 @@
-"""Apple Silicon Metal + MPSGraph integration tests for NeoRIFE."""
+"""Apple Silicon Metal + MPSGraph integration tests for NeonRIFE."""
 
 from __future__ import annotations
 
@@ -16,18 +16,18 @@ REPO_ROOT = Path(__file__).resolve().parents[1]
 if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
 
-from neo_rife import NeoRife
-from neo_rife.comfy_nodes import NeoRifeVFI
+from neon_rife import NeonRife
+from neon_rife.comfy_nodes import NeonRifeVFI
 
 
 def _resolve_weights_dir() -> Path:
-    env = os.environ.get("NEO_RIFE_TEST_WEIGHTS_DIR")
+    env = os.environ.get("NEON_RIFE_TEST_WEIGHTS_DIR") or os.environ.get("NEO_RIFE_TEST_WEIGHTS_DIR")
     if env:
         return Path(env)
     local = REPO_ROOT / "weights"
     if local.is_dir():
         return local
-    return Path.home() / ".cache" / "neo_rife" / "test_weights"
+    return Path.home() / ".cache" / "neon_rife" / "test_weights"
 
 
 WEIGHTS_DIR = _resolve_weights_dir()
@@ -79,7 +79,7 @@ class TestMetalIntegration(unittest.TestCase):
         f0_u8 = np.ascontiguousarray(np.rint(f0_nhwc * 255.0).astype(np.uint8))
         f1_u8 = np.ascontiguousarray(np.rint(f1_nhwc * 255.0).astype(np.uint8))
 
-        with NeoRife(pth, scale="0.5") as rife:
+        with NeonRife(pth, scale="0.5") as rife:
             out_nhwc = rife.interpolate_pair(f0_nhwc, f1_nhwc, 0.5)
             out_nchw = rife.interpolate_pair(f0_nchw, f1_nchw, 0.5)
             out_u8 = rife.interpolate_pair(f0_u8, f1_u8, 0.5)
@@ -120,7 +120,7 @@ class TestMetalIntegration(unittest.TestCase):
         if not pth.is_file():
             self.skipTest("rife426.pth not found")
 
-        with NeoRife(pth, scale="1.0") as rife:
+        with NeonRife(pth, scale="1.0") as rife:
             self.assertEqual(rife.spec.n_blocks, 5)
             a_odd, b_odd = _make_moving_pair_nhwc(513, 747)
             mid = rife.interpolate_pair(a_odd, b_odd, 0.5)
@@ -130,7 +130,7 @@ class TestMetalIntegration(unittest.TestCase):
         # ComfyUI node on Apple Silicon
         f0, f1 = _make_moving_pair_nhwc(480, 832)
         hard_cut = np.full_like(f0, 0.95)
-        node = NeoRifeVFI()
+        node = NeonRifeVFI()
         (out,) = node.interpolate(
             np.stack([f0, f1, hard_cut], axis=0),
             weights_path=str(pth),
