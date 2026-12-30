@@ -225,6 +225,12 @@
   .loop video { width: 100%; display: block; background: #111; }
   .loop h3 { font-size: 18px; margin: 0 0 8px; font-weight: 600; }
   .loop p { font-size: 13.5px; color: var(--muted); margin: 0 0 10px; }
+  .loop-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; margin-top: 14px; }
+  .loop-controls .ctrl-label { min-width: auto; }
+  .loop-controls .seg button { padding: 4px 9px; font-size: 12px; font-family: var(--font-mono); }
+  .loop-btn { font-size: 12px; font-family: var(--font-mono); padding: 4px 9px; border: 1px solid var(--rule-2); color: var(--muted); white-space: nowrap; }
+  .loop-btn:hover { color: var(--ink); background: var(--bg-2); }
+  .loop-meta { font-family: var(--font-mono); font-size: 11.5px; color: var(--faint); margin-top: 8px; }
   .drba { border-left: 2px solid var(--accent); background: var(--accent-bg); padding: 18px 22px; margin-top: 34px; font-size: 14px; color: var(--ink-2); }
   .drba p { margin: 0 0 8px; }
   .drba a { color: var(--accent); text-underline-offset: 3px; }
@@ -440,6 +446,21 @@ RIFE 推理引擎</h1>
           <h3 data-i18n="look.loopTitle">60fps 循环预览</h3>
           <p data-i18n="look.loopDesc">偶帧输入 + NeonRIFE 4.26 预测的奇帧，重组成 60fps。0.8 秒循环，720p，H.264。</p>
           <p data-i18n="look.loopDesc2">0.8 s · 720p · 60 fps · H.264 · 无声循环</p>
+          <div class="loop-controls">
+            <span class="ctrl-label" data-i18n="look.speed">倍速</span>
+            <div class="seg" id="loopSpeedSeg" role="group" aria-label="Playback speed">
+              <button type="button" data-rate="0.125" aria-pressed="false">0.125×</button>
+              <button type="button" data-rate="0.25" aria-pressed="false">0.25×</button>
+              <button type="button" data-rate="0.5" aria-pressed="false">0.5×</button>
+              <button type="button" data-rate="1" aria-pressed="true">1×</button>
+            </div>
+            <button class="loop-btn" id="loopPlayBtn" type="button" data-i18n="look.pause">暂停</button>
+            <div class="seg" role="group" aria-label="Frame step">
+              <button type="button" id="loopPrevBtn" title="Previous frame (−1/60s)">−1f</button>
+              <button type="button" id="loopNextBtn" title="Next frame (+1/60s)">+1f</button>
+            </div>
+          </div>
+          <div class="loop-meta" id="loopRateMeta">1× · 60 fps</div>
         </div>
       </div>
 
@@ -565,6 +586,7 @@ with NeonRife("weights/rife426.pth", scale="auto") as rife:
       'look.loopTitle': '60fps 循环预览',
       'look.loopDesc': '偶帧输入 + NeonRIFE 4.26 预测的奇帧，重组成 60fps。0.8 秒循环，720p，H.264。',
       'look.loopDesc2': '0.8 s · 720p · 60 fps · H.264 · 无声循环',
+      'look.speed': '倍速', 'look.pause': '暂停', 'look.play': '播放',
       'look.drba': '2D 动漫补帧建议：纯 RIFE 面向实拍 / 3D / AI 视频；2D 动漫存在大量抽帧（拍二 / 拍三），推荐配合外部 DRBA 管线使用。NeonRIFE 已原生支持逐像素 2D float32 t_map 接口。',
       'look.drbaLink': '查看极简接入示例 → examples/drba_tmap_demo.py',
       'notes.kicker': '03 / 边界与上手', 'notes.title': '局限、适配与快速上手',
@@ -611,6 +633,7 @@ with NeonRife("weights/rife426.pth", scale="auto") as rife:
       'look.loopTitle': '60fps loop preview',
       'look.loopDesc': 'Even input frames + odd frames predicted by NeonRIFE 4.26, reassembled at 60fps. 0.8-second loop, 720p, H.264.',
       'look.loopDesc2': '0.8 s · 720p · 60 fps · H.264 · silent loop',
+      'look.speed': 'Speed', 'look.pause': 'Pause', 'look.play': 'Play',
       'look.drba': 'For 2D anime: plain RIFE targets live action / 3D / AI footage. 2D anime often repeats frames (on twos / threes) — pair it with an external DRBA pipeline. NeonRIFE natively accepts a per-pixel 2D float32 t_map.',
       'look.drbaLink': 'See the minimal example → examples/drba_tmap_demo.py',
       'notes.kicker': '03 / Limits & quick start', 'notes.title': 'Limits, tuning, quick start',
@@ -1681,6 +1704,62 @@ with NeonRife("weights/rife426.pth", scale="auto") as rife:
     cmp.addEventListener('pointercancel', function () { dragging = false; });
   }
 
+  /* ---------------- loop video speed & frame-step controls ---------------- */
+  var loopRate = 1;
+  function updateLoopUi() {
+    var vid = $('#loopVideo');
+    if (!vid) return;
+    var playBtn = $('#loopPlayBtn');
+    if (playBtn) playBtn.textContent = vid.paused ? t('look.play') : t('look.pause');
+    var meta = $('#loopRateMeta');
+    if (meta) {
+      var eff = 60 * loopRate;
+      var fpsTxt = (eff % 1 === 0) ? String(eff) : eff.toFixed(1);
+      var stTxt = vid.paused ? (lang === 'zh' ? '已暂停' : 'Paused') : (fpsTxt + ' fps');
+      meta.textContent = loopRate + '× · ' + stTxt;
+    }
+  }
+  function initLoopControls() {
+    var vid = $('#loopVideo');
+    var seg = $('#loopSpeedSeg');
+    var playBtn = $('#loopPlayBtn');
+    var prevBtn = $('#loopPrevBtn');
+    var nextBtn = $('#loopNextBtn');
+    if (!vid || !seg) return;
+    $$('button[data-rate]', seg).forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        loopRate = parseFloat(btn.getAttribute('data-rate')) || 1;
+        try { vid.playbackRate = loopRate; } catch (_) {}
+        $$('button[data-rate]', seg).forEach(function (b) { b.setAttribute('aria-pressed', String(b === btn)); });
+        if (vid.paused) { try { vid.play(); } catch (_) {} }
+        updateLoopUi();
+      });
+    });
+    if (playBtn) {
+      playBtn.addEventListener('click', function () {
+        if (vid.paused) { try { vid.playbackRate = loopRate; vid.play(); } catch (_) {} }
+        else { try { vid.pause(); } catch (_) {} }
+        updateLoopUi();
+      });
+    }
+    function stepFrame(delta) {
+      try {
+        vid.pause();
+        var dur = (isFinite(vid.duration) && vid.duration > 0) ? vid.duration : 0.8;
+        var nextT = (vid.currentTime + delta / 60.0) % dur;
+        if (nextT < 0) nextT += dur;
+        vid.currentTime = nextT;
+      } catch (_) {}
+      updateLoopUi();
+    }
+    if (prevBtn) prevBtn.addEventListener('click', function () { stepFrame(-1); });
+    if (nextBtn) nextBtn.addEventListener('click', function () { stepFrame(1); });
+    vid.addEventListener('play', updateLoopUi);
+    vid.addEventListener('pause', updateLoopUi);
+    vid.addEventListener('loadedmetadata', function () { try { vid.playbackRate = loopRate; } catch (_) {} updateLoopUi(); });
+    updateLoopUi();
+  }
+
   /* ---------------- hero / theme / lang ---------------- */
   function updateInstall() {
     $('#installCmd').textContent = installTab === 'nvidia' ? 'pip install neon-rife[cuda]' : 'pip install neon-rife';
@@ -1739,7 +1818,7 @@ with NeonRife("weights/rife426.pth", scale="auto") as rife:
     $('#langBtn').addEventListener('click', function () {
       lang = lang === 'zh' ? 'en' : 'zh';
       try { localStorage.setItem('neonrife-lang', lang); } catch (_) {}
-      applyStatic(); if (data) { renderControls(); renderChart(); }
+      applyStatic(); updateLoopUi(); if (data) { renderControls(); renderChart(); }
     });
     $('#tabNvidia').addEventListener('click', function () { installTab = 'nvidia'; updateInstall(); });
     $('#tabMac').addEventListener('click', function () { installTab = 'mac'; updateInstall(); });
@@ -1750,6 +1829,7 @@ with NeonRife("weights/rife426.pth", scale="auto") as rife:
     $('#exp2x').addEventListener('click', function () { exportPng(2); });
     $('#exp3x').addEventListener('click', function () { exportPng(3); });
     initCompare();
+    initLoopControls();
     applyStatic();
     boot();
   });
