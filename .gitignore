@@ -9,6 +9,7 @@
 
 # Media files
 *.mp4
+!docs/assets/live_action_neo_720p60.mp4
 *.mkv
 *.mov
 *.avi

@@ -3,7 +3,7 @@
 </p>
 
 <p align="center">
-  <a href="README.md">English</a> · <b>简体中文</b> · <a href="docs/index.html">在线帕累托展示页</a> · <a href="benchmarks/results/f16_audit/audit_summary.md">v0.5.1 白盒数值审计</a>
+  <a href="README.md">English</a> · <b>简体中文</b> · <a href="https://cyanke.github.io/neon-rife/">在线交互展示页</a> · <a href="benchmarks/results/f16_audit/audit_summary.md">v0.5.1 白盒数值审计</a>
 </p>
 
 # NeonRIFE
@@ -13,6 +13,8 @@
 > **品牌统一与消歧说明**：项目已正式更名为 **NeonRIFE**（GitHub 仓库：[`CyanKe/neon-rife`](https://github.com/CyanKe/neon-rife) · Python 包与核心类：`neon-rife` / `neon_rife` / `NeonRife` · 环境变量：`NEON_RIFE_*`，向后兼容读取旧 `NEO_RIFE_*`）。本项目是面向官方 **Practical-RIFE 4.x**（`4.7`–`4.26_heavy`）的底层原生 CUDA & Metal 引擎，与 `55ai` 的 `NeoRIFE 1.5` ONNX 权重无关。
 
 **NeonRIFE v0.5.1（`2f8e916`）** 原生覆盖 **全 6 代 NVIDIA Tensor Core 架构（`sm_75`–`sm_120`：Turing RTX 20 / T4、Ampere RTX 30 / A100、Ada RTX 40 / L4、Hopper H100、Blackwell RTX 50）+ `compute_80` PTX**，彻底解除 TensorRT 与 ONNX 依赖（`pip install neon-rife[cuda]` 仅需 `cuda-python` + `numpy`，**`<0.2 s` 冷启动**、**零运行期编译**、`sm_80`–`sm_120` 全核 **0 `f16` 溢出**），动态覆盖全部 **15 款 Practical-RIFE 4.x 模型**、任意 `(H, W)` 分辨率以及任意时间戳 `t` / 逐像素 `t_map`。Apple Silicon（M1–M4+）内置 **73 KB** 原生 `Metal / MPSGraph` 动态库。
+
+📊 **在线速度 / 能效 / 帕累托展示页**：[cyanke.github.io/neon-rife](https://cyanke.github.io/neon-rife/) · 🔬 **692.5B 白盒数值审计**：[`audit_summary.md`](benchmarks/results/f16_audit/audit_summary.md) · 🧪 **同进程交错复现脚本**：[`benchmarks/eval_final_interleaved.py`](benchmarks/eval_final_interleaved.py)
 
 <details>
 <summary>🎨 技术科普漫画：NeonRIFE 如何逼近硬件 Roofline（第 1–4 话全套：底层原理 + 白盒审计 + 跨卡实测）</summary>
@@ -47,7 +49,7 @@
 
 ---
 
-## 表 1：跨卡性能与能效总览（与 `docs/index.html` 严格同源）
+## 表 1：跨卡性能与能效总览（与 [在线交互展示页](https://cyanke.github.io/neon-rife/) 严格同源）
 
 <p align="center">
   <img src="docs/assets/bench_v5_summary.svg" alt="NeonRIFE v0.5.1 全 6 架构跨卡延迟对比" width="100%">
@@ -146,7 +148,7 @@ with NeonRife("weights/rife426.pth", scale="auto") as rife:
 neon-rife -i input.mp4 -o output_60fps.mp4 -m rife426.pth -x 2 --scale auto
 ```
 
-- **支持模型**：全覆盖 15 款官方 Practical-RIFE 4.x 权重（`4.7`、`4.8.1`、`4.9`、`4.13_lite`、`4.15_lite`、`4.17_lite`、`4.18`、`4.20`、`4.22`、`4.22_lite`、`4.25_lite`、`4.25`、`4.25_heavy`、`4.26`、`4.26_heavy`），仓库不附带第三方权重。
+- **支持模型与权重获取**：全覆盖 15 款官方 Practical-RIFE 4.x 权重（`4.7`、`4.8.1`、`4.9`、`4.13_lite`、`4.15_lite`、`4.17_lite`、`4.18`、`4.20`、`4.22`、`4.22_lite`、`4.25_lite`、`4.25`、`4.25_heavy`、`4.26`、`4.26_heavy`）。本仓库不附带第三方权重，请从上游官方仓库 [`hzwer/ECCV2022-RIFE`](https://github.com/hzwer/ECCV2022-RIFE)（其 README 附有官方下载链接）获取 `.pth` / `.pkl` 权重文件。
 - **2D 动漫 DRBA 接入示例**：[`examples/drba_tmap_demo.py`](examples/drba_tmap_demo.py)。
 - **实测状态说明**：Python SDK 与 CLI 已在 6 款真实硬件上端到端验证通过；ComfyUI 节点（`git clone https://github.com/CyanKe/neon-rife.git` 至 `ComfyUI/custom_nodes`）目前仅通过单元测试，尚未在真实 ComfyUI 客户端端到端验证。
 

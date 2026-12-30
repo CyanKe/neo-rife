@@ -72,6 +72,7 @@ neo-rife = "neon_rife.cli:main"
 
 [project.urls]
 Homepage = "https://github.com/CyanKe/neon-rife"
+Showcase = "https://cyanke.github.io/neon-rife/"
 Repository = "https://github.com/CyanKe/neon-rife"
 Issues = "https://github.com/CyanKe/neon-rife/issues"
 

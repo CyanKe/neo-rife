@@ -3,7 +3,7 @@
 </p>
 
 <p align="center">
-  <b>English</b> · <a href="README.zh-CN.md">简体中文</a> · <a href="docs/index.html">Interactive Pareto Showcase</a> · <a href="benchmarks/results/f16_audit/audit_summary.md">v0.5.1 White-Box Audit</a>
+  <b>English</b> · <a href="README.zh-CN.md">简体中文</a> · <a href="https://cyanke.github.io/neon-rife/">Interactive Showcase</a> · <a href="benchmarks/results/f16_audit/audit_summary.md">v0.5.1 White-Box Audit</a>
 </p>
 
 # NeonRIFE
@@ -14,7 +14,7 @@
 
 **NeonRIFE v0.5.1 (`2f8e916`)** runs natively on **all 6 NVIDIA Tensor Core architectures (`sm_75`–`sm_120`: Turing RTX 20 / T4, Ampere RTX 30 / A100, Ada RTX 40 / L4, Hopper H100, Blackwell RTX 50) + `compute_80` PTX** with **zero TensorRT, zero ONNX, zero PyTorch, and zero runtime compilation** (`<0.2 s` cold start, `0 f16 spill` on `sm_80`–`sm_120`). It covers all **15 Practical-RIFE 4.x models** at any dynamic `(H, W)` and any `t` / per-pixel `t_map`. Apple Silicon (M1–M4+) runs a **73 KB** native `Metal / MPSGraph` dylib.
 
-📊 **Interactive Pareto Showcase**: [`docs/index.html`](docs/index.html) · 🔬 **692.5B White-Box Audit**: [`audit_summary.md`](benchmarks/results/f16_audit/audit_summary.md) · 🧪 **Interleaved Repro Suite**: [`benchmarks/eval_final_interleaved.py`](benchmarks/eval_final_interleaved.py)
+📊 **Interactive Benchmark & Pareto Showcase**: [cyanke.github.io/neon-rife](https://cyanke.github.io/neon-rife/) · 🔬 **692.5B White-Box Audit**: [`audit_summary.md`](benchmarks/results/f16_audit/audit_summary.md) · 🧪 **Interleaved Repro Suite**: [`benchmarks/eval_final_interleaved.py`](benchmarks/eval_final_interleaved.py)
 
 <details>
 <summary>🎨 Technical Comic Guide: How NeonRIFE Reaches the Hardware Roofline (Episodes 1–4 · EN / 中文)</summary>
@@ -49,7 +49,7 @@
 
 ---
 
-## Table 1: Cross-GPU Performance & Energy (Strictly Synced with `docs/index.html`)
+## Table 1: Cross-GPU Performance & Energy (Strictly Synced with [Interactive Showcase](https://cyanke.github.io/neon-rife/))
 
 <p align="center">
   <img src="docs/assets/bench_v5_summary.svg" alt="NeonRIFE v0.5.1 6-Arch Cross-GPU Latency Comparison" width="100%">
@@ -148,7 +148,7 @@ with NeonRife("weights/rife426.pth", scale="auto") as rife:
 neon-rife -i input.mp4 -o output_60fps.mp4 -m rife426.pth -x 2 --scale auto
 ```
 
-- **Supported Models**: All 15 official Practical-RIFE 4.x checkpoints (`4.7`, `4.8.1`, `4.9`, `4.13_lite`, `4.15_lite`, `4.17_lite`, `4.18`, `4.20`, `4.22`, `4.22_lite`, `4.25_lite`, `4.25`, `4.25_heavy`, `4.26`, `4.26_heavy`); no third-party weights bundled.
+- **Supported Models & Weights**: All 15 official Practical-RIFE 4.x checkpoints (`4.7`, `4.8.1`, `4.9`, `4.13_lite`, `4.15_lite`, `4.17_lite`, `4.18`, `4.20`, `4.22`, `4.22_lite`, `4.25_lite`, `4.25`, `4.25_heavy`, `4.26`, `4.26_heavy`). No third-party weights are bundled—download official `.pth` / `.pkl` checkpoints from upstream [`hzwer/ECCV2022-RIFE`](https://github.com/hzwer/ECCV2022-RIFE) (model links in its README).
 - **2D Anime DRBA Example**: [`examples/drba_tmap_demo.py`](examples/drba_tmap_demo.py).
 - **Verification Status**: Python SDK & CLI verified end-to-end across 6 real GPUs; ComfyUI node (`git clone https://github.com/CyanKe/neon-rife.git` into `ComfyUI/custom_nodes`) is unit-tested only and not yet E2E verified in a live ComfyUI client.
 
