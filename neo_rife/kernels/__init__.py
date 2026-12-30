@@ -32,7 +32,7 @@ def load_fatbin_bytes() -> bytes:
 
 
 def load_tc_fatbin_bytes() -> bytes:
-    """Return the precompiled universal Tensor Core fatbin payload (sm_80..sm_120)."""
+    """Return the precompiled universal Tensor Core fatbin payload (sm_75..sm_120)."""
     if not TC_FATBIN_PATH.is_file():
         raise FileNotFoundError(
             f"Precompiled Tensor Core fatbin not found at {TC_FATBIN_PATH}. "

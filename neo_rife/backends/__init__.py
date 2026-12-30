@@ -25,19 +25,21 @@ def create_backend(
 ) -> VfiBackend:
     """Create the appropriate hardware backend for the current platform.
 
-    On NVIDIA ``sm_80+`` GPUs (RTX 30/40/50 series, L4, A100, H100 and newer),
+    On NVIDIA Turing Tensor-Core (``sm_75``: RTX 20 / Quadro RTX / Tesla T4) and
+    Ampere+ (``sm_80+``: RTX 30/40/50, L4, A100, H100, G4 and newer) GPUs,
     ``backend='auto'`` selects ``CudaFusedBackend`` (default ``acc_mode='fp16'``
     MMA accumulation with exact FP32 warp/blend; pass ``acc_mode='fp32'`` or set
-    ``NEO_RIFE_ACC_MODE=fp32`` for strict FP32 MMA accumulation). Turing
-    ``sm_75`` (RTX 20 / T4) and ``.onnx`` inputs fall back to ``CudaTrtBackend``.
+    ``NEO_RIFE_ACC_MODE=fp32`` for strict FP32 MMA accumulation). Non-Tensor-Core
+    ``sm_75`` GPUs (GTX 16 / MX / T400..T2000), pre-Turing GPUs, and ``.onnx``
+    inputs fall back to ``CudaTrtBackend``.
     """
     choice = str(backend or "auto").strip().lower()
     if choice == "auto":
         if sys.platform == "darwin" and platform.machine() == "arm64":
             choice = "metal"
         else:
-            # Prefer zero-compile universal Tensor Core backend on sm_80+ for standard RIFE v4.x;
-            # seamlessly fall back to TensorRT on sm_75 or ONNX / non-standard architectures.
+            # Prefer zero-compile universal Tensor Core backend on sm_75 TC / sm_80+ for standard RIFE v4.x;
+            # seamlessly fall back to TensorRT on non-TC GPUs or ONNX / non-standard architectures.
             from .cuda_fused import CudaFusedBackend, FusedUnsupportedError
 
             try:

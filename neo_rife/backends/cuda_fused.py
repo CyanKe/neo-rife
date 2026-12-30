@@ -1,18 +1,23 @@
 """Zero-TensorRT, zero-PyTorch universal Tensor Core FP16 + CUDA Graph backend for NeoRIFE.
 
 Hardware & precision notes:
-  * Runs natively on NVIDIA Ampere / Ada / Hopper / Blackwell GPUs (``sm_80+``,
-    i.e. GeForce RTX 30/40/50 series, Ada L4/L40S, A100, H100, B200 and newer)
-    directly from precompiled ``neo_rife_tc_kernels.fatbin`` + ``neo_rife_kernels.fatbin``
-    with zero runtime compilation and zero TensorRT/ONNX dependency.
-  * Turing ``sm_75`` (RTX 20 series / Tesla T4) does not support ``sm_80+``
-    ``mma.m16n8k16`` / ``cp.async`` and automatically falls back to ``CudaTrtBackend``.
-  * Default accumulation mode (``acc_mode="fp16"``, requires ``sm_80+`` / RTX 30+):
-    uses FP16-accumulate MMA (2x Tensor Core throughput on GeForce RTX 30/40/50 &
-    Ada L4/L40S; 0.5x accumulator registers across all ``sm_80+``) with ``ldmatrix.x4``,
-    ``cp.async``, single-wave 320-thread ``FusedWarpConv0``, and dynamic Split-K for
-    coarse pyramid blocks, while preserving exact FP32 warp coordinates, optical-flow
-    accumulation, epilogues, Split-K reductions, and final warp/blend.
+  * Runs natively on NVIDIA Turing Tensor-Core GPUs (``sm_75``: GeForce RTX 20
+    series, TITAN RTX, Quadro RTX, Tesla T4/T4G via compile-time ``2x mma.m16n8k8``
+    + 1-stage sync ``uint4`` shims) AND Ampere / Ada / Hopper / Blackwell GPUs
+    (``sm_80+``: GeForce RTX 30/40/50 series, Ada L4/L40S, A100, H100, RTX PRO
+    6000 G4, B200 and newer) directly from precompiled ``neo_rife_tc_kernels.fatbin``
+    + ``neo_rife_kernels.fatbin`` with zero runtime compilation and zero TensorRT/ONNX
+    dependency.
+  * Non-Tensor-Core ``sm_75`` GPUs (GTX 16 series, MX450/550, Quadro/NVIDIA
+    T400..T2000) and pre-Turing GPUs (``< sm_75``) are screened non-destructively
+    and automatically fall back to ``CudaTrtBackend``.
+  * Default accumulation mode (``acc_mode="fp16"``, ``sm_75`` TC & ``sm_80+``):
+    uses FP16-accumulate MMA (2x Tensor Core throughput on GeForce RTX 20/30/40/50
+    & T4/L4/L40S; 0.5x accumulator registers across all supported GPUs) with
+    ``ldmatrix.x4``, ``cp.async`` (``sm_80+``), single-wave 320-thread
+    ``FusedWarpConv0``, and dynamic Split-K for coarse pyramid blocks, while
+    preserving exact FP32 warp coordinates, optical-flow accumulation, epilogues,
+    Split-K reductions, and final warp/blend.
   * Pass ``acc_mode="fp32"`` or set ``NEO_RIFE_ACC_MODE=fp32`` for strict FP32 MMA
     accumulation.
 """
@@ -23,6 +28,7 @@ import ctypes
 from dataclasses import dataclass
 import os
 from pathlib import Path
+import re
 from typing import Any, Sequence
 
 import numpy as np
@@ -73,8 +79,56 @@ class FusedUnsupportedError(RuntimeError):
     """Raised when a GPU or weight file requires falling back to ``CudaTrtBackend``."""
 
 
+_SM75_NO_TC_RE = re.compile(
+    r"\b(?:GTX(?:\b|\d+\b)|MX\d+\b|CMP\b|T(?:400|500|550|600|1000|1200|2000)\b)",
+    re.IGNORECASE,
+)
+_SM75_TC_ALLOW_RE = re.compile(
+    r"\b(?:RTX(?:\b|\d+[A-Z]*\b)|T4G?\b|T10\b)",
+    re.IGNORECASE,
+)
+
+
+def _sm75_has_tensor_cores(device_name: str) -> bool:
+    """Non-destructive Tensor Core guard for Turing ``sm_75`` GPUs.
+
+    TU116/TU117 ``sm_75`` boards (GTX 16xx, MX450/550, Quadro/NVIDIA T400..T2000)
+    physically omit Tensor Cores and would poison the process CUDA context with
+    ``cudaErrorIllegalInstruction`` if an ``mma`` kernel were launched. Only
+    TU102/TU104/TU106 Tensor-Core SKUs (RTX 20xx, TITAN RTX, Quadro RTX,
+    Tesla/GRID T4/T4G/T10) pass the pre-filter. Override via
+    ``NEO_RIFE_FORCE_SM75_TC=1`` (force enable) or ``0`` (force fallback).
+    """
+    override = os.environ.get("NEO_RIFE_FORCE_SM75_TC", "").strip().lower()
+    if override in ("1", "true", "yes", "on"):
+        return True
+    if override in ("0", "false", "no", "off"):
+        return False
+    name = (device_name or "").strip()
+    if not name:
+        return False
+    if _SM75_NO_TC_RE.search(name):
+        return False
+    return bool(_SM75_TC_ALLOW_RE.search(name))
+
+
+def _probe_tensor_core_mma(rt, tcmod: _KernelModule) -> tuple[float, float, float, float]:
+    """Run the 1-warp ``tc_probe_mma_sm75`` hardware self-test and return 4 float outputs."""
+    fn = tcmod.get_function("tc_probe_mma_sm75")
+    out_dev = _DeviceBuffer(rt, 16)
+    try:
+        tcmod.launch(fn, (1, 1, 1), (32, 1, 1), (out_dev,), 0)
+        _check_rt(rt, rt.cudaStreamSynchronize(0), "sm75 mma probe sync")
+        host = np.empty((4,), dtype=np.float32)
+        d2h = rt.cudaMemcpyKind.cudaMemcpyDeviceToHost
+        _check_rt(rt, rt.cudaMemcpy(host.ctypes.data, out_dev.ptr, 16, d2h), "sm75 mma probe d2h")
+        return (float(host[0]), float(host[1]), float(host[2]), float(host[3]))
+    finally:
+        out_dev.close()
+
+
 def _resolve_acc_mode(acc_mode: str | None = None) -> str:
-    """Resolve Tensor Core MMA accumulation mode (``'fp16'`` default on sm_80+, or ``'fp32'``)."""
+    """Resolve Tensor Core MMA accumulation mode (``'fp16'`` default on sm_75 TC / sm_80+, or ``'fp32'``)."""
     raw = os.environ.get("NEO_RIFE_ACC_MODE", "fp16") if acc_mode is None else str(acc_mode)
     norm = raw.strip().lower()
     if norm in ("", "auto", "fp16", "f16", "1", "true"):
@@ -82,7 +136,7 @@ def _resolve_acc_mode(acc_mode: str | None = None) -> str:
     if norm in ("fp32", "f32", "0", "false"):
         return "fp32"
     raise ValueError(
-        f"Invalid acc_mode={acc_mode!r}. Expected 'auto', 'fp16' (RTX 30+/sm_80+ default), or 'fp32'."
+        f"Invalid acc_mode={acc_mode!r}. Expected 'auto', 'fp16' (RTX 20/T4/30+ default), or 'fp32'."
     )
 
 
@@ -604,7 +658,7 @@ def _upload_all_weights(
 
 
 class CudaFusedBackend(VfiBackend):
-    """Zero-TensorRT universal Tensor Core FP16 + CUDA Graph RIFE backend (``sm_80+``)."""
+    """Zero-TensorRT universal Tensor Core FP16 + CUDA Graph RIFE backend (``sm_75`` TC & ``sm_80+``)."""
 
     def __init__(
         self,
@@ -623,11 +677,6 @@ class CudaFusedBackend(VfiBackend):
 
         _check_rt(rt, rt.cudaFree(0), "init primary context")
         major, minor = _gpu_sm_version(rt)
-        if major < 8:
-            raise FusedUnsupportedError(
-                f"CudaFusedBackend (including sm_80+ FP16-accumulate Tensor Core MMA) requires "
-                f"NVIDIA Ampere sm_80+ (RTX 30 series or newer), detected sm_{major}{minor}."
-            )
         self._sm_version = (int(major), int(minor))
         err, dev_id = rt.cudaGetDevice()
         _check_rt(rt, err, "cudaGetDevice")
@@ -640,15 +689,28 @@ class CudaFusedBackend(VfiBackend):
         self._dev_info["sm"] = self._sm_version
         self._dev_info["sm_count"] = self._sm_count
 
+        if self._sm_version < (7, 5):
+            raise FusedUnsupportedError(
+                f"CudaFusedBackend requires NVIDIA Turing Tensor-Core sm_75+ "
+                f"(RTX 20 / T4 / RTX 30+ / L4 / A100 / H100), detected sm_{major}{minor}."
+            )
+        if self._sm_version == (7, 5) and not _sm75_has_tensor_cores(
+            str(self._dev_info.get("name", ""))
+        ):
+            raise FusedUnsupportedError(
+                f"Detected Turing sm_75 GPU without Tensor Cores ({self._dev_info.get('name', 'unknown')!r}); "
+                f"falling back to CudaTrtBackend. Set NEO_RIFE_FORCE_SM75_TC=1 to override."
+            )
+
         self.weights_path = Path(weights_path).expanduser().resolve()
         if not self.weights_path.is_file():
             raise FileNotFoundError(f"RIFE weights not found: {self.weights_path}")
 
         self._scale_setting = normalize_scale(scale)
         self._use_cuda_graph_req = bool(use_cuda_graph)
-        # Accumulation precision (requires sm_80+ / RTX 30 series or newer):
+        # Accumulation precision (supported on sm_75 TC & sm_80+):
         #   "fp16" (default): FP16 MMA accumulation (2x Tensor Core throughput on GeForce
-        #                     RTX 30/40/50 & Ada L4/L40S; warp coords, flow, epilogues &
+        #                     RTX 20/30/40/50 & T4/L4/L40S; warp coords, flow, epilogues &
         #                     final blend remain exact FP32).
         #   "fp32":           Strict FP32 MMA accumulation across all convolutions.
         self._acc_mode = _resolve_acc_mode(acc_mode)
@@ -669,6 +731,19 @@ class CudaFusedBackend(VfiBackend):
         tc_bytes = load_tc_fatbin_bytes()
         self._kmod = _KernelModule(drv, load_fatbin_bytes())
         self._tcmod = _KernelModule(drv, tc_bytes)
+        if self._sm_version == (7, 5):
+            try:
+                vals = _probe_tensor_core_mma(rt, self._tcmod)
+                expected = (56.0, 80.0, 56.0, 80.0)
+                if not all(abs(v - e) < 1e-3 for v, e in zip(vals, expected)):
+                    raise RuntimeError(f"unexpected probe output {vals} (expected {expected})")
+            except Exception as exc:
+                self._tcmod.close()
+                self._kmod.close()
+                raise FusedUnsupportedError(
+                    f"Turing sm_75 Tensor Core self-test probe failed on "
+                    f"{self._dev_info.get('name', 'unknown')!r}: {exc}"
+                ) from exc
         self._bind_kernels()
 
         self._tactic_cache_path = resolve_tactics_cache_path(cache_dir)
@@ -762,12 +837,13 @@ class CudaFusedBackend(VfiBackend):
 
     def _bind_kernels(self) -> None:
         k = self._kmod.get_function
+        smem_carveout_thresh = 8000 if self._sm_version < (8, 0) else 14000
 
         def tc(name: str):
             fn = self._tcmod.get_function(name)
-            # Unlock 100 KB SMEM on sm_86/89/120 (and 164/228 KB on sm_80/90) for
-            # kernels using >=14 KB SMEM, boosting occupancy by +33% to +50%.
-            if self._tcmod.get_function_smem_bytes(fn) >= 14000:
+            # Unlock max SMEM carveout (64 KB on sm_75; 100 KB on sm_86/89/120;
+            # 164/228 KB on sm_80/90), boosting occupancy by +33% to +66%.
+            if self._tcmod.get_function_smem_bytes(fn) >= smem_carveout_thresh:
                 self._tcmod.set_preferred_smem_carveout(fn, 100)
             return fn
 
@@ -1119,7 +1195,7 @@ class CudaFusedBackend(VfiBackend):
 
     @property
     def acc_mode(self) -> str:
-        """Tensor Core MMA accumulation mode: ``'fp16'`` (RTX 30+/sm_80+ default) or ``'fp32'``."""
+        """Tensor Core MMA accumulation mode: ``'fp16'`` (RTX 20/T4/30+ default) or ``'fp32'``."""
         return self._acc_mode
 
     @property

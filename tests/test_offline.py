@@ -594,6 +594,64 @@ class TestCudaFusedOffline(unittest.TestCase):
         )
         self.assertEqual(w2, "B")
 
+    def test_sm75_tensor_core_guard(self):
+        from unittest import mock
+        from neo_rife.backends.cuda_fused import _sm75_has_tensor_cores
+
+        tc_names = (
+            "Tesla T4",
+            "NVIDIA T4",
+            "NVIDIA T4G",
+            "Tesla T10",
+            "GRID T4-8Q",
+            "NVIDIA GeForce RTX 2060",
+            "NVIDIA GeForce RTX 2060 SUPER",
+            "NVIDIA GeForce RTX 2070",
+            "NVIDIA GeForce RTX 2080 Ti",
+            "TITAN RTX",
+            "Quadro RTX 3000 with Max-Q Design",
+            "Quadro RTX 6000",
+            "Quadro RTX 8000",
+            "GRID RTX6000-4Q",
+            "NVIDIA RTX T10-8",
+        )
+        non_tc_names = (
+            "NVIDIA GeForce GTX 1630",
+            "NVIDIA GeForce GTX 1650",
+            "NVIDIA GeForce GTX 1650 Ti",
+            "NVIDIA GeForce GTX 1650 SUPER",
+            "NVIDIA GeForce GTX 1660",
+            "NVIDIA GeForce GTX 1660 SUPER",
+            "NVIDIA GeForce GTX 1660 Ti",
+            "NVIDIA GeForce MX450",
+            "NVIDIA GeForce MX550",
+            "NVIDIA T400",
+            "NVIDIA T500",
+            "NVIDIA T550",
+            "NVIDIA T600 Laptop GPU",
+            "NVIDIA T1000",
+            "Quadro T1000",
+            "Quadro T1200",
+            "Quadro T2000 with Max-Q Design",
+            "NVIDIA CMP 30HX",
+            "",
+            "Unknown Turing Device",
+        )
+        with mock.patch.dict(os.environ, {}, clear=False):
+            os.environ.pop("NEO_RIFE_FORCE_SM75_TC", None)
+            for name in tc_names:
+                self.assertTrue(_sm75_has_tensor_cores(name), f"Expected TC allow for {name!r}")
+            for name in non_tc_names:
+                self.assertFalse(_sm75_has_tensor_cores(name), f"Expected non-TC reject for {name!r}")
+
+        with mock.patch.dict(os.environ, {"NEO_RIFE_FORCE_SM75_TC": "1"}):
+            self.assertTrue(_sm75_has_tensor_cores("Unknown OEM TU104"))
+            self.assertTrue(_sm75_has_tensor_cores("NVIDIA GeForce GTX 1660 Ti"))
+
+        with mock.patch.dict(os.environ, {"NEO_RIFE_FORCE_SM75_TC": "0"}):
+            self.assertFalse(_sm75_has_tensor_cores("Tesla T4"))
+            self.assertFalse(_sm75_has_tensor_cores("NVIDIA GeForce RTX 2080 Ti"))
+
 
 class TestRootComfyImport(unittest.TestCase):
     def test_root_init_exports_node_mappings(self):

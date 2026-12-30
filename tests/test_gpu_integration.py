@@ -347,6 +347,20 @@ class TestGpuIntegration(unittest.TestCase):
             )
             self.assertGreater(orig_psnr, 35.0)
 
+    def test_05_tensor_core_mma_probe(self):
+        from neo_rife.backends._cuda_common import _KernelModule, _check_rt, _import_cuda
+        from neo_rife.backends.cuda_fused import _probe_tensor_core_mma
+        from neo_rife.kernels import load_tc_fatbin_bytes
+
+        drv, rt = _import_cuda()
+        _check_rt(rt, rt.cudaFree(0), "init primary context")
+        tcmod = _KernelModule(drv, load_tc_fatbin_bytes())
+        try:
+            vals = _probe_tensor_core_mma(rt, tcmod)
+        finally:
+            tcmod.close()
+        self.assertEqual(vals, (56.0, 80.0, 56.0, 80.0))
+
 
 if __name__ == "__main__":
     unittest.main()
