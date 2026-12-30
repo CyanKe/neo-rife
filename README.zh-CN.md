@@ -150,7 +150,7 @@ neon-rife -i input.mp4 -o output_60fps.mp4 -m rife426.pth -x 2 --scale auto
 
 - **支持模型与权重获取**：全覆盖 15 款官方 Practical-RIFE 4.x 权重（`4.7`、`4.8.1`、`4.9`、`4.13_lite`、`4.15_lite`、`4.17_lite`、`4.18`、`4.20`、`4.22`、`4.22_lite`、`4.25_lite`、`4.25`、`4.25_heavy`、`4.26`、`4.26_heavy`）。本仓库不附带第三方权重，请从上游官方仓库 [`hzwer/ECCV2022-RIFE`](https://github.com/hzwer/ECCV2022-RIFE)（其 README 附有官方下载链接）获取 `.pth` / `.pkl` 权重文件。
 - **2D 动漫 DRBA 接入示例**：[`examples/drba_tmap_demo.py`](examples/drba_tmap_demo.py)。
-- **实测状态与 ComfyUI 节点**：Python SDK 与 CLI 已在 6 款真实硬件上端到端验证通过；**ComfyUI 自定义节点（`NeonRifeVFI`）** 已在真实 **ComfyUI v0.47.3**（Python 3.13 + PyTorch 2.12+cu130，RTX 5070 Ti Laptop）上完成端到端实测验证（插件导入 `0.0 s`、冷启动 `0.17 s`、720p CPU `IMAGE` `5.81 ms/对` / 零拷贝 CUDA `2.96 ms/对`，真实 `/prompt` 服务器图 `LoadImage → ImageBatch → NeonRifeVFI → SaveImage` 实测导出）。克隆至 `ComfyUI/custom_nodes/neon-rife` 并安装 `requirements.txt` 即可使用（内置进度条、取消中断与 `soft_empty_cache()` 显存共存）。
+- **实测状态与 ComfyUI 节点**：Python SDK 与 CLI 已在 6 款真实硬件上端到端验证通过；**ComfyUI 自定义节点（`NeonRifeVFI`）** 已在真实 **ComfyUI v0.47.3**（Python 3.13 + PyTorch 2.12+cu130，RTX 5070 Ti Laptop）上完成端到端实测验证（插件导入 `0.0 s`、冷启动 `0.17 s`、720p CPU `IMAGE` `5.81 ms/对` / 零拷贝 CUDA `2.96 ms/对`，真实 `/prompt` 服务器图 `LoadImage → ImageBatch → NeonRifeVFI → SaveImage` 实测导出）。克隆至 `ComfyUI/custom_nodes/neon-rife` 并安装 `requirements.txt` 后，可直接把示例工作流 [`examples/comfyui_neon_rife_workflow.json`](examples/comfyui_neon_rife_workflow.json) 拖进画布使用（内置进度条、取消中断与 `soft_empty_cache()` 显存共存）。
 
 <details>
 <summary>📝 近期版本更新日志（v0.1.0 → v0.5.1 <code>2f8e916</code>）</summary>
