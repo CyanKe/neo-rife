@@ -1,0 +1,902 @@
+{
+  "schema": 1,
+  "protocol": "community_hardcore_v1",
+  "backend": "libaji_cuda_v0.35.1",
+  "measured_at": "2026-12-29T18:15:45.369798+00:00",
+  "topology": {
+    "name": "NVIDIA L4",
+    "sm_major": 8,
+    "sm_minor": 9,
+    "sm_arch": 89,
+    "sm_count": 58,
+    "l2_cache_bytes": 50331648,
+    "total_global_mem_mib": 22563,
+    "driver": "580.82.07",
+    "os": "Linux 6.6.159+",
+    "python": "3.13.18"
+  },
+  "onnx_sha256": {
+    "4.7": "31ee257db95a9cf10a6d06be6724982e4a7464cd09dc3b9e8d057121a70ee013",
+    "4.8.1": "0c97a567a57456abfd2ddd2d849437297ae374df5fa1979728eb4afe1a2eba6a",
+    "4.15_lite": "45f60a99f2b2bbdbbde79a9cebde39ac6ef60f70980b2c7328ba499884295b54",
+    "4.18": "c70ad8dc760d191fab3143adca57e6e71a9c1a0c49d85a77454ac5686cb158fc",
+    "4.22_lite": "a8112dcaa1d5c16995d8fb6e44220bd76990b486a50e55813adca50ea4ed63e7",
+    "4.25": "084f56a0c1e49f404d7a0a171b62a5d49078efdb02fea14d969069e604c60fe9",
+    "4.26": "af8392796b0ed769b8fcaeee0fbf5feee9c647d11a2575e50b620786f2536114",
+    "4.26_heavy": "bb49a35d0536c850fa37dfcb2e46baa145d90d54ce84586b8525acfd8e338295"
+  },
+  "config": {
+    "width": 1920,
+    "height": 1080,
+    "ring_frames": 16,
+    "rounds": 3,
+    "warmup": 50,
+    "iters": 300
+  },
+  "summary_rows": [
+    {
+      "model": "4.7",
+      "backend": "libaji_cuda",
+      "status": "ok",
+      "rounds_scored": 2,
+      "cold_init_s": 0.2013,
+      "resize_switch_ms": 218.64,
+      "vram_delta_mb": 350.0,
+      "native_desc": "native kernels: 4 blocks, scales 8/4/2/1, 4 feature channels",
+      "encode_mode": "1x_encode_rife_ids_seq / 0x_encode_dynamic_t / +NV12<->RGB_pad64",
+      "pad_rule": "mod64 (1920x1088, NV12->RGB->RIFE->NV12)",
+      "seq_host": {
+        "n": 600,
+        "median_ms": 9.628,
+        "iqr_ms": 0.352,
+        "p95_ms": 10.031,
+        "mean_ms": 9.677,
+        "min_ms": 9.302
+      },
+      "seq_gpu": {
+        "n": 600,
+        "median_ms": 9.614,
+        "iqr_ms": 0.355,
+        "p95_ms": 10.02,
+        "mean_ms": 9.663,
+        "min_ms": 9.291
+      },
+      "synth_host": {
+        "n": 600,
+        "median_ms": 8.783,
+        "iqr_ms": 0.135,
+        "p95_ms": 9.055,
+        "mean_ms": 8.796,
+        "min_ms": 8.555
+      },
+      "synth_gpu": {
+        "n": 600,
+        "median_ms": 8.769,
+        "iqr_ms": 0.136,
+        "p95_ms": 9.043,
+        "mean_ms": 8.783,
+        "min_ms": 8.544
+      },
+      "stateless_2x_host": {
+        "n": 150,
+        "median_ms": 9.988,
+        "iqr_ms": 0.087,
+        "p95_ms": 10.11,
+        "mean_ms": 9.985,
+        "min_ms": 9.792
+      },
+      "stateless_2x_gpu": {
+        "n": 150,
+        "median_ms": 9.971,
+        "iqr_ms": 0.085,
+        "p95_ms": 10.098,
+        "mean_ms": 9.969,
+        "min_ms": 9.769
+      },
+      "energy_mj_per_frame": 676.22,
+      "telemetry": {
+        "avg_clk_gr_mhz": 1171.5,
+        "clk_gr_max_dev_mhz": 75.0,
+        "avg_clk_mem_mhz": 6251.0,
+        "avg_power_w": 70.23,
+        "max_temp_c": 77.0,
+        "peak_mem_mib": 1276.0,
+        "isothermal_valid": false
+      }
+    },
+    {
+      "model": "4.8.1",
+      "backend": "libaji_cuda",
+      "status": "ok",
+      "rounds_scored": 2,
+      "cold_init_s": 0.1741,
+      "resize_switch_ms": 198.27,
+      "vram_delta_mb": 350.0,
+      "native_desc": "native kernels: 4 blocks, scales 8/4/2/1, 4 feature channels",
+      "encode_mode": "1x_encode_rife_ids_seq / 0x_encode_dynamic_t / +NV12<->RGB_pad64",
+      "pad_rule": "mod64 (1920x1088, NV12->RGB->RIFE->NV12)",
+      "seq_host": {
+        "n": 600,
+        "median_ms": 9.654,
+        "iqr_ms": 0.352,
+        "p95_ms": 10.016,
+        "mean_ms": 9.695,
+        "min_ms": 9.32
+      },
+      "seq_gpu": {
+        "n": 600,
+        "median_ms": 9.637,
+        "iqr_ms": 0.354,
+        "p95_ms": 10.004,
+        "mean_ms": 9.68,
+        "min_ms": 9.31
+      },
+      "synth_host": {
+        "n": 600,
+        "median_ms": 8.819,
+        "iqr_ms": 0.137,
+        "p95_ms": 9.077,
+        "mean_ms": 8.831,
+        "min_ms": 8.614
+      },
+      "synth_gpu": {
+        "n": 600,
+        "median_ms": 8.805,
+        "iqr_ms": 0.134,
+        "p95_ms": 9.064,
+        "mean_ms": 8.816,
+        "min_ms": 8.601
+      },
+      "stateless_2x_host": {
+        "n": 150,
+        "median_ms": 9.995,
+        "iqr_ms": 0.113,
+        "p95_ms": 10.15,
+        "mean_ms": 10.006,
+        "min_ms": 9.837
+      },
+      "stateless_2x_gpu": {
+        "n": 150,
+        "median_ms": 9.98,
+        "iqr_ms": 0.115,
+        "p95_ms": 10.136,
+        "mean_ms": 9.991,
+        "min_ms": 9.823
+      },
+      "energy_mj_per_frame": 686.74,
+      "telemetry": {
+        "avg_clk_gr_mhz": 1173.0,
+        "clk_gr_max_dev_mhz": 82.5,
+        "avg_clk_mem_mhz": 6251.0,
+        "avg_power_w": 71.14,
+        "max_temp_c": 77.0,
+        "peak_mem_mib": 1276.0,
+        "isothermal_valid": false
+      }
+    },
+    {
+      "model": "4.15_lite",
+      "backend": "libaji_cuda",
+      "status": "ok",
+      "rounds_scored": 2,
+      "cold_init_s": 0.0826,
+      "resize_switch_ms": 98.82,
+      "vram_delta_mb": 346.0,
+      "native_desc": "native kernels: 4 blocks, scales 8/4/2/1, 4 feature channels",
+      "encode_mode": "1x_encode_rife_ids_seq / 0x_encode_dynamic_t / +NV12<->RGB_pad64",
+      "pad_rule": "mod64 (1920x1088, NV12->RGB->RIFE->NV12)",
+      "seq_host": {
+        "n": 600,
+        "median_ms": 7.835,
+        "iqr_ms": 0.121,
+        "p95_ms": 8.06,
+        "mean_ms": 7.869,
+        "min_ms": 7.75
+      },
+      "seq_gpu": {
+        "n": 600,
+        "median_ms": 7.821,
+        "iqr_ms": 0.123,
+        "p95_ms": 8.046,
+        "mean_ms": 7.855,
+        "min_ms": 7.737
+      },
+      "synth_host": {
+        "n": 600,
+        "median_ms": 6.776,
+        "iqr_ms": 0.08,
+        "p95_ms": 6.886,
+        "mean_ms": 6.783,
+        "min_ms": 6.652
+      },
+      "synth_gpu": {
+        "n": 600,
+        "median_ms": 6.764,
+        "iqr_ms": 0.079,
+        "p95_ms": 6.872,
+        "mean_ms": 6.77,
+        "min_ms": 6.642
+      },
+      "stateless_2x_host": {
+        "n": 150,
+        "median_ms": 8.447,
+        "iqr_ms": 0.071,
+        "p95_ms": 8.569,
+        "mean_ms": 8.464,
+        "min_ms": 8.337
+      },
+      "stateless_2x_gpu": {
+        "n": 150,
+        "median_ms": 8.433,
+        "iqr_ms": 0.071,
+        "p95_ms": 8.554,
+        "mean_ms": 8.449,
+        "min_ms": 8.322
+      },
+      "energy_mj_per_frame": 561.46,
+      "telemetry": {
+        "avg_clk_gr_mhz": 1223.5,
+        "clk_gr_max_dev_mhz": 45.0,
+        "avg_clk_mem_mhz": 6251.0,
+        "avg_power_w": 71.66,
+        "max_temp_c": 77.0,
+        "peak_mem_mib": 1272.0,
+        "isothermal_valid": false
+      }
+    },
+    {
+      "model": "4.18",
+      "backend": "libaji_cuda",
+      "status": "ok",
+      "rounds_scored": 2,
+      "cold_init_s": 0.1774,
+      "resize_switch_ms": 192.25,
+      "vram_delta_mb": 350.0,
+      "native_desc": "native kernels: 4 blocks, scales 8/4/2/1, 8 feature channels",
+      "encode_mode": "1x_encode_rife_ids_seq / 0x_encode_dynamic_t / +NV12<->RGB_pad64",
+      "pad_rule": "mod64 (1920x1088, NV12->RGB->RIFE->NV12)",
+      "seq_host": {
+        "n": 600,
+        "median_ms": 10.533,
+        "iqr_ms": 0.273,
+        "p95_ms": 10.87,
+        "mean_ms": 10.555,
+        "min_ms": 10.202
+      },
+      "seq_gpu": {
+        "n": 600,
+        "median_ms": 10.518,
+        "iqr_ms": 0.273,
+        "p95_ms": 10.855,
+        "mean_ms": 10.538,
+        "min_ms": 10.19
+      },
+      "synth_host": {
+        "n": 600,
+        "median_ms": 8.845,
+        "iqr_ms": 0.133,
+        "p95_ms": 9.072,
+        "mean_ms": 8.86,
+        "min_ms": 8.631
+      },
+      "synth_gpu": {
+        "n": 600,
+        "median_ms": 8.829,
+        "iqr_ms": 0.134,
+        "p95_ms": 9.058,
+        "mean_ms": 8.846,
+        "min_ms": 8.619
+      },
+      "stateless_2x_host": {
+        "n": 150,
+        "median_ms": 11.711,
+        "iqr_ms": 0.173,
+        "p95_ms": 11.974,
+        "mean_ms": 11.726,
+        "min_ms": 11.413
+      },
+      "stateless_2x_gpu": {
+        "n": 150,
+        "median_ms": 11.697,
+        "iqr_ms": 0.172,
+        "p95_ms": 11.957,
+        "mean_ms": 11.712,
+        "min_ms": 11.401
+      },
+      "energy_mj_per_frame": 749.05,
+      "telemetry": {
+        "avg_clk_gr_mhz": 1135.9,
+        "clk_gr_max_dev_mhz": 90.0,
+        "avg_clk_mem_mhz": 6251.0,
+        "avg_power_w": 71.12,
+        "max_temp_c": 77.0,
+        "peak_mem_mib": 1276.0,
+        "isothermal_valid": false
+      }
+    },
+    {
+      "model": "4.22_lite",
+      "backend": "libaji_cuda",
+      "status": "ok",
+      "rounds_scored": 2,
+      "cold_init_s": 0.1596,
+      "resize_switch_ms": 175.4,
+      "vram_delta_mb": 376.0,
+      "native_desc": "native kernels: 4 blocks, scales 8/4/2/1, 4 feature channels",
+      "encode_mode": "1x_encode_rife_ids_seq / 0x_encode_dynamic_t / +NV12<->RGB_pad64",
+      "pad_rule": "mod64 (1920x1088, NV12->RGB->RIFE->NV12)",
+      "seq_host": {
+        "n": 600,
+        "median_ms": 8.025,
+        "iqr_ms": 0.161,
+        "p95_ms": 8.269,
+        "mean_ms": 8.069,
+        "min_ms": 7.933
+      },
+      "seq_gpu": {
+        "n": 600,
+        "median_ms": 8.012,
+        "iqr_ms": 0.16,
+        "p95_ms": 8.255,
+        "mean_ms": 8.055,
+        "min_ms": 7.922
+      },
+      "synth_host": {
+        "n": 600,
+        "median_ms": 6.978,
+        "iqr_ms": 0.091,
+        "p95_ms": 7.08,
+        "mean_ms": 6.985,
+        "min_ms": 6.893
+      },
+      "synth_gpu": {
+        "n": 600,
+        "median_ms": 6.964,
+        "iqr_ms": 0.091,
+        "p95_ms": 7.062,
+        "mean_ms": 6.971,
+        "min_ms": 6.882
+      },
+      "stateless_2x_host": {
+        "n": 150,
+        "median_ms": 8.604,
+        "iqr_ms": 0.09,
+        "p95_ms": 8.729,
+        "mean_ms": 8.608,
+        "min_ms": 8.434
+      },
+      "stateless_2x_gpu": {
+        "n": 150,
+        "median_ms": 8.591,
+        "iqr_ms": 0.091,
+        "p95_ms": 8.714,
+        "mean_ms": 8.594,
+        "min_ms": 8.421
+      },
+      "energy_mj_per_frame": 569.37,
+      "telemetry": {
+        "avg_clk_gr_mhz": 1242.2,
+        "clk_gr_max_dev_mhz": 75.0,
+        "avg_clk_mem_mhz": 6251.0,
+        "avg_power_w": 70.95,
+        "max_temp_c": 77.0,
+        "peak_mem_mib": 1302.0,
+        "isothermal_valid": false
+      }
+    },
+    {
+      "model": "4.25",
+      "backend": "libaji_cuda",
+      "status": "ok",
+      "rounds_scored": 2,
+      "cold_init_s": 0.1852,
+      "resize_switch_ms": 202.8,
+      "vram_delta_mb": 380.0,
+      "native_desc": "native kernels: 5 blocks, scales 8/8/4/2/1, 4 feature channels",
+      "encode_mode": "1x_encode_rife_ids_seq / 0x_encode_dynamic_t / +NV12<->RGB_pad64",
+      "pad_rule": "mod64 (1920x1088, NV12->RGB->RIFE->NV12)",
+      "seq_host": {
+        "n": 600,
+        "median_ms": 8.35,
+        "iqr_ms": 0.162,
+        "p95_ms": 8.578,
+        "mean_ms": 8.358,
+        "min_ms": 8.128
+      },
+      "seq_gpu": {
+        "n": 600,
+        "median_ms": 8.336,
+        "iqr_ms": 0.164,
+        "p95_ms": 8.561,
+        "mean_ms": 8.343,
+        "min_ms": 8.114
+      },
+      "synth_host": {
+        "n": 600,
+        "median_ms": 7.258,
+        "iqr_ms": 0.072,
+        "p95_ms": 7.323,
+        "mean_ms": 7.258,
+        "min_ms": 7.118
+      },
+      "synth_gpu": {
+        "n": 600,
+        "median_ms": 7.243,
+        "iqr_ms": 0.073,
+        "p95_ms": 7.31,
+        "mean_ms": 7.245,
+        "min_ms": 7.103
+      },
+      "stateless_2x_host": {
+        "n": 150,
+        "median_ms": 8.882,
+        "iqr_ms": 0.089,
+        "p95_ms": 9.052,
+        "mean_ms": 8.896,
+        "min_ms": 8.764
+      },
+      "stateless_2x_gpu": {
+        "n": 150,
+        "median_ms": 8.87,
+        "iqr_ms": 0.091,
+        "p95_ms": 9.037,
+        "mean_ms": 8.883,
+        "min_ms": 8.752
+      },
+      "energy_mj_per_frame": 583.96,
+      "telemetry": {
+        "avg_clk_gr_mhz": 1250.0,
+        "clk_gr_max_dev_mhz": 90.0,
+        "avg_clk_mem_mhz": 6251.0,
+        "avg_power_w": 69.94,
+        "max_temp_c": 77.0,
+        "peak_mem_mib": 1306.0,
+        "isothermal_valid": false
+      }
+    },
+    {
+      "model": "4.25_heavy",
+      "backend": "libaji_cuda",
+      "status": "unsupported",
+      "reason": "libaji aji_rife_model_name has no code for 4.25_heavy"
+    },
+    {
+      "model": "4.26",
+      "backend": "libaji_cuda",
+      "status": "ok",
+      "rounds_scored": 2,
+      "cold_init_s": 0.1895,
+      "resize_switch_ms": 202.55,
+      "vram_delta_mb": 378.0,
+      "native_desc": "native kernels: 5 blocks, scales 16/8/4/2/1, 4 feature channels",
+      "encode_mode": "1x_encode_rife_ids_seq / 0x_encode_dynamic_t / +NV12<->RGB_pad64",
+      "pad_rule": "mod64 (1920x1088, NV12->RGB->RIFE->NV12)",
+      "seq_host": {
+        "n": 600,
+        "median_ms": 8.011,
+        "iqr_ms": 0.16,
+        "p95_ms": 8.255,
+        "mean_ms": 8.044,
+        "min_ms": 7.881
+      },
+      "seq_gpu": {
+        "n": 600,
+        "median_ms": 7.999,
+        "iqr_ms": 0.158,
+        "p95_ms": 8.24,
+        "mean_ms": 8.031,
+        "min_ms": 7.869
+      },
+      "synth_host": {
+        "n": 600,
+        "median_ms": 6.949,
+        "iqr_ms": 0.092,
+        "p95_ms": 7.046,
+        "mean_ms": 6.955,
+        "min_ms": 6.821
+      },
+      "synth_gpu": {
+        "n": 600,
+        "median_ms": 6.937,
+        "iqr_ms": 0.092,
+        "p95_ms": 7.035,
+        "mean_ms": 6.942,
+        "min_ms": 6.807
+      },
+      "stateless_2x_host": {
+        "n": 150,
+        "median_ms": 8.572,
+        "iqr_ms": 0.075,
+        "p95_ms": 8.681,
+        "mean_ms": 8.573,
+        "min_ms": 8.39
+      },
+      "stateless_2x_gpu": {
+        "n": 150,
+        "median_ms": 8.562,
+        "iqr_ms": 0.076,
+        "p95_ms": 8.669,
+        "mean_ms": 8.562,
+        "min_ms": 8.379
+      },
+      "energy_mj_per_frame": 569.1,
+      "telemetry": {
+        "avg_clk_gr_mhz": 1240.3,
+        "clk_gr_max_dev_mhz": 75.0,
+        "avg_clk_mem_mhz": 6251.0,
+        "avg_power_w": 71.04,
+        "max_temp_c": 76.0,
+        "peak_mem_mib": 1304.0,
+        "isothermal_valid": false
+      }
+    },
+    {
+      "model": "4.26_heavy",
+      "backend": "libaji_cuda",
+      "status": "ok",
+      "rounds_scored": 2,
+      "cold_init_s": 0.1893,
+      "resize_switch_ms": 208.27,
+      "vram_delta_mb": 572.0,
+      "native_desc": "native kernels: 5 blocks, scales 16/8/4/2/1, 16 feature channels",
+      "encode_mode": "1x_encode_rife_ids_seq / 0x_encode_dynamic_t / +NV12<->RGB_pad64",
+      "pad_rule": "mod64 (1920x1088, NV12->RGB->RIFE->NV12)",
+      "seq_host": {
+        "n": 600,
+        "median_ms": 10.997,
+        "iqr_ms": 0.197,
+        "p95_ms": 11.248,
+        "mean_ms": 11.022,
+        "min_ms": 10.789
+      },
+      "seq_gpu": {
+        "n": 600,
+        "median_ms": 10.982,
+        "iqr_ms": 0.196,
+        "p95_ms": 11.23,
+        "mean_ms": 11.007,
+        "min_ms": 10.769
+      },
+      "synth_host": {
+        "n": 600,
+        "median_ms": 9.575,
+        "iqr_ms": 0.088,
+        "p95_ms": 9.709,
+        "mean_ms": 9.581,
+        "min_ms": 9.413
+      },
+      "synth_gpu": {
+        "n": 600,
+        "median_ms": 9.561,
+        "iqr_ms": 0.088,
+        "p95_ms": 9.692,
+        "mean_ms": 9.567,
+        "min_ms": 9.4
+      },
+      "stateless_2x_host": {
+        "n": 150,
+        "median_ms": 11.476,
+        "iqr_ms": 0.176,
+        "p95_ms": 11.664,
+        "mean_ms": 11.465,
+        "min_ms": 11.23
+      },
+      "stateless_2x_gpu": {
+        "n": 150,
+        "median_ms": 11.46,
+        "iqr_ms": 0.173,
+        "p95_ms": 11.651,
+        "mean_ms": 11.451,
+        "min_ms": 11.217
+      },
+      "energy_mj_per_frame": 780.29,
+      "telemetry": {
+        "avg_clk_gr_mhz": 1225.0,
+        "clk_gr_max_dev_mhz": 67.5,
+        "avg_clk_mem_mhz": 6251.0,
+        "avg_power_w": 70.96,
+        "max_temp_c": 76.0,
+        "peak_mem_mib": 1496.0,
+        "isothermal_valid": false
+      }
+    }
+  ],
+  "multires": {
+    "4.7": {
+      "480p": {
+        "status": "ok",
+        "seq_gpu_ms": 2.25,
+        "seq_host_ms": 2.261,
+        "synth_gpu_ms": 2.109,
+        "vram_delta_mb": 96.0
+      },
+      "720p": {
+        "status": "ok",
+        "seq_gpu_ms": 4.541,
+        "seq_host_ms": 4.552,
+        "synth_gpu_ms": 4.265,
+        "vram_delta_mb": 172.0
+      },
+      "1080p": {
+        "status": "ok",
+        "seq_gpu_ms": 9.498,
+        "seq_host_ms": 9.51,
+        "synth_gpu_ms": 8.729,
+        "vram_delta_mb": 350.0
+      },
+      "2k": {
+        "status": "ok",
+        "seq_gpu_ms": 10.001,
+        "seq_host_ms": 10.014,
+        "synth_gpu_ms": 9.218,
+        "vram_delta_mb": 376.0
+      },
+      "4k": {
+        "status": "ok",
+        "seq_gpu_ms": 40.274,
+        "seq_host_ms": 40.295,
+        "synth_gpu_ms": 39.59,
+        "vram_delta_mb": 1338.0
+      }
+    },
+    "4.8.1": {
+      "480p": {
+        "status": "ok",
+        "seq_gpu_ms": 2.245,
+        "seq_host_ms": 2.256,
+        "synth_gpu_ms": 2.11,
+        "vram_delta_mb": 96.0
+      },
+      "720p": {
+        "status": "ok",
+        "seq_gpu_ms": 4.532,
+        "seq_host_ms": 4.544,
+        "synth_gpu_ms": 4.264,
+        "vram_delta_mb": 172.0
+      },
+      "1080p": {
+        "status": "ok",
+        "seq_gpu_ms": 9.518,
+        "seq_host_ms": 9.532,
+        "synth_gpu_ms": 8.749,
+        "vram_delta_mb": 350.0
+      },
+      "2k": {
+        "status": "ok",
+        "seq_gpu_ms": 9.998,
+        "seq_host_ms": 10.014,
+        "synth_gpu_ms": 9.277,
+        "vram_delta_mb": 376.0
+      },
+      "4k": {
+        "status": "ok",
+        "seq_gpu_ms": 40.516,
+        "seq_host_ms": 40.537,
+        "synth_gpu_ms": 39.756,
+        "vram_delta_mb": 1338.0
+      }
+    },
+    "4.15_lite": {
+      "480p": {
+        "status": "ok",
+        "seq_gpu_ms": 1.783,
+        "seq_host_ms": 1.794,
+        "synth_gpu_ms": 1.594,
+        "vram_delta_mb": 90.0
+      },
+      "720p": {
+        "status": "ok",
+        "seq_gpu_ms": 3.683,
+        "seq_host_ms": 3.695,
+        "synth_gpu_ms": 3.261,
+        "vram_delta_mb": 168.0
+      },
+      "1080p": {
+        "status": "ok",
+        "seq_gpu_ms": 7.782,
+        "seq_host_ms": 7.795,
+        "synth_gpu_ms": 6.817,
+        "vram_delta_mb": 346.0
+      },
+      "2k": {
+        "status": "ok",
+        "seq_gpu_ms": 8.183,
+        "seq_host_ms": 8.196,
+        "synth_gpu_ms": 7.244,
+        "vram_delta_mb": 374.0
+      },
+      "4k": {
+        "status": "ok",
+        "seq_gpu_ms": 33.666,
+        "seq_host_ms": 33.682,
+        "synth_gpu_ms": 28.711,
+        "vram_delta_mb": 1332.0
+      }
+    },
+    "4.18": {
+      "480p": {
+        "status": "ok",
+        "seq_gpu_ms": 2.402,
+        "seq_host_ms": 2.419,
+        "synth_gpu_ms": 2.124,
+        "vram_delta_mb": 96.0
+      },
+      "720p": {
+        "status": "ok",
+        "seq_gpu_ms": 4.963,
+        "seq_host_ms": 4.977,
+        "synth_gpu_ms": 4.276,
+        "vram_delta_mb": 172.0
+      },
+      "1080p": {
+        "status": "ok",
+        "seq_gpu_ms": 10.401,
+        "seq_host_ms": 10.415,
+        "synth_gpu_ms": 8.768,
+        "vram_delta_mb": 350.0
+      },
+      "2k": {
+        "status": "ok",
+        "seq_gpu_ms": 11.151,
+        "seq_host_ms": 11.17,
+        "synth_gpu_ms": 9.297,
+        "vram_delta_mb": 376.0
+      },
+      "4k": {
+        "status": "ok",
+        "seq_gpu_ms": 46.933,
+        "seq_host_ms": 46.964,
+        "synth_gpu_ms": 39.906,
+        "vram_delta_mb": 1338.0
+      }
+    },
+    "4.22_lite": {
+      "480p": {
+        "status": "ok",
+        "seq_gpu_ms": 1.832,
+        "seq_host_ms": 1.843,
+        "synth_gpu_ms": 1.66,
+        "vram_delta_mb": 100.0
+      },
+      "720p": {
+        "status": "ok",
+        "seq_gpu_ms": 3.866,
+        "seq_host_ms": 3.877,
+        "synth_gpu_ms": 3.457,
+        "vram_delta_mb": 184.0
+      },
+      "1080p": {
+        "status": "ok",
+        "seq_gpu_ms": 7.982,
+        "seq_host_ms": 7.994,
+        "synth_gpu_ms": 7.058,
+        "vram_delta_mb": 376.0
+      },
+      "2k": {
+        "status": "ok",
+        "seq_gpu_ms": 8.395,
+        "seq_host_ms": 8.409,
+        "synth_gpu_ms": 7.39,
+        "vram_delta_mb": 406.0
+      },
+      "4k": {
+        "status": "ok",
+        "seq_gpu_ms": 33.085,
+        "seq_host_ms": 33.107,
+        "synth_gpu_ms": 28.003,
+        "vram_delta_mb": 1446.0
+      }
+    },
+    "4.25": {
+      "480p": {
+        "status": "ok",
+        "seq_gpu_ms": 1.965,
+        "seq_host_ms": 1.976,
+        "synth_gpu_ms": 1.783,
+        "vram_delta_mb": 102.0
+      },
+      "720p": {
+        "status": "ok",
+        "seq_gpu_ms": 4.024,
+        "seq_host_ms": 4.037,
+        "synth_gpu_ms": 3.596,
+        "vram_delta_mb": 186.0
+      },
+      "1080p": {
+        "status": "ok",
+        "seq_gpu_ms": 8.231,
+        "seq_host_ms": 8.244,
+        "synth_gpu_ms": 7.319,
+        "vram_delta_mb": 380.0
+      },
+      "2k": {
+        "status": "ok",
+        "seq_gpu_ms": 8.721,
+        "seq_host_ms": 8.734,
+        "synth_gpu_ms": 7.694,
+        "vram_delta_mb": 410.0
+      },
+      "4k": {
+        "status": "ok",
+        "seq_gpu_ms": 34.239,
+        "seq_host_ms": 34.257,
+        "synth_gpu_ms": 28.921,
+        "vram_delta_mb": 1452.0
+      }
+    },
+    "4.26": {
+      "480p": {
+        "status": "ok",
+        "seq_gpu_ms": 1.875,
+        "seq_host_ms": 1.886,
+        "synth_gpu_ms": 1.701,
+        "vram_delta_mb": 102.0
+      },
+      "720p": {
+        "status": "ok",
+        "seq_gpu_ms": 3.867,
+        "seq_host_ms": 3.879,
+        "synth_gpu_ms": 3.43,
+        "vram_delta_mb": 186.0
+      },
+      "1080p": {
+        "status": "ok",
+        "seq_gpu_ms": 7.952,
+        "seq_host_ms": 7.965,
+        "synth_gpu_ms": 7.039,
+        "vram_delta_mb": 378.0
+      },
+      "2k": {
+        "status": "ok",
+        "seq_gpu_ms": 8.431,
+        "seq_host_ms": 8.445,
+        "synth_gpu_ms": 7.42,
+        "vram_delta_mb": 408.0
+      },
+      "4k": {
+        "status": "ok",
+        "seq_gpu_ms": 32.492,
+        "seq_host_ms": 32.513,
+        "synth_gpu_ms": 27.314,
+        "vram_delta_mb": 1448.0
+      }
+    },
+    "4.26_heavy": {
+      "480p": {
+        "status": "ok",
+        "seq_gpu_ms": 2.626,
+        "seq_host_ms": 2.636,
+        "synth_gpu_ms": 2.412,
+        "vram_delta_mb": 142.0
+      },
+      "720p": {
+        "status": "ok",
+        "seq_gpu_ms": 5.409,
+        "seq_host_ms": 5.422,
+        "synth_gpu_ms": 4.744,
+        "vram_delta_mb": 274.0
+      },
+      "1080p": {
+        "status": "ok",
+        "seq_gpu_ms": 10.97,
+        "seq_host_ms": 10.982,
+        "synth_gpu_ms": 9.529,
+        "vram_delta_mb": 570.0
+      },
+      "2k": {
+        "status": "ok",
+        "seq_gpu_ms": 11.595,
+        "seq_host_ms": 11.613,
+        "synth_gpu_ms": 10.095,
+        "vram_delta_mb": 612.0
+      },
+      "4k": {
+        "status": "ok",
+        "seq_gpu_ms": 43.602,
+        "seq_host_ms": 43.626,
+        "synth_gpu_ms": 36.989,
+        "vram_delta_mb": 2214.0
+      }
+    }
+  }
+}

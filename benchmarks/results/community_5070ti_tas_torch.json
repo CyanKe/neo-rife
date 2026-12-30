@@ -1,0 +1,1589 @@
+{
+  "schema": 1,
+  "protocol": "community_hardcore_v1",
+  "measured_at": "2026-12-29T12:52:56.718433+00:00",
+  "topology": {
+    "name": "NVIDIA GeForce RTX 5070 Ti Laptop GPU",
+    "sm_major": 12,
+    "sm_minor": 0,
+    "sm_arch": 120,
+    "sm_count": 46,
+    "l2_cache_bytes": 37748736,
+    "total_global_mem_mib": 12200,
+    "driver": "621.40",
+    "os": "Windows 11",
+    "python": "3.14.6"
+  },
+  "software": {
+    "python": "3.14.6",
+    "platform": "Windows-11-10.0.26300-SP0",
+    "torch_version": "2.15.0+cu132",
+    "neo_rife": "0.2.0",
+    "ffmpeg": "ffmpeg version 9.1-full_build-www.gyan.dev Copyright (c) 2000-2026 the FFmpeg developers"
+  },
+  "clock_lock": {
+    "requested": false,
+    "locked": false,
+    "mode": "track_b_default_boost"
+  },
+  "ring_source": "video:even_30fps.mkv",
+  "config": {
+    "track": "B",
+    "width": 1920,
+    "height": 1080,
+    "scale": 1.0,
+    "ring_frames": 16,
+    "rounds": 3,
+    "warmup": 50,
+    "iters": 300,
+    "cool_to_temp": 0.0
+  },
+  "weights_sha256": {
+    "4.7": {
+      "file": "rife47.pth",
+      "size_bytes": 21344827,
+      "sha256": "6a8a825ab2750558bdd20dcced386fd82b7222c7ba58c11d3b611d9c44f1be63"
+    },
+    "4.8.1": {
+      "file": "rife48.pth",
+      "size_bytes": 21349595,
+      "sha256": "7456a34db870a27db22bd010d644f6db4247ed7d3ac03faffd20fb078bb00871"
+    },
+    "4.15_lite": {
+      "file": "rife415_lite.pth",
+      "size_bytes": 10516847,
+      "sha256": "54fe3fb51efb880f64ffe2048a88220ad2b0b3d03f7cb800742e90821dcfb24f"
+    },
+    "4.18": {
+      "file": "rife418.pth",
+      "size_bytes": 22912325,
+      "sha256": "955fc8b552417ae4808999f5d671d024438e904c0bebf766ae6fb61806ce021c"
+    },
+    "4.22_lite": {
+      "file": "rife422_lite.pth",
+      "size_bytes": 19511282,
+      "sha256": "43bcc14897c624b82de69796e7b457ac42edc41f25d2876b54aaec6ecca6336d"
+    },
+    "4.25": {
+      "file": "rife425.pth",
+      "size_bytes": 24636301,
+      "sha256": "6615790efd627772917205db291f51cd392528a157ecbb2ecaeec3bff8eb6de2"
+    },
+    "4.25_heavy": {
+      "file": "rife425_heavy.safetensors",
+      "size_bytes": 86669512,
+      "sha256": "aaaac0230d26a38c08294be8c216782f46f0cd8c2134f370df6a88a62dfc0855"
+    },
+    "4.26": {
+      "file": "rife426.pth",
+      "size_bytes": 22707395,
+      "sha256": "f772aa3d9889b29875d9e9fa42105b1ca5fe1f13f1bb61adb2880bf1acee5633"
+    },
+    "4.26_heavy": {
+      "file": "rife426_heavy.pth",
+      "size_bytes": 22942491,
+      "sha256": "b5029769651890b406c4873dca3e4479e10906ea2c7c008493ae1013816954a5"
+    }
+  },
+  "summary_rows": [
+    {
+      "model": "4.7",
+      "backend": "tas_fp16",
+      "status": "unsupported",
+      "reason": "tas_kernels does not support 4.7"
+    },
+    {
+      "model": "4.7",
+      "backend": "tas_int8",
+      "status": "unsupported",
+      "reason": "tas_kernels does not support 4.7"
+    },
+    {
+      "model": "4.7",
+      "backend": "torch_fp16",
+      "status": "ok",
+      "rounds_scored": 2,
+      "cold_init_s": 0.1277,
+      "resize_switch_ms": null,
+      "encode_mode": "2x_encode_stateless (unmodified Practical-RIFE FP16)",
+      "pad_rule": "mod128 zero (1920x1152)",
+      "seq_host": {
+        "n": 600,
+        "median_ms": 27.65,
+        "iqr_ms": 0.519,
+        "p95_ms": 28.424,
+        "mean_ms": 27.708,
+        "min_ms": 27.057
+      },
+      "seq_gpu": {
+        "n": 600,
+        "median_ms": 27.584,
+        "iqr_ms": 0.518,
+        "p95_ms": 28.357,
+        "mean_ms": 27.642,
+        "min_ms": 27.008
+      },
+      "synth_host": null,
+      "synth_gpu": null,
+      "energy_mj_per_frame": 3442.29,
+      "telemetry": {
+        "avg_clk_gr_mhz": 2588.6,
+        "clk_gr_max_dev_mhz": 8.0,
+        "avg_clk_mem_mhz": 9001.0,
+        "avg_power_w": 124.5,
+        "max_temp_c": 71.3,
+        "peak_mem_mib": 4109.0,
+        "isothermal_valid": true,
+        "per_round": [
+          {
+            "telemetry_backend": "nvidia-smi",
+            "n_samples": 30,
+            "avg_clk_gr_mhz": 2588.6,
+            "median_clk_gr_mhz": 2587.0,
+            "clk_gr_max_dev_mhz": 8.0,
+            "avg_clk_mem_mhz": 9001.0,
+            "mclk_stable": true,
+            "avg_power_w": 124.27,
+            "max_power_w": 130.59,
+            "avg_temp_c": 70.1,
+            "max_temp_c": 71.0,
+            "peak_mem_mib": 4109.0,
+            "throttle_sw_power_cap": false,
+            "throttle_hw_thermal": false,
+            "throttle_sw_thermal": false,
+            "throttle_hw_slowdown": false,
+            "isothermal_valid": true
+          },
+          {
+            "telemetry_backend": "nvidia-smi",
+            "n_samples": 30,
+            "avg_clk_gr_mhz": 2588.6,
+            "median_clk_gr_mhz": 2587.0,
+            "clk_gr_max_dev_mhz": 8.0,
+            "avg_clk_mem_mhz": 9001.0,
+            "mclk_stable": true,
+            "avg_power_w": 124.72,
+            "max_power_w": 132.83,
+            "avg_temp_c": 70.2,
+            "max_temp_c": 71.3,
+            "peak_mem_mib": 4101.0,
+            "throttle_sw_power_cap": false,
+            "throttle_hw_thermal": false,
+            "throttle_sw_thermal": false,
+            "throttle_hw_slowdown": false,
+            "isothermal_valid": true
+          }
+        ]
+      }
+    },
+    {
+      "model": "4.8.1",
+      "backend": "tas_fp16",
+      "status": "unsupported",
+      "reason": "tas_kernels does not support 4.8.1"
+    },
+    {
+      "model": "4.8.1",
+      "backend": "tas_int8",
+      "status": "unsupported",
+      "reason": "tas_kernels does not support 4.8.1"
+    },
+    {
+      "model": "4.8.1",
+      "backend": "torch_fp16",
+      "status": "ok",
+      "rounds_scored": 2,
+      "cold_init_s": 0.0472,
+      "resize_switch_ms": null,
+      "encode_mode": "2x_encode_stateless (unmodified Practical-RIFE FP16)",
+      "pad_rule": "mod128 zero (1920x1152)",
+      "seq_host": {
+        "n": 600,
+        "median_ms": 27.609,
+        "iqr_ms": 0.52,
+        "p95_ms": 28.415,
+        "mean_ms": 27.659,
+        "min_ms": 26.977
+      },
+      "seq_gpu": {
+        "n": 600,
+        "median_ms": 27.547,
+        "iqr_ms": 0.512,
+        "p95_ms": 28.331,
+        "mean_ms": 27.59,
+        "min_ms": 26.928
+      },
+      "synth_host": null,
+      "synth_gpu": null,
+      "energy_mj_per_frame": 3420.06,
+      "telemetry": {
+        "avg_clk_gr_mhz": 2591.6,
+        "clk_gr_max_dev_mhz": 8.0,
+        "avg_clk_mem_mhz": 9001.0,
+        "avg_power_w": 123.88,
+        "max_temp_c": 70.9,
+        "peak_mem_mib": 4092.0,
+        "isothermal_valid": true,
+        "per_round": [
+          {
+            "telemetry_backend": "nvidia-smi",
+            "n_samples": 30,
+            "avg_clk_gr_mhz": 2590.7,
+            "median_clk_gr_mhz": 2587.0,
+            "clk_gr_max_dev_mhz": 8.0,
+            "avg_clk_mem_mhz": 9001.0,
+            "mclk_stable": true,
+            "avg_power_w": 123.79,
+            "max_power_w": 124.44,
+            "avg_temp_c": 69.7,
+            "max_temp_c": 70.7,
+            "peak_mem_mib": 4082.0,
+            "throttle_sw_power_cap": false,
+            "throttle_hw_thermal": false,
+            "throttle_sw_thermal": false,
+            "throttle_hw_slowdown": false,
+            "isothermal_valid": true
+          },
+          {
+            "telemetry_backend": "nvidia-smi",
+            "n_samples": 30,
+            "avg_clk_gr_mhz": 2592.6,
+            "median_clk_gr_mhz": 2595.0,
+            "clk_gr_max_dev_mhz": 8.0,
+            "avg_clk_mem_mhz": 9001.0,
+            "mclk_stable": true,
+            "avg_power_w": 123.96,
+            "max_power_w": 124.69,
+            "avg_temp_c": 70.1,
+            "max_temp_c": 70.9,
+            "peak_mem_mib": 4092.0,
+            "throttle_sw_power_cap": false,
+            "throttle_hw_thermal": false,
+            "throttle_sw_thermal": false,
+            "throttle_hw_slowdown": false,
+            "isothermal_valid": true
+          }
+        ]
+      }
+    },
+    {
+      "model": "4.15_lite",
+      "backend": "tas_fp16",
+      "status": "ok",
+      "rounds_scored": 2,
+      "cold_init_s": 0.155,
+      "resize_switch_ms": null,
+      "encode_mode": "1x_encode_pair+flow / 0x_encode_dynamic_t_flow",
+      "pad_rule": "TAS internal (1920x1080 fixed at init)",
+      "seq_host": {
+        "n": 600,
+        "median_ms": 3.092,
+        "iqr_ms": 0.057,
+        "p95_ms": 3.398,
+        "mean_ms": 3.131,
+        "min_ms": 3.003
+      },
+      "seq_gpu": {
+        "n": 600,
+        "median_ms": 3.048,
+        "iqr_ms": 0.032,
+        "p95_ms": 3.322,
+        "mean_ms": 3.084,
+        "min_ms": 2.982
+      },
+      "synth_host": {
+        "n": 600,
+        "median_ms": 2.833,
+        "iqr_ms": 0.063,
+        "p95_ms": 3.083,
+        "mean_ms": 2.868,
+        "min_ms": 2.755
+      },
+      "synth_gpu": {
+        "n": 600,
+        "median_ms": 2.79,
+        "iqr_ms": 0.037,
+        "p95_ms": 3.029,
+        "mean_ms": 2.821,
+        "min_ms": 2.731
+      },
+      "energy_mj_per_frame": 420.09,
+      "telemetry": {
+        "avg_clk_gr_mhz": 2456.1,
+        "clk_gr_max_dev_mhz": 195.0,
+        "avg_clk_mem_mhz": 9001.0,
+        "avg_power_w": 135.87,
+        "max_temp_c": 76.7,
+        "peak_mem_mib": 3528.0,
+        "isothermal_valid": false,
+        "per_round": [
+          {
+            "telemetry_backend": "nvidia-smi",
+            "n_samples": 4,
+            "avg_clk_gr_mhz": 2355.0,
+            "median_clk_gr_mhz": 2355.0,
+            "clk_gr_max_dev_mhz": 195.0,
+            "avg_clk_mem_mhz": 9001.0,
+            "mclk_stable": true,
+            "avg_power_w": 133.38,
+            "max_power_w": 147.14,
+            "avg_temp_c": 75.0,
+            "max_temp_c": 76.4,
+            "peak_mem_mib": 3523.0,
+            "throttle_sw_power_cap": false,
+            "throttle_hw_thermal": false,
+            "throttle_sw_thermal": false,
+            "throttle_hw_slowdown": false,
+            "isothermal_valid": false
+          },
+          {
+            "telemetry_backend": "nvidia-smi",
+            "n_samples": 4,
+            "avg_clk_gr_mhz": 2557.2,
+            "median_clk_gr_mhz": 2546.0,
+            "clk_gr_max_dev_mhz": 49.0,
+            "avg_clk_mem_mhz": 9001.0,
+            "mclk_stable": true,
+            "avg_power_w": 138.35,
+            "max_power_w": 150.58,
+            "avg_temp_c": 74.7,
+            "max_temp_c": 76.7,
+            "peak_mem_mib": 3528.0,
+            "throttle_sw_power_cap": false,
+            "throttle_hw_thermal": false,
+            "throttle_sw_thermal": false,
+            "throttle_hw_slowdown": false,
+            "isothermal_valid": false
+          }
+        ]
+      }
+    },
+    {
+      "model": "4.15_lite",
+      "backend": "tas_int8",
+      "status": "error",
+      "reason": "ValueError: int8=True: no value ranges are embedded for this rife4.15-lite checkpoint (only for rife4.26); make them with tests/calibrate_rife_int8.py and pass int8Calib"
+    },
+    {
+      "model": "4.15_lite",
+      "backend": "torch_fp16",
+      "status": "ok",
+      "rounds_scored": 2,
+      "cold_init_s": 0.0368,
+      "resize_switch_ms": null,
+      "encode_mode": "2x_encode_stateless (unmodified Practical-RIFE FP16)",
+      "pad_rule": "mod128 zero (1920x1152)",
+      "seq_host": {
+        "n": 600,
+        "median_ms": 26.486,
+        "iqr_ms": 0.636,
+        "p95_ms": 27.405,
+        "mean_ms": 26.544,
+        "min_ms": 25.66
+      },
+      "seq_gpu": {
+        "n": 600,
+        "median_ms": 26.421,
+        "iqr_ms": 0.651,
+        "p95_ms": 27.311,
+        "mean_ms": 26.476,
+        "min_ms": 25.604
+      },
+      "synth_host": null,
+      "synth_gpu": null,
+      "energy_mj_per_frame": 3230.76,
+      "telemetry": {
+        "avg_clk_gr_mhz": 2587.0,
+        "clk_gr_max_dev_mhz": 0.0,
+        "avg_clk_mem_mhz": 9001.0,
+        "avg_power_w": 121.98,
+        "max_temp_c": 70.3,
+        "peak_mem_mib": 3965.0,
+        "isothermal_valid": true,
+        "per_round": [
+          {
+            "telemetry_backend": "nvidia-smi",
+            "n_samples": 29,
+            "avg_clk_gr_mhz": 2587.0,
+            "median_clk_gr_mhz": 2587.0,
+            "clk_gr_max_dev_mhz": 0.0,
+            "avg_clk_mem_mhz": 9001.0,
+            "mclk_stable": true,
+            "avg_power_w": 122.0,
+            "max_power_w": 122.51,
+            "avg_temp_c": 69.4,
+            "max_temp_c": 70.3,
+            "peak_mem_mib": 3964.0,
+            "throttle_sw_power_cap": false,
+            "throttle_hw_thermal": false,
+            "throttle_sw_thermal": false,
+            "throttle_hw_slowdown": false,
+            "isothermal_valid": true
+          },
+          {
+            "telemetry_backend": "nvidia-smi",
+            "n_samples": 29,
+            "avg_clk_gr_mhz": 2587.0,
+            "median_clk_gr_mhz": 2587.0,
+            "clk_gr_max_dev_mhz": 0.0,
+            "avg_clk_mem_mhz": 9001.0,
+            "mclk_stable": true,
+            "avg_power_w": 121.96,
+            "max_power_w": 122.57,
+            "avg_temp_c": 69.6,
+            "max_temp_c": 70.2,
+            "peak_mem_mib": 3965.0,
+            "throttle_sw_power_cap": false,
+            "throttle_hw_thermal": false,
+            "throttle_sw_thermal": false,
+            "throttle_hw_slowdown": false,
+            "isothermal_valid": true
+          }
+        ]
+      }
+    },
+    {
+      "model": "4.18",
+      "backend": "tas_fp16",
+      "status": "ok",
+      "rounds_scored": 2,
+      "cold_init_s": 0.0412,
+      "resize_switch_ms": null,
+      "encode_mode": "1x_encode_pair+flow / 0x_encode_dynamic_t_flow",
+      "pad_rule": "TAS internal (1920x1080 fixed at init)",
+      "seq_host": {
+        "n": 600,
+        "median_ms": 5.426,
+        "iqr_ms": 0.121,
+        "p95_ms": 5.822,
+        "mean_ms": 5.488,
+        "min_ms": 5.305
+      },
+      "seq_gpu": {
+        "n": 600,
+        "median_ms": 5.369,
+        "iqr_ms": 0.065,
+        "p95_ms": 5.771,
+        "mean_ms": 5.427,
+        "min_ms": 5.285
+      },
+      "synth_host": {
+        "n": 600,
+        "median_ms": 4.754,
+        "iqr_ms": 0.19,
+        "p95_ms": 5.069,
+        "mean_ms": 4.814,
+        "min_ms": 4.627
+      },
+      "synth_gpu": {
+        "n": 600,
+        "median_ms": 4.686,
+        "iqr_ms": 0.185,
+        "p95_ms": 4.999,
+        "mean_ms": 4.754,
+        "min_ms": 4.598
+      },
+      "energy_mj_per_frame": 769.81,
+      "telemetry": {
+        "avg_clk_gr_mhz": 2507.0,
+        "clk_gr_max_dev_mhz": 593.0,
+        "avg_clk_mem_mhz": 9001.0,
+        "avg_power_w": 141.88,
+        "max_temp_c": 76.2,
+        "peak_mem_mib": 3581.0,
+        "isothermal_valid": false,
+        "per_round": [
+          {
+            "telemetry_backend": "nvidia-smi",
+            "n_samples": 5,
+            "avg_clk_gr_mhz": 2449.2,
+            "median_clk_gr_mhz": 2565.0,
+            "clk_gr_max_dev_mhz": 593.0,
+            "avg_clk_mem_mhz": 9001.0,
+            "mclk_stable": true,
+            "avg_power_w": 140.88,
+            "max_power_w": 153.37,
+            "avg_temp_c": 75.2,
+            "max_temp_c": 75.8,
+            "peak_mem_mib": 3576.0,
+            "throttle_sw_power_cap": false,
+            "throttle_hw_thermal": false,
+            "throttle_sw_thermal": false,
+            "throttle_hw_slowdown": false,
+            "isothermal_valid": false
+          },
+          {
+            "telemetry_backend": "nvidia-smi",
+            "n_samples": 5,
+            "avg_clk_gr_mhz": 2564.8,
+            "median_clk_gr_mhz": 2572.0,
+            "clk_gr_max_dev_mhz": 22.0,
+            "avg_clk_mem_mhz": 9001.0,
+            "mclk_stable": true,
+            "avg_power_w": 142.87,
+            "max_power_w": 152.57,
+            "avg_temp_c": 75.6,
+            "max_temp_c": 76.2,
+            "peak_mem_mib": 3581.0,
+            "throttle_sw_power_cap": false,
+            "throttle_hw_thermal": false,
+            "throttle_sw_thermal": false,
+            "throttle_hw_slowdown": false,
+            "isothermal_valid": true
+          }
+        ]
+      }
+    },
+    {
+      "model": "4.18",
+      "backend": "tas_int8",
+      "status": "error",
+      "reason": "ValueError: int8=True: no value ranges are embedded for this rife4.18 checkpoint (only for rife4.26); make them with tests/calibrate_rife_int8.py and pass int8Calib"
+    },
+    {
+      "model": "4.18",
+      "backend": "torch_fp16",
+      "status": "ok",
+      "rounds_scored": 2,
+      "cold_init_s": 0.0584,
+      "resize_switch_ms": null,
+      "encode_mode": "2x_encode_stateless (unmodified Practical-RIFE FP16)",
+      "pad_rule": "mod128 zero (1920x1152)",
+      "seq_host": {
+        "n": 600,
+        "median_ms": 37.134,
+        "iqr_ms": 0.541,
+        "p95_ms": 37.949,
+        "mean_ms": 37.206,
+        "min_ms": 36.417
+      },
+      "seq_gpu": {
+        "n": 600,
+        "median_ms": 37.062,
+        "iqr_ms": 0.524,
+        "p95_ms": 37.859,
+        "mean_ms": 37.129,
+        "min_ms": 36.364
+      },
+      "synth_host": null,
+      "synth_gpu": null,
+      "energy_mj_per_frame": 4500.83,
+      "telemetry": {
+        "avg_clk_gr_mhz": 2595.0,
+        "clk_gr_max_dev_mhz": 0.0,
+        "avg_clk_mem_mhz": 9001.0,
+        "avg_power_w": 121.2,
+        "max_temp_c": 70.5,
+        "peak_mem_mib": 4385.0,
+        "isothermal_valid": true,
+        "per_round": [
+          {
+            "telemetry_backend": "nvidia-smi",
+            "n_samples": 41,
+            "avg_clk_gr_mhz": 2595.0,
+            "median_clk_gr_mhz": 2595.0,
+            "clk_gr_max_dev_mhz": 0.0,
+            "avg_clk_mem_mhz": 9001.0,
+            "mclk_stable": true,
+            "avg_power_w": 121.11,
+            "max_power_w": 121.64,
+            "avg_temp_c": 69.2,
+            "max_temp_c": 70.1,
+            "peak_mem_mib": 4380.0,
+            "throttle_sw_power_cap": false,
+            "throttle_hw_thermal": false,
+            "throttle_sw_thermal": false,
+            "throttle_hw_slowdown": false,
+            "isothermal_valid": true
+          },
+          {
+            "telemetry_backend": "nvidia-smi",
+            "n_samples": 41,
+            "avg_clk_gr_mhz": 2595.0,
+            "median_clk_gr_mhz": 2595.0,
+            "clk_gr_max_dev_mhz": 0.0,
+            "avg_clk_mem_mhz": 9001.0,
+            "mclk_stable": true,
+            "avg_power_w": 121.3,
+            "max_power_w": 121.64,
+            "avg_temp_c": 69.3,
+            "max_temp_c": 70.5,
+            "peak_mem_mib": 4385.0,
+            "throttle_sw_power_cap": false,
+            "throttle_hw_thermal": false,
+            "throttle_sw_thermal": false,
+            "throttle_hw_slowdown": false,
+            "isothermal_valid": true
+          }
+        ]
+      }
+    },
+    {
+      "model": "4.22_lite",
+      "backend": "tas_fp16",
+      "status": "ok",
+      "rounds_scored": 2,
+      "cold_init_s": 0.0424,
+      "resize_switch_ms": null,
+      "encode_mode": "1x_encode_pair+flow / 0x_encode_dynamic_t_flow",
+      "pad_rule": "TAS internal (1920x1080 fixed at init)",
+      "seq_host": {
+        "n": 600,
+        "median_ms": 3.002,
+        "iqr_ms": 0.134,
+        "p95_ms": 3.274,
+        "mean_ms": 3.012,
+        "min_ms": 2.815
+      },
+      "seq_gpu": {
+        "n": 600,
+        "median_ms": 2.959,
+        "iqr_ms": 0.094,
+        "p95_ms": 3.217,
+        "mean_ms": 2.961,
+        "min_ms": 2.793
+      },
+      "synth_host": {
+        "n": 600,
+        "median_ms": 2.661,
+        "iqr_ms": 0.207,
+        "p95_ms": 2.999,
+        "mean_ms": 2.688,
+        "min_ms": 2.498
+      },
+      "synth_gpu": {
+        "n": 600,
+        "median_ms": 2.603,
+        "iqr_ms": 0.19,
+        "p95_ms": 2.954,
+        "mean_ms": 2.638,
+        "min_ms": 2.48
+      },
+      "energy_mj_per_frame": 382.56,
+      "telemetry": {
+        "avg_clk_gr_mhz": 2441.0,
+        "clk_gr_max_dev_mhz": 487.0,
+        "avg_clk_mem_mhz": 9501.0,
+        "avg_power_w": 127.44,
+        "max_temp_c": 75.6,
+        "peak_mem_mib": 3573.0,
+        "isothermal_valid": false,
+        "per_round": [
+          {
+            "telemetry_backend": "nvidia-smi",
+            "n_samples": 4,
+            "avg_clk_gr_mhz": 2448.5,
+            "median_clk_gr_mhz": 2561.0,
+            "clk_gr_max_dev_mhz": 469.0,
+            "avg_clk_mem_mhz": 10001.0,
+            "mclk_stable": false,
+            "avg_power_w": 126.56,
+            "max_power_w": 138.47,
+            "avg_temp_c": 73.7,
+            "max_temp_c": 75.6,
+            "peak_mem_mib": 3547.0,
+            "throttle_sw_power_cap": false,
+            "throttle_hw_thermal": false,
+            "throttle_sw_thermal": false,
+            "throttle_hw_slowdown": false,
+            "isothermal_valid": false
+          },
+          {
+            "telemetry_backend": "nvidia-smi",
+            "n_samples": 4,
+            "avg_clk_gr_mhz": 2433.5,
+            "median_clk_gr_mhz": 2542.0,
+            "clk_gr_max_dev_mhz": 487.0,
+            "avg_clk_mem_mhz": 9001.0,
+            "mclk_stable": true,
+            "avg_power_w": 128.31,
+            "max_power_w": 138.8,
+            "avg_temp_c": 73.4,
+            "max_temp_c": 75.4,
+            "peak_mem_mib": 3573.0,
+            "throttle_sw_power_cap": false,
+            "throttle_hw_thermal": false,
+            "throttle_sw_thermal": false,
+            "throttle_hw_slowdown": false,
+            "isothermal_valid": false
+          }
+        ]
+      }
+    },
+    {
+      "model": "4.22_lite",
+      "backend": "tas_int8",
+      "status": "error",
+      "reason": "ValueError: int8=True: no value ranges are embedded for this rife4.22-lite checkpoint (only for rife4.26); make them with tests/calibrate_rife_int8.py and pass int8Calib"
+    },
+    {
+      "model": "4.22_lite",
+      "backend": "torch_fp16",
+      "status": "ok",
+      "rounds_scored": 2,
+      "cold_init_s": 0.0515,
+      "resize_switch_ms": null,
+      "encode_mode": "2x_encode_stateless (unmodified Practical-RIFE FP16)",
+      "pad_rule": "mod128 zero (1920x1152)",
+      "seq_host": {
+        "n": 600,
+        "median_ms": 27.528,
+        "iqr_ms": 0.556,
+        "p95_ms": 28.32,
+        "mean_ms": 27.566,
+        "min_ms": 26.822
+      },
+      "seq_gpu": {
+        "n": 600,
+        "median_ms": 27.455,
+        "iqr_ms": 0.56,
+        "p95_ms": 28.247,
+        "mean_ms": 27.497,
+        "min_ms": 26.771
+      },
+      "synth_host": null,
+      "synth_gpu": null,
+      "energy_mj_per_frame": 3362.13,
+      "telemetry": {
+        "avg_clk_gr_mhz": 2595.0,
+        "clk_gr_max_dev_mhz": 0.0,
+        "avg_clk_mem_mhz": 9001.0,
+        "avg_power_w": 122.14,
+        "max_temp_c": 70.0,
+        "peak_mem_mib": 4266.0,
+        "isothermal_valid": true,
+        "per_round": [
+          {
+            "telemetry_backend": "nvidia-smi",
+            "n_samples": 30,
+            "avg_clk_gr_mhz": 2595.0,
+            "median_clk_gr_mhz": 2595.0,
+            "clk_gr_max_dev_mhz": 0.0,
+            "avg_clk_mem_mhz": 9001.0,
+            "mclk_stable": true,
+            "avg_power_w": 122.51,
+            "max_power_w": 131.1,
+            "avg_temp_c": 69.1,
+            "max_temp_c": 70.0,
+            "peak_mem_mib": 4266.0,
+            "throttle_sw_power_cap": false,
+            "throttle_hw_thermal": false,
+            "throttle_sw_thermal": false,
+            "throttle_hw_slowdown": false,
+            "isothermal_valid": true
+          },
+          {
+            "telemetry_backend": "nvidia-smi",
+            "n_samples": 30,
+            "avg_clk_gr_mhz": 2595.0,
+            "median_clk_gr_mhz": 2595.0,
+            "clk_gr_max_dev_mhz": 0.0,
+            "avg_clk_mem_mhz": 9001.0,
+            "mclk_stable": true,
+            "avg_power_w": 121.76,
+            "max_power_w": 122.35,
+            "avg_temp_c": 69.2,
+            "max_temp_c": 69.9,
+            "peak_mem_mib": 4263.0,
+            "throttle_sw_power_cap": false,
+            "throttle_hw_thermal": false,
+            "throttle_sw_thermal": false,
+            "throttle_hw_slowdown": false,
+            "isothermal_valid": true
+          }
+        ]
+      }
+    },
+    {
+      "model": "4.25",
+      "backend": "tas_fp16",
+      "status": "ok",
+      "rounds_scored": 2,
+      "cold_init_s": 0.0587,
+      "resize_switch_ms": null,
+      "encode_mode": "1x_encode_pair+flow / 0x_encode_dynamic_t_flow",
+      "pad_rule": "TAS internal (1920x1080 fixed at init)",
+      "seq_host": {
+        "n": 600,
+        "median_ms": 2.748,
+        "iqr_ms": 0.079,
+        "p95_ms": 3.028,
+        "mean_ms": 2.768,
+        "min_ms": 2.574
+      },
+      "seq_gpu": {
+        "n": 600,
+        "median_ms": 2.707,
+        "iqr_ms": 0.06,
+        "p95_ms": 2.965,
+        "mean_ms": 2.723,
+        "min_ms": 2.558
+      },
+      "synth_host": {
+        "n": 600,
+        "median_ms": 2.405,
+        "iqr_ms": 0.134,
+        "p95_ms": 2.725,
+        "mean_ms": 2.427,
+        "min_ms": 2.257
+      },
+      "synth_gpu": {
+        "n": 600,
+        "median_ms": 2.362,
+        "iqr_ms": 0.109,
+        "p95_ms": 2.67,
+        "mean_ms": 2.382,
+        "min_ms": 2.24
+      },
+      "energy_mj_per_frame": 339.12,
+      "telemetry": {
+        "avg_clk_gr_mhz": 2398.8,
+        "clk_gr_max_dev_mhz": 573.5,
+        "avg_clk_mem_mhz": 9251.0,
+        "avg_power_w": 123.41,
+        "max_temp_c": 75.2,
+        "peak_mem_mib": 3572.0,
+        "isothermal_valid": false,
+        "per_round": [
+          {
+            "telemetry_backend": "nvidia-smi",
+            "n_samples": 4,
+            "avg_clk_gr_mhz": 2428.0,
+            "median_clk_gr_mhz": 2568.5,
+            "clk_gr_max_dev_mhz": 573.5,
+            "avg_clk_mem_mhz": 9501.0,
+            "mclk_stable": false,
+            "avg_power_w": 125.78,
+            "max_power_w": 137.62,
+            "avg_temp_c": 73.6,
+            "max_temp_c": 75.2,
+            "peak_mem_mib": 3545.0,
+            "throttle_sw_power_cap": false,
+            "throttle_hw_thermal": false,
+            "throttle_sw_thermal": false,
+            "throttle_hw_slowdown": false,
+            "isothermal_valid": false
+          },
+          {
+            "telemetry_backend": "nvidia-smi",
+            "n_samples": 3,
+            "avg_clk_gr_mhz": 2369.7,
+            "median_clk_gr_mhz": 2362.0,
+            "clk_gr_max_dev_mhz": 203.0,
+            "avg_clk_mem_mhz": 9001.0,
+            "mclk_stable": true,
+            "avg_power_w": 121.03,
+            "max_power_w": 128.51,
+            "avg_temp_c": 72.4,
+            "max_temp_c": 74.7,
+            "peak_mem_mib": 3572.0,
+            "throttle_sw_power_cap": false,
+            "throttle_hw_thermal": false,
+            "throttle_sw_thermal": false,
+            "throttle_hw_slowdown": false,
+            "isothermal_valid": false
+          }
+        ]
+      }
+    },
+    {
+      "model": "4.25",
+      "backend": "tas_int8",
+      "status": "error",
+      "reason": "ValueError: int8=True: no value ranges are embedded for this rife4.25 checkpoint (only for rife4.26); make them with tests/calibrate_rife_int8.py and pass int8Calib"
+    },
+    {
+      "model": "4.25",
+      "backend": "torch_fp16",
+      "status": "ok",
+      "rounds_scored": 2,
+      "cold_init_s": 0.0654,
+      "resize_switch_ms": null,
+      "encode_mode": "2x_encode_stateless (unmodified Practical-RIFE FP16)",
+      "pad_rule": "mod128 zero (1920x1152)",
+      "seq_host": {
+        "n": 600,
+        "median_ms": 31.669,
+        "iqr_ms": 0.755,
+        "p95_ms": 32.812,
+        "mean_ms": 31.756,
+        "min_ms": 30.712
+      },
+      "seq_gpu": {
+        "n": 600,
+        "median_ms": 31.593,
+        "iqr_ms": 0.771,
+        "p95_ms": 32.744,
+        "mean_ms": 31.685,
+        "min_ms": 30.635
+      },
+      "synth_host": null,
+      "synth_gpu": null,
+      "energy_mj_per_frame": 3727.44,
+      "telemetry": {
+        "avg_clk_gr_mhz": 2594.8,
+        "clk_gr_max_dev_mhz": 8.0,
+        "avg_clk_mem_mhz": 9001.0,
+        "avg_power_w": 117.7,
+        "max_temp_c": 69.5,
+        "peak_mem_mib": 4207.0,
+        "isothermal_valid": true,
+        "per_round": [
+          {
+            "telemetry_backend": "nvidia-smi",
+            "n_samples": 35,
+            "avg_clk_gr_mhz": 2594.8,
+            "median_clk_gr_mhz": 2595.0,
+            "clk_gr_max_dev_mhz": 8.0,
+            "avg_clk_mem_mhz": 9001.0,
+            "mclk_stable": true,
+            "avg_power_w": 117.4,
+            "max_power_w": 118.81,
+            "avg_temp_c": 68.4,
+            "max_temp_c": 69.1,
+            "peak_mem_mib": 4188.0,
+            "throttle_sw_power_cap": false,
+            "throttle_hw_thermal": false,
+            "throttle_sw_thermal": false,
+            "throttle_hw_slowdown": false,
+            "isothermal_valid": true
+          },
+          {
+            "telemetry_backend": "nvidia-smi",
+            "n_samples": 35,
+            "avg_clk_gr_mhz": 2594.8,
+            "median_clk_gr_mhz": 2595.0,
+            "clk_gr_max_dev_mhz": 8.0,
+            "avg_clk_mem_mhz": 9001.0,
+            "mclk_stable": true,
+            "avg_power_w": 118.0,
+            "max_power_w": 123.15,
+            "avg_temp_c": 68.6,
+            "max_temp_c": 69.5,
+            "peak_mem_mib": 4207.0,
+            "throttle_sw_power_cap": false,
+            "throttle_hw_thermal": false,
+            "throttle_sw_thermal": false,
+            "throttle_hw_slowdown": false,
+            "isothermal_valid": true
+          }
+        ]
+      }
+    },
+    {
+      "model": "4.25_heavy",
+      "backend": "tas_fp16",
+      "status": "ok",
+      "rounds_scored": 2,
+      "cold_init_s": 0.1381,
+      "resize_switch_ms": null,
+      "encode_mode": "1x_encode_pair+flow / 0x_encode_dynamic_t_flow",
+      "pad_rule": "TAS internal (1920x1080 fixed at init)",
+      "seq_host": {
+        "n": 600,
+        "median_ms": 6.763,
+        "iqr_ms": 0.203,
+        "p95_ms": 7.193,
+        "mean_ms": 6.841,
+        "min_ms": 6.626
+      },
+      "seq_gpu": {
+        "n": 600,
+        "median_ms": 6.7,
+        "iqr_ms": 0.205,
+        "p95_ms": 7.128,
+        "mean_ms": 6.782,
+        "min_ms": 6.588
+      },
+      "synth_host": {
+        "n": 600,
+        "median_ms": 6.544,
+        "iqr_ms": 0.222,
+        "p95_ms": 6.91,
+        "mean_ms": 6.597,
+        "min_ms": 6.38
+      },
+      "synth_gpu": {
+        "n": 600,
+        "median_ms": 6.464,
+        "iqr_ms": 0.219,
+        "p95_ms": 6.855,
+        "mean_ms": 6.535,
+        "min_ms": 6.327
+      },
+      "energy_mj_per_frame": 944.05,
+      "telemetry": {
+        "avg_clk_gr_mhz": 2546.5,
+        "clk_gr_max_dev_mhz": 23.0,
+        "avg_clk_mem_mhz": 9001.0,
+        "avg_power_w": 139.59,
+        "max_temp_c": 76.4,
+        "peak_mem_mib": 3606.0,
+        "isothermal_valid": true,
+        "per_round": [
+          {
+            "telemetry_backend": "nvidia-smi",
+            "n_samples": 6,
+            "avg_clk_gr_mhz": 2547.2,
+            "median_clk_gr_mhz": 2542.0,
+            "clk_gr_max_dev_mhz": 23.0,
+            "avg_clk_mem_mhz": 9001.0,
+            "mclk_stable": true,
+            "avg_power_w": 140.17,
+            "max_power_w": 150.46,
+            "avg_temp_c": 75.5,
+            "max_temp_c": 76.1,
+            "peak_mem_mib": 3596.0,
+            "throttle_sw_power_cap": false,
+            "throttle_hw_thermal": false,
+            "throttle_sw_thermal": false,
+            "throttle_hw_slowdown": false,
+            "isothermal_valid": true
+          },
+          {
+            "telemetry_backend": "nvidia-smi",
+            "n_samples": 6,
+            "avg_clk_gr_mhz": 2545.8,
+            "median_clk_gr_mhz": 2542.0,
+            "clk_gr_max_dev_mhz": 15.0,
+            "avg_clk_mem_mhz": 9001.0,
+            "mclk_stable": true,
+            "avg_power_w": 139.01,
+            "max_power_w": 150.9,
+            "avg_temp_c": 75.7,
+            "max_temp_c": 76.4,
+            "peak_mem_mib": 3606.0,
+            "throttle_sw_power_cap": false,
+            "throttle_hw_thermal": false,
+            "throttle_sw_thermal": false,
+            "throttle_hw_slowdown": false,
+            "isothermal_valid": true
+          }
+        ]
+      }
+    },
+    {
+      "model": "4.25_heavy",
+      "backend": "tas_int8",
+      "status": "error",
+      "reason": "ValueError: int8=True: no value ranges are embedded for this rife4.25-heavy checkpoint (only for rife4.26); make them with tests/calibrate_rife_int8.py and pass int8Calib"
+    },
+    {
+      "model": "4.25_heavy",
+      "backend": "torch_fp16",
+      "status": "ok",
+      "rounds_scored": 2,
+      "cold_init_s": 0.1675,
+      "resize_switch_ms": null,
+      "encode_mode": "2x_encode_stateless (unmodified Practical-RIFE FP16)",
+      "pad_rule": "mod128 zero (1920x1152)",
+      "seq_host": {
+        "n": 600,
+        "median_ms": 38.201,
+        "iqr_ms": 0.577,
+        "p95_ms": 39.249,
+        "mean_ms": 38.403,
+        "min_ms": 37.443
+      },
+      "seq_gpu": {
+        "n": 600,
+        "median_ms": 38.128,
+        "iqr_ms": 0.583,
+        "p95_ms": 39.134,
+        "mean_ms": 38.323,
+        "min_ms": 37.359
+      },
+      "synth_host": null,
+      "synth_gpu": null,
+      "energy_mj_per_frame": 4757.55,
+      "telemetry": {
+        "avg_clk_gr_mhz": 2585.1,
+        "clk_gr_max_dev_mhz": 510.0,
+        "avg_clk_mem_mhz": 9001.0,
+        "avg_power_w": 124.54,
+        "max_temp_c": 70.8,
+        "peak_mem_mib": 4240.0,
+        "isothermal_valid": false,
+        "per_round": [
+          {
+            "telemetry_backend": "nvidia-smi",
+            "n_samples": 42,
+            "avg_clk_gr_mhz": 2589.7,
+            "median_clk_gr_mhz": 2595.0,
+            "clk_gr_max_dev_mhz": 120.0,
+            "avg_clk_mem_mhz": 9001.0,
+            "mclk_stable": true,
+            "avg_power_w": 124.68,
+            "max_power_w": 125.3,
+            "avg_temp_c": 69.7,
+            "max_temp_c": 70.7,
+            "peak_mem_mib": 4240.0,
+            "throttle_sw_power_cap": false,
+            "throttle_hw_thermal": false,
+            "throttle_sw_thermal": false,
+            "throttle_hw_slowdown": false,
+            "isothermal_valid": false
+          },
+          {
+            "telemetry_backend": "nvidia-smi",
+            "n_samples": 42,
+            "avg_clk_gr_mhz": 2580.6,
+            "median_clk_gr_mhz": 2595.0,
+            "clk_gr_max_dev_mhz": 510.0,
+            "avg_clk_mem_mhz": 9001.0,
+            "mclk_stable": true,
+            "avg_power_w": 124.4,
+            "max_power_w": 125.49,
+            "avg_temp_c": 69.7,
+            "max_temp_c": 70.8,
+            "peak_mem_mib": 4229.0,
+            "throttle_sw_power_cap": false,
+            "throttle_hw_thermal": false,
+            "throttle_sw_thermal": false,
+            "throttle_hw_slowdown": false,
+            "isothermal_valid": false
+          }
+        ]
+      }
+    },
+    {
+      "model": "4.26",
+      "backend": "tas_fp16",
+      "status": "ok",
+      "rounds_scored": 2,
+      "cold_init_s": 0.0402,
+      "resize_switch_ms": null,
+      "encode_mode": "1x_encode_pair+flow / 0x_encode_dynamic_t_flow",
+      "pad_rule": "TAS internal (1920x1080 fixed at init)",
+      "seq_host": {
+        "n": 600,
+        "median_ms": 2.754,
+        "iqr_ms": 0.107,
+        "p95_ms": 3.021,
+        "mean_ms": 2.778,
+        "min_ms": 2.566
+      },
+      "seq_gpu": {
+        "n": 600,
+        "median_ms": 2.708,
+        "iqr_ms": 0.06,
+        "p95_ms": 2.961,
+        "mean_ms": 2.727,
+        "min_ms": 2.551
+      },
+      "synth_host": {
+        "n": 600,
+        "median_ms": 2.402,
+        "iqr_ms": 0.153,
+        "p95_ms": 2.744,
+        "mean_ms": 2.445,
+        "min_ms": 2.257
+      },
+      "synth_gpu": {
+        "n": 600,
+        "median_ms": 2.354,
+        "iqr_ms": 0.148,
+        "p95_ms": 2.704,
+        "mean_ms": 2.401,
+        "min_ms": 2.245
+      },
+      "energy_mj_per_frame": 354.01,
+      "telemetry": {
+        "avg_clk_gr_mhz": 2420.1,
+        "clk_gr_max_dev_mhz": 525.0,
+        "avg_clk_mem_mhz": 9334.4,
+        "avg_power_w": 128.54,
+        "max_temp_c": 75.3,
+        "peak_mem_mib": 3561.0,
+        "isothermal_valid": false,
+        "per_round": [
+          {
+            "telemetry_backend": "nvidia-smi",
+            "n_samples": 3,
+            "avg_clk_gr_mhz": 2397.3,
+            "median_clk_gr_mhz": 2565.0,
+            "clk_gr_max_dev_mhz": 518.0,
+            "avg_clk_mem_mhz": 9667.7,
+            "mclk_stable": false,
+            "avg_power_w": 126.8,
+            "max_power_w": 133.1,
+            "avg_temp_c": 74.1,
+            "max_temp_c": 74.6,
+            "peak_mem_mib": 3561.0,
+            "throttle_sw_power_cap": false,
+            "throttle_hw_thermal": false,
+            "throttle_sw_thermal": false,
+            "throttle_hw_slowdown": false,
+            "isothermal_valid": false
+          },
+          {
+            "telemetry_backend": "nvidia-smi",
+            "n_samples": 4,
+            "avg_clk_gr_mhz": 2442.8,
+            "median_clk_gr_mhz": 2572.0,
+            "clk_gr_max_dev_mhz": 525.0,
+            "avg_clk_mem_mhz": 9001.0,
+            "mclk_stable": true,
+            "avg_power_w": 130.29,
+            "max_power_w": 140.21,
+            "avg_temp_c": 74.3,
+            "max_temp_c": 75.3,
+            "peak_mem_mib": 3559.0,
+            "throttle_sw_power_cap": false,
+            "throttle_hw_thermal": false,
+            "throttle_sw_thermal": false,
+            "throttle_hw_slowdown": false,
+            "isothermal_valid": false
+          }
+        ]
+      }
+    },
+    {
+      "model": "4.26",
+      "backend": "tas_int8",
+      "status": "ok",
+      "rounds_scored": 2,
+      "cold_init_s": 0.1243,
+      "resize_switch_ms": null,
+      "encode_mode": "1x_encode_pair+flow / 0x_encode_dynamic_t_flow",
+      "pad_rule": "TAS internal (1920x1080 fixed at init)",
+      "seq_host": {
+        "n": 600,
+        "median_ms": 2.352,
+        "iqr_ms": 0.074,
+        "p95_ms": 2.678,
+        "mean_ms": 2.384,
+        "min_ms": 2.251
+      },
+      "seq_gpu": {
+        "n": 600,
+        "median_ms": 2.315,
+        "iqr_ms": 0.072,
+        "p95_ms": 2.655,
+        "mean_ms": 2.342,
+        "min_ms": 2.238
+      },
+      "synth_host": {
+        "n": 600,
+        "median_ms": 2.08,
+        "iqr_ms": 0.057,
+        "p95_ms": 2.343,
+        "mean_ms": 2.101,
+        "min_ms": 2.003
+      },
+      "synth_gpu": {
+        "n": 600,
+        "median_ms": 2.04,
+        "iqr_ms": 0.029,
+        "p95_ms": 2.295,
+        "mean_ms": 2.064,
+        "min_ms": 1.994
+      },
+      "energy_mj_per_frame": 333.98,
+      "telemetry": {
+        "avg_clk_gr_mhz": 2217.3,
+        "clk_gr_max_dev_mhz": 893.0,
+        "avg_clk_mem_mhz": 12501.0,
+        "avg_power_w": 142.0,
+        "max_temp_c": 75.8,
+        "peak_mem_mib": 3567.0,
+        "isothermal_valid": false,
+        "per_round": [
+          {
+            "telemetry_backend": "nvidia-smi",
+            "n_samples": 3,
+            "avg_clk_gr_mhz": 2227.3,
+            "median_clk_gr_mhz": 2520.0,
+            "clk_gr_max_dev_mhz": 893.0,
+            "avg_clk_mem_mhz": 14001.0,
+            "mclk_stable": true,
+            "avg_power_w": 145.34,
+            "max_power_w": 148.37,
+            "avg_temp_c": 74.8,
+            "max_temp_c": 75.8,
+            "peak_mem_mib": 3567.0,
+            "throttle_sw_power_cap": false,
+            "throttle_hw_thermal": false,
+            "throttle_sw_thermal": false,
+            "throttle_hw_slowdown": false,
+            "isothermal_valid": false
+          },
+          {
+            "telemetry_backend": "nvidia-smi",
+            "n_samples": 3,
+            "avg_clk_gr_mhz": 2207.3,
+            "median_clk_gr_mhz": 2265.0,
+            "clk_gr_max_dev_mhz": 465.0,
+            "avg_clk_mem_mhz": 11001.0,
+            "mclk_stable": true,
+            "avg_power_w": 138.66,
+            "max_power_w": 141.63,
+            "avg_temp_c": 72.3,
+            "max_temp_c": 75.4,
+            "peak_mem_mib": 3566.0,
+            "throttle_sw_power_cap": false,
+            "throttle_hw_thermal": false,
+            "throttle_sw_thermal": false,
+            "throttle_hw_slowdown": false,
+            "isothermal_valid": false
+          }
+        ]
+      }
+    },
+    {
+      "model": "4.26",
+      "backend": "torch_fp16",
+      "status": "ok",
+      "rounds_scored": 2,
+      "cold_init_s": 0.054,
+      "resize_switch_ms": null,
+      "encode_mode": "2x_encode_stateless (unmodified Practical-RIFE FP16)",
+      "pad_rule": "mod128 zero (1920x1152)",
+      "seq_host": {
+        "n": 600,
+        "median_ms": 31.624,
+        "iqr_ms": 0.791,
+        "p95_ms": 32.762,
+        "mean_ms": 31.704,
+        "min_ms": 30.723
+      },
+      "seq_gpu": {
+        "n": 600,
+        "median_ms": 31.552,
+        "iqr_ms": 0.81,
+        "p95_ms": 32.705,
+        "mean_ms": 31.634,
+        "min_ms": 30.643
+      },
+      "synth_host": null,
+      "synth_gpu": null,
+      "energy_mj_per_frame": 3721.51,
+      "telemetry": {
+        "avg_clk_gr_mhz": 2595.0,
+        "clk_gr_max_dev_mhz": 0.0,
+        "avg_clk_mem_mhz": 9001.0,
+        "avg_power_w": 117.68,
+        "max_temp_c": 69.3,
+        "peak_mem_mib": 4202.0,
+        "isothermal_valid": true,
+        "per_round": [
+          {
+            "telemetry_backend": "nvidia-smi",
+            "n_samples": 35,
+            "avg_clk_gr_mhz": 2595.0,
+            "median_clk_gr_mhz": 2595.0,
+            "clk_gr_max_dev_mhz": 0.0,
+            "avg_clk_mem_mhz": 9001.0,
+            "mclk_stable": true,
+            "avg_power_w": 117.76,
+            "max_power_w": 122.66,
+            "avg_temp_c": 68.5,
+            "max_temp_c": 69.2,
+            "peak_mem_mib": 4201.0,
+            "throttle_sw_power_cap": false,
+            "throttle_hw_thermal": false,
+            "throttle_sw_thermal": false,
+            "throttle_hw_slowdown": false,
+            "isothermal_valid": true
+          },
+          {
+            "telemetry_backend": "nvidia-smi",
+            "n_samples": 35,
+            "avg_clk_gr_mhz": 2595.0,
+            "median_clk_gr_mhz": 2595.0,
+            "clk_gr_max_dev_mhz": 0.0,
+            "avg_clk_mem_mhz": 9001.0,
+            "mclk_stable": true,
+            "avg_power_w": 117.6,
+            "max_power_w": 120.48,
+            "avg_temp_c": 68.4,
+            "max_temp_c": 69.3,
+            "peak_mem_mib": 4202.0,
+            "throttle_sw_power_cap": false,
+            "throttle_hw_thermal": false,
+            "throttle_sw_thermal": false,
+            "throttle_hw_slowdown": false,
+            "isothermal_valid": true
+          }
+        ]
+      }
+    },
+    {
+      "model": "4.26_heavy",
+      "backend": "tas_fp16",
+      "status": "ok",
+      "rounds_scored": 2,
+      "cold_init_s": 0.0531,
+      "resize_switch_ms": null,
+      "encode_mode": "1x_encode_pair+flow / 0x_encode_dynamic_t_flow",
+      "pad_rule": "TAS internal (1920x1080 fixed at init)",
+      "seq_host": {
+        "n": 600,
+        "median_ms": 3.79,
+        "iqr_ms": 0.319,
+        "p95_ms": 4.267,
+        "mean_ms": 3.864,
+        "min_ms": 3.435
+      },
+      "seq_gpu": {
+        "n": 600,
+        "median_ms": 3.714,
+        "iqr_ms": 0.309,
+        "p95_ms": 4.222,
+        "mean_ms": 3.81,
+        "min_ms": 3.418
+      },
+      "synth_host": {
+        "n": 600,
+        "median_ms": 3.354,
+        "iqr_ms": 0.228,
+        "p95_ms": 3.66,
+        "mean_ms": 3.342,
+        "min_ms": 3.115
+      },
+      "synth_gpu": {
+        "n": 600,
+        "median_ms": 3.314,
+        "iqr_ms": 0.193,
+        "p95_ms": 3.579,
+        "mean_ms": 3.288,
+        "min_ms": 3.1
+      },
+      "energy_mj_per_frame": 513.07,
+      "telemetry": {
+        "avg_clk_gr_mhz": 2561.2,
+        "clk_gr_max_dev_mhz": 38.0,
+        "avg_clk_mem_mhz": 10334.3,
+        "avg_power_w": 135.38,
+        "max_temp_c": 75.4,
+        "peak_mem_mib": 3679.0,
+        "isothermal_valid": false,
+        "per_round": [
+          {
+            "telemetry_backend": "nvidia-smi",
+            "n_samples": 3,
+            "avg_clk_gr_mhz": 2552.3,
+            "median_clk_gr_mhz": 2565.0,
+            "clk_gr_max_dev_mhz": 38.0,
+            "avg_clk_mem_mhz": 10334.3,
+            "mclk_stable": false,
+            "avg_power_w": 136.84,
+            "max_power_w": 150.85,
+            "avg_temp_c": 74.5,
+            "max_temp_c": 75.4,
+            "peak_mem_mib": 3676.0,
+            "throttle_sw_power_cap": false,
+            "throttle_hw_thermal": false,
+            "throttle_sw_thermal": false,
+            "throttle_hw_slowdown": false,
+            "isothermal_valid": false
+          },
+          {
+            "telemetry_backend": "nvidia-smi",
+            "n_samples": 3,
+            "avg_clk_gr_mhz": 2570.0,
+            "median_clk_gr_mhz": 2580.0,
+            "clk_gr_max_dev_mhz": 30.0,
+            "avg_clk_mem_mhz": 10334.3,
+            "mclk_stable": false,
+            "avg_power_w": 133.91,
+            "max_power_w": 144.68,
+            "avg_temp_c": 74.2,
+            "max_temp_c": 74.9,
+            "peak_mem_mib": 3679.0,
+            "throttle_sw_power_cap": false,
+            "throttle_hw_thermal": false,
+            "throttle_sw_thermal": false,
+            "throttle_hw_slowdown": false,
+            "isothermal_valid": false
+          }
+        ]
+      }
+    },
+    {
+      "model": "4.26_heavy",
+      "backend": "tas_int8",
+      "status": "error",
+      "reason": "ValueError: int8=True: no value ranges are embedded for this rife4.26-heavy checkpoint (only for rife4.26); make them with tests/calibrate_rife_int8.py and pass int8Calib"
+    },
+    {
+      "model": "4.26_heavy",
+      "backend": "torch_fp16",
+      "status": "ok",
+      "rounds_scored": 2,
+      "cold_init_s": 0.0605,
+      "resize_switch_ms": null,
+      "encode_mode": "2x_encode_stateless (unmodified Practical-RIFE FP16)",
+      "pad_rule": "mod128 zero (1920x1152)",
+      "seq_host": {
+        "n": 600,
+        "median_ms": 40.845,
+        "iqr_ms": 0.758,
+        "p95_ms": 41.93,
+        "mean_ms": 40.895,
+        "min_ms": 39.848
+      },
+      "seq_gpu": {
+        "n": 600,
+        "median_ms": 40.764,
+        "iqr_ms": 0.757,
+        "p95_ms": 41.822,
+        "mean_ms": 40.817,
+        "min_ms": 39.793
+      },
+      "synth_host": null,
+      "synth_gpu": null,
+      "energy_mj_per_frame": 5741.17,
+      "telemetry": {
+        "avg_clk_gr_mhz": 2594.8,
+        "clk_gr_max_dev_mhz": 8.0,
+        "avg_clk_mem_mhz": 14001.0,
+        "avg_power_w": 140.56,
+        "max_temp_c": 70.9,
+        "peak_mem_mib": 5099.0,
+        "isothermal_valid": true,
+        "per_round": [
+          {
+            "telemetry_backend": "nvidia-smi",
+            "n_samples": 45,
+            "avg_clk_gr_mhz": 2594.8,
+            "median_clk_gr_mhz": 2595.0,
+            "clk_gr_max_dev_mhz": 8.0,
+            "avg_clk_mem_mhz": 14001.0,
+            "mclk_stable": true,
+            "avg_power_w": 140.5,
+            "max_power_w": 141.0,
+            "avg_temp_c": 69.5,
+            "max_temp_c": 70.8,
+            "peak_mem_mib": 5099.0,
+            "throttle_sw_power_cap": false,
+            "throttle_hw_thermal": false,
+            "throttle_sw_thermal": false,
+            "throttle_hw_slowdown": false,
+            "isothermal_valid": true
+          },
+          {
+            "telemetry_backend": "nvidia-smi",
+            "n_samples": 45,
+            "avg_clk_gr_mhz": 2594.8,
+            "median_clk_gr_mhz": 2595.0,
+            "clk_gr_max_dev_mhz": 8.0,
+            "avg_clk_mem_mhz": 14001.0,
+            "mclk_stable": true,
+            "avg_power_w": 140.62,
+            "max_power_w": 141.49,
+            "avg_temp_c": 69.4,
+            "max_temp_c": 70.9,
+            "peak_mem_mib": 5089.0,
+            "throttle_sw_power_cap": false,
+            "throttle_hw_thermal": false,
+            "throttle_sw_thermal": false,
+            "throttle_hw_slowdown": false,
+            "isothermal_valid": true
+          }
+        ]
+      }
+    }
+  ],
+  "e2e_pipeline": null
+}

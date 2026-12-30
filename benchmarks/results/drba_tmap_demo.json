@@ -1,0 +1,43 @@
+{
+  "schema": 1,
+  "ok": true,
+  "script": "examples/drba_tmap_demo.py",
+  "python": "D:\\VSCODE\\TensorRIFE\\.venv\\Scripts\\python.exe",
+  "neo_rife_version": "0.2.0",
+  "gpu": "NVIDIA GeForce RTX 5070 Ti Laptop GPU",
+  "input_shape": [
+    480,
+    720,
+    3
+  ],
+  "output_shape": [
+    480,
+    720,
+    3
+  ],
+  "output_dtype": "uint8",
+  "t_map": {
+    "shape": [
+      480,
+      720
+    ],
+    "dtype": "float32",
+    "range": [
+      0.15,
+      0.85
+    ],
+    "kind": "horizontal gradient (DRBA-like foreground/background time distribution)"
+  },
+  "changed_pixels": 345544,
+  "total_pixels": 345600,
+  "mean_abs_diff_uint8": 63.989,
+  "assert_shape_dtype": true,
+  "assert_diff_any": true,
+  "first_run_wall_s": 111.4,
+  "note": "first run built the TensorRT engines in the default ~/.cache/neo_rife cache (about 111 s); the printout lines are quoted verbatim from that run",
+  "stdout": [
+    "shape: (480, 720, 3) dtype: uint8",
+    "pixels changed by t_map: 345544 / 345600 mean |diff|: 63.989"
+  ],
+  "measured_at": "2026-12-28T17:55:19.195105+00:00"
+}

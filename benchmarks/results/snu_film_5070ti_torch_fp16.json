@@ -1,0 +1,457 @@
+{
+  "schema": 1,
+  "stage": "snu_film",
+  "backend": "torch_fp16",
+  "hardware": "5070ti",
+  "material": "snu_film",
+  "hardware_info": {
+    "id": "5070ti",
+    "name": "RTX 5070 Ti",
+    "device": "NVIDIA GeForce RTX 5070 Ti Laptop GPU",
+    "vram_nominal": "12 GB",
+    "measured": true,
+    "note": "本机：RTX 5070 Ti Laptop 12GB (sm_120)",
+    "vram_total_mib": 12227,
+    "driver": "621.40",
+    "host_platform": "Windows-11-10.0.26300-SP0"
+  },
+  "software": {
+    "python": "3.12.9",
+    "platform": "Windows-11-10.0.26300-SP0",
+    "torch_version": "2.8.0.dev20250503+cu128",
+    "neo_rife": "0.2.0",
+    "ffmpeg": "ffmpeg version 9.1-full_build-www.gyan.dev Copyright (c) 2000-2026 the FFmpeg developers"
+  },
+  "dataset": {
+    "name": "SNU-FILM",
+    "source": "xypeng9903/SNU_FILM",
+    "tiers": [
+      "easy",
+      "medium",
+      "hard",
+      "extreme"
+    ],
+    "triplets_per_tier": 310,
+    "total_triplets": 1240,
+    "metric_definition": "RGB PSNR (dB) and 11x11 Gaussian RGB SSIM (valid border), 4-tier macro-average"
+  },
+  "settings": {
+    "scale": 1.0,
+    "warmup": 10,
+    "timing_iters": 100,
+    "timing_resolution": "1280x720"
+  },
+  "updated_at": "2026-12-29T02:19:17.491916+00:00",
+  "generated_at": "2026-12-29T02:19:17.491916+00:00",
+  "results": [
+    {
+      "model": "4.8.1",
+      "weight_file": "rife48.pth",
+      "backend": "torch_fp16",
+      "hardware": "5070ti",
+      "material": "snu_film",
+      "timing_resolution": "1280x720",
+      "scale": 1.0,
+      "status": "ok",
+      "reason": null,
+      "params_m": 5.325,
+      "engine_ready_s": 0.18,
+      "quality_pass_s": 81.64,
+      "seq_ms": 9.687,
+      "seq_ms_median": 9.061,
+      "seq_ms_p95": 11.892,
+      "timing_iters": 100,
+      "tiers": {
+        "easy": {
+          "count": 310,
+          "psnr_db": 38.2612,
+          "ssim": 0.97756
+        },
+        "medium": {
+          "count": 310,
+          "psnr_db": 34.9263,
+          "ssim": 0.958825
+        },
+        "hard": {
+          "count": 310,
+          "psnr_db": 30.0586,
+          "ssim": 0.8947
+        },
+        "extreme": {
+          "count": 310,
+          "psnr_db": 25.2384,
+          "ssim": 0.790884
+        }
+      },
+      "psnr_db": 32.1211,
+      "ssim": 0.905492,
+      "easy_psnr_db": 38.2612,
+      "medium_psnr_db": 34.9263,
+      "hard_psnr_db": 30.0586,
+      "extreme_psnr_db": 25.2384,
+      "easy_ssim": 0.97756,
+      "medium_ssim": 0.958825,
+      "hard_ssim": 0.8947,
+      "extreme_ssim": 0.790884,
+      "total_triplets": 1240,
+      "gpu_stats": {
+        "n_samples": 1222,
+        "avg_power_w": 34.65,
+        "max_power_w": 131.66,
+        "baseline_mem_mib": 4009.0,
+        "peak_mem_mib": 4674.0,
+        "vram_delta_mib": 665.0,
+        "avg_clk_gr_mhz": 1004.0,
+        "avg_temp_c": 50.5,
+        "max_temp_c": 63.3,
+        "avg_util_pct": 14.2
+      },
+      "peak_mem_mib": 4674.0,
+      "vram_delta_mib": 665.0,
+      "avg_power_w": 34.65,
+      "eval_wall_s": 83.02,
+      "measured_at": "2026-12-29T02:20:40.513588+00:00"
+    },
+    {
+      "model": "4.15_lite",
+      "weight_file": "rife415_lite.pth",
+      "backend": "torch_fp16",
+      "hardware": "5070ti",
+      "material": "snu_film",
+      "timing_resolution": "1280x720",
+      "scale": 1.0,
+      "status": "ok",
+      "reason": null,
+      "params_m": 2.6165,
+      "engine_ready_s": 0.03,
+      "quality_pass_s": 66.19,
+      "seq_ms": 10.056,
+      "seq_ms_median": 9.619,
+      "seq_ms_p95": 13.524,
+      "timing_iters": 100,
+      "tiers": {
+        "easy": {
+          "count": 310,
+          "psnr_db": 38.5097,
+          "ssim": 0.978711
+        },
+        "medium": {
+          "count": 310,
+          "psnr_db": 35.0324,
+          "ssim": 0.959949
+        },
+        "hard": {
+          "count": 310,
+          "psnr_db": 30.064,
+          "ssim": 0.895385
+        },
+        "extreme": {
+          "count": 310,
+          "psnr_db": 25.1889,
+          "ssim": 0.791695
+        }
+      },
+      "psnr_db": 32.1988,
+      "ssim": 0.906435,
+      "easy_psnr_db": 38.5097,
+      "medium_psnr_db": 35.0324,
+      "hard_psnr_db": 30.064,
+      "extreme_psnr_db": 25.1889,
+      "easy_ssim": 0.978711,
+      "medium_ssim": 0.959949,
+      "hard_ssim": 0.895385,
+      "extreme_ssim": 0.791695,
+      "total_triplets": 1240,
+      "gpu_stats": {
+        "n_samples": 977,
+        "avg_power_w": 38.83,
+        "max_power_w": 131.66,
+        "baseline_mem_mib": 4320.0,
+        "peak_mem_mib": 4431.0,
+        "vram_delta_mib": 111.0,
+        "avg_clk_gr_mhz": 1116.0,
+        "avg_temp_c": 53.0,
+        "max_temp_c": 64.2,
+        "avg_util_pct": 16.9
+      },
+      "peak_mem_mib": 4431.0,
+      "vram_delta_mib": 111.0,
+      "avg_power_w": 38.83,
+      "eval_wall_s": 67.46,
+      "measured_at": "2026-12-29T02:21:47.977883+00:00"
+    },
+    {
+      "model": "4.18",
+      "weight_file": "rife418.pth",
+      "backend": "torch_fp16",
+      "hardware": "5070ti",
+      "material": "snu_film",
+      "timing_resolution": "1280x720",
+      "scale": 1.0,
+      "status": "ok",
+      "reason": null,
+      "params_m": 5.7123,
+      "engine_ready_s": 0.06,
+      "quality_pass_s": 69.88,
+      "seq_ms": 11.771,
+      "seq_ms_median": 11.674,
+      "seq_ms_p95": 13.432,
+      "timing_iters": 100,
+      "tiers": {
+        "easy": {
+          "count": 310,
+          "psnr_db": 38.4688,
+          "ssim": 0.978426
+        },
+        "medium": {
+          "count": 310,
+          "psnr_db": 35.0606,
+          "ssim": 0.959875
+        },
+        "hard": {
+          "count": 310,
+          "psnr_db": 30.0901,
+          "ssim": 0.895329
+        },
+        "extreme": {
+          "count": 310,
+          "psnr_db": 25.1474,
+          "ssim": 0.78955
+        }
+      },
+      "psnr_db": 32.1917,
+      "ssim": 0.905795,
+      "easy_psnr_db": 38.4688,
+      "medium_psnr_db": 35.0606,
+      "hard_psnr_db": 30.0901,
+      "extreme_psnr_db": 25.1474,
+      "easy_ssim": 0.978426,
+      "medium_ssim": 0.959875,
+      "hard_ssim": 0.895329,
+      "extreme_ssim": 0.78955,
+      "total_triplets": 1240,
+      "gpu_stats": {
+        "n_samples": 1013,
+        "avg_power_w": 43.17,
+        "max_power_w": 145.4,
+        "baseline_mem_mib": 4178.0,
+        "peak_mem_mib": 5018.0,
+        "vram_delta_mib": 840.0,
+        "avg_clk_gr_mhz": 1190.0,
+        "avg_temp_c": 54.0,
+        "max_temp_c": 66.6,
+        "avg_util_pct": 21.7
+      },
+      "peak_mem_mib": 5018.0,
+      "vram_delta_mib": 840.0,
+      "avg_power_w": 43.17,
+      "eval_wall_s": 71.35,
+      "measured_at": "2026-12-29T02:22:59.329625+00:00"
+    },
+    {
+      "model": "4.25",
+      "weight_file": "rife425.pth",
+      "backend": "torch_fp16",
+      "hardware": "5070ti",
+      "material": "snu_film",
+      "timing_resolution": "1280x720",
+      "scale": 1.0,
+      "status": "ok",
+      "reason": null,
+      "params_m": 6.1393,
+      "engine_ready_s": 0.09,
+      "quality_pass_s": 77.37,
+      "seq_ms": 13.711,
+      "seq_ms_median": 13.812,
+      "seq_ms_p95": 15.086,
+      "timing_iters": 100,
+      "tiers": {
+        "easy": {
+          "count": 310,
+          "psnr_db": 38.3823,
+          "ssim": 0.977714
+        },
+        "medium": {
+          "count": 310,
+          "psnr_db": 34.9027,
+          "ssim": 0.958225
+        },
+        "hard": {
+          "count": 310,
+          "psnr_db": 29.9541,
+          "ssim": 0.89299
+        },
+        "extreme": {
+          "count": 310,
+          "psnr_db": 25.0951,
+          "ssim": 0.787316
+        }
+      },
+      "psnr_db": 32.0836,
+      "ssim": 0.904061,
+      "easy_psnr_db": 38.3823,
+      "medium_psnr_db": 34.9027,
+      "hard_psnr_db": 29.9541,
+      "extreme_psnr_db": 25.0951,
+      "easy_ssim": 0.977714,
+      "medium_ssim": 0.958225,
+      "hard_ssim": 0.89299,
+      "extreme_ssim": 0.787316,
+      "total_triplets": 1240,
+      "gpu_stats": {
+        "n_samples": 1072,
+        "avg_power_w": 40.76,
+        "max_power_w": 145.4,
+        "baseline_mem_mib": 4268.0,
+        "peak_mem_mib": 4989.0,
+        "vram_delta_mib": 721.0,
+        "avg_clk_gr_mhz": 1356.0,
+        "avg_temp_c": 53.7,
+        "max_temp_c": 66.6,
+        "avg_util_pct": 20.3
+      },
+      "peak_mem_mib": 4989.0,
+      "vram_delta_mib": 721.0,
+      "avg_power_w": 40.76,
+      "eval_wall_s": 79.08,
+      "measured_at": "2026-12-29T02:24:18.413581+00:00"
+    },
+    {
+      "model": "4.26",
+      "weight_file": "rife426.pth",
+      "backend": "torch_fp16",
+      "hardware": "5070ti",
+      "material": "snu_film",
+      "timing_resolution": "1280x720",
+      "scale": 1.0,
+      "status": "ok",
+      "reason": null,
+      "params_m": 5.6648,
+      "engine_ready_s": 0.07,
+      "quality_pass_s": 76.7,
+      "seq_ms": 11.467,
+      "seq_ms_median": 11.371,
+      "seq_ms_p95": 13.241,
+      "timing_iters": 100,
+      "tiers": {
+        "easy": {
+          "count": 310,
+          "psnr_db": 38.3838,
+          "ssim": 0.977851
+        },
+        "medium": {
+          "count": 310,
+          "psnr_db": 34.9272,
+          "ssim": 0.958637
+        },
+        "hard": {
+          "count": 310,
+          "psnr_db": 29.9948,
+          "ssim": 0.893857
+        },
+        "extreme": {
+          "count": 310,
+          "psnr_db": 25.1258,
+          "ssim": 0.788335
+        }
+      },
+      "psnr_db": 32.1079,
+      "ssim": 0.90467,
+      "easy_psnr_db": 38.3838,
+      "medium_psnr_db": 34.9272,
+      "hard_psnr_db": 29.9948,
+      "extreme_psnr_db": 25.1258,
+      "easy_ssim": 0.977851,
+      "medium_ssim": 0.958637,
+      "hard_ssim": 0.893857,
+      "extreme_ssim": 0.788335,
+      "total_triplets": 1240,
+      "gpu_stats": {
+        "n_samples": 1060,
+        "avg_power_w": 40.05,
+        "max_power_w": 118.4,
+        "baseline_mem_mib": 4307.0,
+        "peak_mem_mib": 5426.0,
+        "vram_delta_mib": 1119.0,
+        "avg_clk_gr_mhz": 1362.0,
+        "avg_temp_c": 53.3,
+        "max_temp_c": 63.8,
+        "avg_util_pct": 20.1
+      },
+      "peak_mem_mib": 5426.0,
+      "vram_delta_mib": 1119.0,
+      "avg_power_w": 40.05,
+      "eval_wall_s": 78.17,
+      "measured_at": "2026-12-29T02:25:36.595352+00:00"
+    },
+    {
+      "model": "4.26_heavy",
+      "weight_file": "rife426_heavy.pth",
+      "backend": "torch_fp16",
+      "hardware": "5070ti",
+      "material": "snu_film",
+      "timing_resolution": "1280x720",
+      "scale": 1.0,
+      "status": "ok",
+      "reason": null,
+      "params_m": 5.7232,
+      "engine_ready_s": 0.06,
+      "quality_pass_s": 81.22,
+      "seq_ms": 16.714,
+      "seq_ms_median": 16.586,
+      "seq_ms_p95": 18.292,
+      "timing_iters": 100,
+      "tiers": {
+        "easy": {
+          "count": 310,
+          "psnr_db": 38.4238,
+          "ssim": 0.978026
+        },
+        "medium": {
+          "count": 310,
+          "psnr_db": 35.0161,
+          "ssim": 0.95944
+        },
+        "hard": {
+          "count": 310,
+          "psnr_db": 30.1037,
+          "ssim": 0.894886
+        },
+        "extreme": {
+          "count": 310,
+          "psnr_db": 25.1751,
+          "ssim": 0.789054
+        }
+      },
+      "psnr_db": 32.1797,
+      "ssim": 0.905351,
+      "easy_psnr_db": 38.4238,
+      "medium_psnr_db": 35.0161,
+      "hard_psnr_db": 30.1037,
+      "extreme_psnr_db": 25.1751,
+      "easy_ssim": 0.978026,
+      "medium_ssim": 0.95944,
+      "hard_ssim": 0.894886,
+      "extreme_ssim": 0.789054,
+      "total_triplets": 1240,
+      "gpu_stats": {
+        "n_samples": 1125,
+        "avg_power_w": 44.88,
+        "max_power_w": 125.72,
+        "baseline_mem_mib": 4370.0,
+        "peak_mem_mib": 5138.0,
+        "vram_delta_mib": 768.0,
+        "avg_clk_gr_mhz": 1367.0,
+        "avg_temp_c": 54.3,
+        "max_temp_c": 63.8,
+        "avg_util_pct": 24.8
+      },
+      "peak_mem_mib": 5138.0,
+      "vram_delta_mib": 768.0,
+      "avg_power_w": 44.88,
+      "eval_wall_s": 83.27,
+      "measured_at": "2026-12-29T02:26:59.875978+00:00"
+    }
+  ],
+  "count": 6
+}

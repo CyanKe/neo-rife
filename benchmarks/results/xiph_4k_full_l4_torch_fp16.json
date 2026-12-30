@@ -1,0 +1,1284 @@
+{
+  "schema": 1,
+  "stage": "xiph_4k",
+  "backend": "torch_fp16",
+  "hardware": "l4",
+  "material": "xiph_4k",
+  "hardware_info": {
+    "id": "l4",
+    "name": "L4",
+    "device": "NVIDIA L4",
+    "vram_total_mib": 23034,
+    "driver": "580.82.07",
+    "measured": true,
+    "note": "Colab NVIDIA L4 (22 GB)"
+  },
+  "software": {
+    "python": "3.13.18",
+    "platform": "Linux-6.6.159+-x86_64-with-glibc2.39",
+    "tensorrt_version": "11.5.0.63",
+    "torch_version": "2.14.1+cu130",
+    "neo_rife": "0.2.0",
+    "ffmpeg": "ffmpeg version 6.1.1-3ubuntu5 Copyright (c) 2000-2023 the FFmpeg developers"
+  },
+  "count": 8,
+  "results": [
+    {
+      "model": "4.7",
+      "backend": "torch_fp16",
+      "hardware": "l4",
+      "material": "xiph_4k",
+      "width": 4096,
+      "height": 2160,
+      "scale": 0.5,
+      "vmaf_model": "vmaf_v1.0.16_1d5h_2160.json",
+      "vmaf_engine": "TensorVMAF CUDA",
+      "clips_evaluated": 8,
+      "pairs": 4131,
+      "pairs_full": 4131,
+      "pairs_100": 392,
+      "vmaf": 38.4958,
+      "psnr_db": 27.6982,
+      "ssim": 0.784899,
+      "full": {
+        "vmaf": 38.4958,
+        "psnr_db": 27.6982,
+        "ssim": 0.784899
+      },
+      "first_100": {
+        "vmaf": 39.4284,
+        "psnr_db": 27.8861,
+        "ssim": 0.788509
+      },
+      "per_clip": {
+        "BoxingPractice": {
+          "n_pairs_full": 252,
+          "n_pairs_100": 49,
+          "full": {
+            "vmaf": 36.3014,
+            "psnr_db": 27.267,
+            "ssim": 0.810803
+          },
+          "first_100": {
+            "vmaf": 38.9142,
+            "psnr_db": 27.9947,
+            "ssim": 0.816543
+          },
+          "wall_s": 120.83
+        },
+        "Crosswalk": {
+          "n_pairs_full": 298,
+          "n_pairs_100": 49,
+          "full": {
+            "vmaf": 41.2271,
+            "psnr_db": 30.3308,
+            "ssim": 0.842346
+          },
+          "first_100": {
+            "vmaf": 54.5746,
+            "psnr_db": 30.3694,
+            "ssim": 0.859319
+          },
+          "wall_s": 132.19
+        },
+        "DrivingPOV": {
+          "n_pairs_full": 1197,
+          "n_pairs_100": 49,
+          "full": {
+            "vmaf": 33.8947,
+            "psnr_db": 25.3255,
+            "ssim": 0.73599
+          },
+          "first_100": {
+            "vmaf": 57.7448,
+            "psnr_db": 29.0706,
+            "ssim": 0.801585
+          },
+          "wall_s": 582.59
+        },
+        "FoodMarket": {
+          "n_pairs_full": 598,
+          "n_pairs_100": 49,
+          "full": {
+            "vmaf": 35.6028,
+            "psnr_db": 27.4445,
+            "ssim": 0.703584
+          },
+          "first_100": {
+            "vmaf": 31.3246,
+            "psnr_db": 27.3755,
+            "ssim": 0.665201
+          },
+          "wall_s": 282.18
+        },
+        "FoodMarket2": {
+          "n_pairs_full": 298,
+          "n_pairs_100": 49,
+          "full": {
+            "vmaf": 46.165,
+            "psnr_db": 27.3659,
+            "ssim": 0.77271
+          },
+          "first_100": {
+            "vmaf": 35.967,
+            "psnr_db": 26.436,
+            "ssim": 0.735161
+          },
+          "wall_s": 134.49
+        },
+        "RitualDance": {
+          "n_pairs_full": 598,
+          "n_pairs_100": 49,
+          "full": {
+            "vmaf": 25.5545,
+            "psnr_db": 25.1738,
+            "ssim": 0.808056
+          },
+          "first_100": {
+            "vmaf": 21.6452,
+            "psnr_db": 25.4922,
+            "ssim": 0.86969
+          },
+          "wall_s": 287.73
+        },
+        "SquareAndTimelapse": {
+          "n_pairs_full": 598,
+          "n_pairs_100": 49,
+          "full": {
+            "vmaf": 52.0661,
+            "psnr_db": 29.9715,
+            "ssim": 0.818468
+          },
+          "first_100": {
+            "vmaf": 40.2763,
+            "psnr_db": 28.3187,
+            "ssim": 0.773225
+          },
+          "wall_s": 286.22
+        },
+        "Tango": {
+          "n_pairs_full": 292,
+          "n_pairs_100": 49,
+          "full": {
+            "vmaf": 37.1548,
+            "psnr_db": 28.7067,
+            "ssim": 0.787232
+          },
+          "first_100": {
+            "vmaf": 34.9808,
+            "psnr_db": 28.0315,
+            "ssim": 0.787345
+          },
+          "wall_s": 130.36
+        }
+      },
+      "status": "ok",
+      "seq_ms": 130.487,
+      "seq_ms_median": 130.494,
+      "seq_ms_p95": 131.107,
+      "timing_iters": 60,
+      "peak_mem_mib": 2992.0,
+      "avg_power_w": 51.37
+    },
+    {
+      "model": "4.8.1",
+      "backend": "torch_fp16",
+      "hardware": "l4",
+      "material": "xiph_4k",
+      "width": 4096,
+      "height": 2160,
+      "scale": 0.5,
+      "vmaf_model": "vmaf_v1.0.16_1d5h_2160.json",
+      "vmaf_engine": "TensorVMAF CUDA",
+      "clips_evaluated": 8,
+      "pairs": 4131,
+      "pairs_full": 4131,
+      "pairs_100": 392,
+      "vmaf": 38.7993,
+      "psnr_db": 27.7094,
+      "ssim": 0.784954,
+      "full": {
+        "vmaf": 38.7993,
+        "psnr_db": 27.7094,
+        "ssim": 0.784954
+      },
+      "first_100": {
+        "vmaf": 40.5925,
+        "psnr_db": 28.0127,
+        "ssim": 0.792335
+      },
+      "per_clip": {
+        "BoxingPractice": {
+          "n_pairs_full": 252,
+          "n_pairs_100": 49,
+          "full": {
+            "vmaf": 35.2279,
+            "psnr_db": 27.222,
+            "ssim": 0.818506
+          },
+          "first_100": {
+            "vmaf": 37.1488,
+            "psnr_db": 27.8394,
+            "ssim": 0.822226
+          },
+          "wall_s": 120.38
+        },
+        "Crosswalk": {
+          "n_pairs_full": 298,
+          "n_pairs_100": 49,
+          "full": {
+            "vmaf": 42.1904,
+            "psnr_db": 30.3209,
+            "ssim": 0.845039
+          },
+          "first_100": {
+            "vmaf": 56.221,
+            "psnr_db": 30.3437,
+            "ssim": 0.863566
+          },
+          "wall_s": 132.85
+        },
+        "DrivingPOV": {
+          "n_pairs_full": 1197,
+          "n_pairs_100": 49,
+          "full": {
+            "vmaf": 35.371,
+            "psnr_db": 25.5497,
+            "ssim": 0.743579
+          },
+          "first_100": {
+            "vmaf": 58.9225,
+            "psnr_db": 29.2122,
+            "ssim": 0.798999
+          },
+          "wall_s": 595.75
+        },
+        "FoodMarket": {
+          "n_pairs_full": 598,
+          "n_pairs_100": 49,
+          "full": {
+            "vmaf": 36.6908,
+            "psnr_db": 27.5068,
+            "ssim": 0.705296
+          },
+          "first_100": {
+            "vmaf": 32.3064,
+            "psnr_db": 27.5274,
+            "ssim": 0.671601
+          },
+          "wall_s": 283.49
+        },
+        "FoodMarket2": {
+          "n_pairs_full": 298,
+          "n_pairs_100": 49,
+          "full": {
+            "vmaf": 42.2635,
+            "psnr_db": 26.9776,
+            "ssim": 0.743456
+          },
+          "first_100": {
+            "vmaf": 39.9686,
+            "psnr_db": 27.3476,
+            "ssim": 0.746716
+          },
+          "wall_s": 134.51
+        },
+        "RitualDance": {
+          "n_pairs_full": 598,
+          "n_pairs_100": 49,
+          "full": {
+            "vmaf": 26.5606,
+            "psnr_db": 25.193,
+            "ssim": 0.810734
+          },
+          "first_100": {
+            "vmaf": 22.5381,
+            "psnr_db": 25.4531,
+            "ssim": 0.872045
+          },
+          "wall_s": 291.42
+        },
+        "SquareAndTimelapse": {
+          "n_pairs_full": 598,
+          "n_pairs_100": 49,
+          "full": {
+            "vmaf": 53.8317,
+            "psnr_db": 30.1541,
+            "ssim": 0.82092
+          },
+          "first_100": {
+            "vmaf": 41.0953,
+            "psnr_db": 28.2227,
+            "ssim": 0.769578
+          },
+          "wall_s": 279.06
+        },
+        "Tango": {
+          "n_pairs_full": 292,
+          "n_pairs_100": 49,
+          "full": {
+            "vmaf": 38.2584,
+            "psnr_db": 28.7507,
+            "ssim": 0.792101
+          },
+          "first_100": {
+            "vmaf": 36.5395,
+            "psnr_db": 28.1552,
+            "ssim": 0.793947
+          },
+          "wall_s": 130.8
+        }
+      },
+      "status": "ok",
+      "seq_ms": 130.557,
+      "seq_ms_median": 130.51,
+      "seq_ms_p95": 131.322,
+      "timing_iters": 60,
+      "peak_mem_mib": 2960.0,
+      "avg_power_w": 52.85
+    },
+    {
+      "model": "4.9",
+      "backend": "torch_fp16",
+      "hardware": "l4",
+      "material": "xiph_4k",
+      "width": 4096,
+      "height": 2160,
+      "scale": 0.5,
+      "vmaf_model": "vmaf_v1.0.16_1d5h_2160.json",
+      "vmaf_engine": "TensorVMAF CUDA",
+      "clips_evaluated": 8,
+      "pairs": 4131,
+      "pairs_full": 4131,
+      "pairs_100": 392,
+      "vmaf": 39.3952,
+      "psnr_db": 27.8973,
+      "ssim": 0.79215,
+      "full": {
+        "vmaf": 39.3952,
+        "psnr_db": 27.8973,
+        "ssim": 0.79215
+      },
+      "first_100": {
+        "vmaf": 40.8944,
+        "psnr_db": 28.1514,
+        "ssim": 0.798309
+      },
+      "per_clip": {
+        "BoxingPractice": {
+          "n_pairs_full": 252,
+          "n_pairs_100": 49,
+          "full": {
+            "vmaf": 35.1502,
+            "psnr_db": 27.2554,
+            "ssim": 0.822642
+          },
+          "first_100": {
+            "vmaf": 37.3816,
+            "psnr_db": 27.9347,
+            "ssim": 0.826823
+          },
+          "wall_s": 120.68
+        },
+        "Crosswalk": {
+          "n_pairs_full": 298,
+          "n_pairs_100": 49,
+          "full": {
+            "vmaf": 42.3177,
+            "psnr_db": 30.3429,
+            "ssim": 0.848148
+          },
+          "first_100": {
+            "vmaf": 56.8392,
+            "psnr_db": 30.3493,
+            "ssim": 0.866226
+          },
+          "wall_s": 130.05
+        },
+        "DrivingPOV": {
+          "n_pairs_full": 1197,
+          "n_pairs_100": 49,
+          "full": {
+            "vmaf": 35.5331,
+            "psnr_db": 25.6428,
+            "ssim": 0.749722
+          },
+          "first_100": {
+            "vmaf": 61.0624,
+            "psnr_db": 29.848,
+            "ssim": 0.817748
+          },
+          "wall_s": 608.89
+        },
+        "FoodMarket": {
+          "n_pairs_full": 598,
+          "n_pairs_100": 49,
+          "full": {
+            "vmaf": 37.0688,
+            "psnr_db": 27.6263,
+            "ssim": 0.713492
+          },
+          "first_100": {
+            "vmaf": 31.5229,
+            "psnr_db": 27.5107,
+            "ssim": 0.676085
+          },
+          "wall_s": 268.77
+        },
+        "FoodMarket2": {
+          "n_pairs_full": 298,
+          "n_pairs_100": 49,
+          "full": {
+            "vmaf": 45.1223,
+            "psnr_db": 27.6856,
+            "ssim": 0.76083
+          },
+          "first_100": {
+            "vmaf": 39.9034,
+            "psnr_db": 27.3479,
+            "ssim": 0.749914
+          },
+          "wall_s": 129.85
+        },
+        "RitualDance": {
+          "n_pairs_full": 598,
+          "n_pairs_100": 49,
+          "full": {
+            "vmaf": 26.4228,
+            "psnr_db": 25.1203,
+            "ssim": 0.814371
+          },
+          "first_100": {
+            "vmaf": 22.306,
+            "psnr_db": 25.3841,
+            "ssim": 0.874057
+          },
+          "wall_s": 284.92
+        },
+        "SquareAndTimelapse": {
+          "n_pairs_full": 598,
+          "n_pairs_100": 49,
+          "full": {
+            "vmaf": 55.7173,
+            "psnr_db": 30.7821,
+            "ssim": 0.831765
+          },
+          "first_100": {
+            "vmaf": 42.054,
+            "psnr_db": 28.7569,
+            "ssim": 0.778242
+          },
+          "wall_s": 293.59
+        },
+        "Tango": {
+          "n_pairs_full": 292,
+          "n_pairs_100": 49,
+          "full": {
+            "vmaf": 37.8296,
+            "psnr_db": 28.7232,
+            "ssim": 0.796229
+          },
+          "first_100": {
+            "vmaf": 36.0861,
+            "psnr_db": 28.08,
+            "ssim": 0.797379
+          },
+          "wall_s": 128.11
+        }
+      },
+      "status": "ok",
+      "seq_ms": 130.541,
+      "seq_ms_median": 130.545,
+      "seq_ms_p95": 131.132,
+      "timing_iters": 60,
+      "peak_mem_mib": 2960.0,
+      "avg_power_w": 52.87
+    },
+    {
+      "model": "4.15_lite",
+      "backend": "torch_fp16",
+      "hardware": "l4",
+      "material": "xiph_4k",
+      "width": 4096,
+      "height": 2160,
+      "scale": 0.5,
+      "vmaf_model": "vmaf_v1.0.16_1d5h_2160.json",
+      "vmaf_engine": "TensorVMAF CUDA",
+      "clips_evaluated": 8,
+      "pairs": 4131,
+      "pairs_full": 4131,
+      "pairs_100": 392,
+      "vmaf": 42.019,
+      "psnr_db": 28.2269,
+      "ssim": 0.79021,
+      "full": {
+        "vmaf": 42.019,
+        "psnr_db": 28.2269,
+        "ssim": 0.79021
+      },
+      "first_100": {
+        "vmaf": 42.7648,
+        "psnr_db": 28.3691,
+        "ssim": 0.793595
+      },
+      "per_clip": {
+        "BoxingPractice": {
+          "n_pairs_full": 252,
+          "n_pairs_100": 49,
+          "full": {
+            "vmaf": 39.5802,
+            "psnr_db": 27.7251,
+            "ssim": 0.819252
+          },
+          "first_100": {
+            "vmaf": 42.3792,
+            "psnr_db": 28.6007,
+            "ssim": 0.824205
+          },
+          "wall_s": 123.57
+        },
+        "Crosswalk": {
+          "n_pairs_full": 298,
+          "n_pairs_100": 49,
+          "full": {
+            "vmaf": 43.0176,
+            "psnr_db": 30.322,
+            "ssim": 0.840878
+          },
+          "first_100": {
+            "vmaf": 58.7045,
+            "psnr_db": 30.4261,
+            "ssim": 0.85937
+          },
+          "wall_s": 135.51
+        },
+        "DrivingPOV": {
+          "n_pairs_full": 1197,
+          "n_pairs_100": 49,
+          "full": {
+            "vmaf": 37.062,
+            "psnr_db": 25.7722,
+            "ssim": 0.744966
+          },
+          "first_100": {
+            "vmaf": 65.232,
+            "psnr_db": 30.4131,
+            "ssim": 0.821682
+          },
+          "wall_s": 587.77
+        },
+        "FoodMarket": {
+          "n_pairs_full": 598,
+          "n_pairs_100": 49,
+          "full": {
+            "vmaf": 36.9287,
+            "psnr_db": 27.5318,
+            "ssim": 0.705711
+          },
+          "first_100": {
+            "vmaf": 30.094,
+            "psnr_db": 27.1963,
+            "ssim": 0.659706
+          },
+          "wall_s": 276.5
+        },
+        "FoodMarket2": {
+          "n_pairs_full": 298,
+          "n_pairs_100": 49,
+          "full": {
+            "vmaf": 51.5089,
+            "psnr_db": 28.9667,
+            "ssim": 0.774719
+          },
+          "first_100": {
+            "vmaf": 40.7094,
+            "psnr_db": 27.4047,
+            "ssim": 0.747059
+          },
+          "wall_s": 136.06
+        },
+        "RitualDance": {
+          "n_pairs_full": 598,
+          "n_pairs_100": 49,
+          "full": {
+            "vmaf": 28.2982,
+            "psnr_db": 25.1487,
+            "ssim": 0.810872
+          },
+          "first_100": {
+            "vmaf": 24.0431,
+            "psnr_db": 25.4701,
+            "ssim": 0.871337
+          },
+          "wall_s": 299.02
+        },
+        "SquareAndTimelapse": {
+          "n_pairs_full": 598,
+          "n_pairs_100": 49,
+          "full": {
+            "vmaf": 61.2107,
+            "psnr_db": 31.7191,
+            "ssim": 0.84056
+          },
+          "first_100": {
+            "vmaf": 44.9647,
+            "psnr_db": 29.4983,
+            "ssim": 0.77959
+          },
+          "wall_s": 284.17
+        },
+        "Tango": {
+          "n_pairs_full": 292,
+          "n_pairs_100": 49,
+          "full": {
+            "vmaf": 38.5458,
+            "psnr_db": 28.6299,
+            "ssim": 0.784723
+          },
+          "first_100": {
+            "vmaf": 35.9917,
+            "psnr_db": 27.9437,
+            "ssim": 0.785814
+          },
+          "wall_s": 131.73
+        }
+      },
+      "status": "ok",
+      "seq_ms": 139.99,
+      "seq_ms_median": 140.023,
+      "seq_ms_p95": 140.403,
+      "timing_iters": 60,
+      "peak_mem_mib": 2848.0,
+      "avg_power_w": 54.09
+    },
+    {
+      "model": "4.18",
+      "backend": "torch_fp16",
+      "hardware": "l4",
+      "material": "xiph_4k",
+      "width": 4096,
+      "height": 2160,
+      "scale": 0.5,
+      "vmaf_model": "vmaf_v1.0.16_1d5h_2160.json",
+      "vmaf_engine": "TensorVMAF CUDA",
+      "clips_evaluated": 8,
+      "pairs": 4131,
+      "pairs_full": 4131,
+      "pairs_100": 392,
+      "vmaf": 41.8055,
+      "psnr_db": 28.1505,
+      "ssim": 0.785872,
+      "full": {
+        "vmaf": 41.8055,
+        "psnr_db": 28.1505,
+        "ssim": 0.785872
+      },
+      "first_100": {
+        "vmaf": 42.5199,
+        "psnr_db": 28.3342,
+        "ssim": 0.78962
+      },
+      "per_clip": {
+        "BoxingPractice": {
+          "n_pairs_full": 252,
+          "n_pairs_100": 49,
+          "full": {
+            "vmaf": 38.8065,
+            "psnr_db": 27.5657,
+            "ssim": 0.810901
+          },
+          "first_100": {
+            "vmaf": 41.4837,
+            "psnr_db": 28.3672,
+            "ssim": 0.816119
+          },
+          "wall_s": 139.59
+        },
+        "Crosswalk": {
+          "n_pairs_full": 298,
+          "n_pairs_100": 49,
+          "full": {
+            "vmaf": 42.9129,
+            "psnr_db": 30.2237,
+            "ssim": 0.835158
+          },
+          "first_100": {
+            "vmaf": 57.7701,
+            "psnr_db": 30.3671,
+            "ssim": 0.853394
+          },
+          "wall_s": 147.69
+        },
+        "DrivingPOV": {
+          "n_pairs_full": 1197,
+          "n_pairs_100": 49,
+          "full": {
+            "vmaf": 38.6766,
+            "psnr_db": 26.0202,
+            "ssim": 0.750801
+          },
+          "first_100": {
+            "vmaf": 65.7041,
+            "psnr_db": 30.5092,
+            "ssim": 0.823899
+          },
+          "wall_s": 676.12
+        },
+        "FoodMarket": {
+          "n_pairs_full": 598,
+          "n_pairs_100": 49,
+          "full": {
+            "vmaf": 37.2649,
+            "psnr_db": 27.469,
+            "ssim": 0.700501
+          },
+          "first_100": {
+            "vmaf": 31.086,
+            "psnr_db": 27.1973,
+            "ssim": 0.653849
+          },
+          "wall_s": 317.24
+        },
+        "FoodMarket2": {
+          "n_pairs_full": 298,
+          "n_pairs_100": 49,
+          "full": {
+            "vmaf": 50.777,
+            "psnr_db": 28.7366,
+            "ssim": 0.768852
+          },
+          "first_100": {
+            "vmaf": 40.8562,
+            "psnr_db": 27.4453,
+            "ssim": 0.7446
+          },
+          "wall_s": 148.16
+        },
+        "RitualDance": {
+          "n_pairs_full": 598,
+          "n_pairs_100": 49,
+          "full": {
+            "vmaf": 27.9276,
+            "psnr_db": 25.149,
+            "ssim": 0.808779
+          },
+          "first_100": {
+            "vmaf": 23.0769,
+            "psnr_db": 25.4134,
+            "ssim": 0.867882
+          },
+          "wall_s": 306.65
+        },
+        "SquareAndTimelapse": {
+          "n_pairs_full": 598,
+          "n_pairs_100": 49,
+          "full": {
+            "vmaf": 60.4824,
+            "psnr_db": 31.5273,
+            "ssim": 0.837064
+          },
+          "first_100": {
+            "vmaf": 44.926,
+            "psnr_db": 29.4939,
+            "ssim": 0.780169
+          },
+          "wall_s": 328.47
+        },
+        "Tango": {
+          "n_pairs_full": 292,
+          "n_pairs_100": 49,
+          "full": {
+            "vmaf": 37.5961,
+            "psnr_db": 28.5125,
+            "ssim": 0.774918
+          },
+          "first_100": {
+            "vmaf": 35.256,
+            "psnr_db": 27.8802,
+            "ssim": 0.77705
+          },
+          "wall_s": 146.47
+        }
+      },
+      "status": "ok",
+      "seq_ms": 192.18,
+      "seq_ms_median": 192.154,
+      "seq_ms_p95": 192.883,
+      "timing_iters": 60,
+      "peak_mem_mib": 4176.0,
+      "avg_power_w": 54.91
+    },
+    {
+      "model": "4.25",
+      "backend": "torch_fp16",
+      "hardware": "l4",
+      "material": "xiph_4k",
+      "width": 4096,
+      "height": 2160,
+      "scale": 0.5,
+      "vmaf_model": "vmaf_v1.0.16_1d5h_2160.json",
+      "vmaf_engine": "TensorVMAF CUDA",
+      "clips_evaluated": 8,
+      "pairs": 4131,
+      "pairs_full": 4131,
+      "pairs_100": 392,
+      "vmaf": 41.0212,
+      "psnr_db": 28.0137,
+      "ssim": 0.786497,
+      "full": {
+        "vmaf": 41.0212,
+        "psnr_db": 28.0137,
+        "ssim": 0.786497
+      },
+      "first_100": {
+        "vmaf": 41.884,
+        "psnr_db": 28.171,
+        "ssim": 0.79031
+      },
+      "per_clip": {
+        "BoxingPractice": {
+          "n_pairs_full": 252,
+          "n_pairs_100": 49,
+          "full": {
+            "vmaf": 38.2717,
+            "psnr_db": 27.502,
+            "ssim": 0.815226
+          },
+          "first_100": {
+            "vmaf": 41.0456,
+            "psnr_db": 28.337,
+            "ssim": 0.820543
+          },
+          "wall_s": 137.02
+        },
+        "Crosswalk": {
+          "n_pairs_full": 298,
+          "n_pairs_100": 49,
+          "full": {
+            "vmaf": 42.3485,
+            "psnr_db": 30.1443,
+            "ssim": 0.838987
+          },
+          "first_100": {
+            "vmaf": 57.4294,
+            "psnr_db": 30.1695,
+            "ssim": 0.856876
+          },
+          "wall_s": 148.7
+        },
+        "DrivingPOV": {
+          "n_pairs_full": 1197,
+          "n_pairs_100": 49,
+          "full": {
+            "vmaf": 36.5135,
+            "psnr_db": 25.6213,
+            "ssim": 0.741108
+          },
+          "first_100": {
+            "vmaf": 64.7825,
+            "psnr_db": 30.2395,
+            "ssim": 0.818673
+          },
+          "wall_s": 634.88
+        },
+        "FoodMarket": {
+          "n_pairs_full": 598,
+          "n_pairs_100": 49,
+          "full": {
+            "vmaf": 35.7052,
+            "psnr_db": 27.3034,
+            "ssim": 0.699423
+          },
+          "first_100": {
+            "vmaf": 29.0841,
+            "psnr_db": 26.9905,
+            "ssim": 0.652228
+          },
+          "wall_s": 287.42
+        },
+        "FoodMarket2": {
+          "n_pairs_full": 298,
+          "n_pairs_100": 49,
+          "full": {
+            "vmaf": 50.7197,
+            "psnr_db": 28.6764,
+            "ssim": 0.772144
+          },
+          "first_100": {
+            "vmaf": 40.6323,
+            "psnr_db": 27.3262,
+            "ssim": 0.745074
+          },
+          "wall_s": 146.23
+        },
+        "RitualDance": {
+          "n_pairs_full": 598,
+          "n_pairs_100": 49,
+          "full": {
+            "vmaf": 27.0467,
+            "psnr_db": 24.9813,
+            "ssim": 0.807777
+          },
+          "first_100": {
+            "vmaf": 22.4471,
+            "psnr_db": 25.2103,
+            "ssim": 0.86992
+          },
+          "wall_s": 310.1
+        },
+        "SquareAndTimelapse": {
+          "n_pairs_full": 598,
+          "n_pairs_100": 49,
+          "full": {
+            "vmaf": 59.7924,
+            "psnr_db": 31.3878,
+            "ssim": 0.837276
+          },
+          "first_100": {
+            "vmaf": 44.4362,
+            "psnr_db": 29.2584,
+            "ssim": 0.778007
+          },
+          "wall_s": 312.81
+        },
+        "Tango": {
+          "n_pairs_full": 292,
+          "n_pairs_100": 49,
+          "full": {
+            "vmaf": 37.7719,
+            "psnr_db": 28.4933,
+            "ssim": 0.780038
+          },
+          "first_100": {
+            "vmaf": 35.2144,
+            "psnr_db": 27.8367,
+            "ssim": 0.781156
+          },
+          "wall_s": 142.79
+        }
+      },
+      "status": "ok",
+      "seq_ms": 178.018,
+      "seq_ms_median": 178.001,
+      "seq_ms_p95": 178.408,
+      "timing_iters": 60,
+      "peak_mem_mib": 3654.0,
+      "avg_power_w": 55.55
+    },
+    {
+      "model": "4.26",
+      "backend": "torch_fp16",
+      "hardware": "l4",
+      "material": "xiph_4k",
+      "width": 4096,
+      "height": 2160,
+      "scale": 0.5,
+      "vmaf_model": "vmaf_v1.0.16_1d5h_2160.json",
+      "vmaf_engine": "TensorVMAF CUDA",
+      "clips_evaluated": 8,
+      "pairs": 4131,
+      "pairs_full": 4131,
+      "pairs_100": 392,
+      "vmaf": 41.1219,
+      "psnr_db": 28.0314,
+      "ssim": 0.786479,
+      "full": {
+        "vmaf": 41.1219,
+        "psnr_db": 28.0314,
+        "ssim": 0.786479
+      },
+      "first_100": {
+        "vmaf": 41.9505,
+        "psnr_db": 28.199,
+        "ssim": 0.790608
+      },
+      "per_clip": {
+        "BoxingPractice": {
+          "n_pairs_full": 252,
+          "n_pairs_100": 49,
+          "full": {
+            "vmaf": 38.3004,
+            "psnr_db": 27.5182,
+            "ssim": 0.814537
+          },
+          "first_100": {
+            "vmaf": 41.0625,
+            "psnr_db": 28.3365,
+            "ssim": 0.819891
+          },
+          "wall_s": 137.79
+        },
+        "Crosswalk": {
+          "n_pairs_full": 298,
+          "n_pairs_100": 49,
+          "full": {
+            "vmaf": 42.3155,
+            "psnr_db": 30.1409,
+            "ssim": 0.837787
+          },
+          "first_100": {
+            "vmaf": 57.3281,
+            "psnr_db": 30.1708,
+            "ssim": 0.855759
+          },
+          "wall_s": 145.95
+        },
+        "DrivingPOV": {
+          "n_pairs_full": 1197,
+          "n_pairs_100": 49,
+          "full": {
+            "vmaf": 37.0571,
+            "psnr_db": 25.7048,
+            "ssim": 0.743798
+          },
+          "first_100": {
+            "vmaf": 65.0515,
+            "psnr_db": 30.3553,
+            "ssim": 0.823743
+          },
+          "wall_s": 660.92
+        },
+        "FoodMarket": {
+          "n_pairs_full": 598,
+          "n_pairs_100": 49,
+          "full": {
+            "vmaf": 35.8513,
+            "psnr_db": 27.319,
+            "ssim": 0.699991
+          },
+          "first_100": {
+            "vmaf": 29.5413,
+            "psnr_db": 27.0498,
+            "ssim": 0.653668
+          },
+          "wall_s": 308.45
+        },
+        "FoodMarket2": {
+          "n_pairs_full": 298,
+          "n_pairs_100": 49,
+          "full": {
+            "vmaf": 50.7646,
+            "psnr_db": 28.6876,
+            "ssim": 0.772463
+          },
+          "first_100": {
+            "vmaf": 40.6979,
+            "psnr_db": 27.367,
+            "ssim": 0.745363
+          },
+          "wall_s": 146.05
+        },
+        "RitualDance": {
+          "n_pairs_full": 598,
+          "n_pairs_100": 49,
+          "full": {
+            "vmaf": 27.2116,
+            "psnr_db": 25.0119,
+            "ssim": 0.807618
+          },
+          "first_100": {
+            "vmaf": 22.3474,
+            "psnr_db": 25.1926,
+            "ssim": 0.868565
+          },
+          "wall_s": 292.71
+        },
+        "SquareAndTimelapse": {
+          "n_pairs_full": 598,
+          "n_pairs_100": 49,
+          "full": {
+            "vmaf": 59.7549,
+            "psnr_db": 31.3724,
+            "ssim": 0.837105
+          },
+          "first_100": {
+            "vmaf": 44.5023,
+            "psnr_db": 29.277,
+            "ssim": 0.778105
+          },
+          "wall_s": 317.58
+        },
+        "Tango": {
+          "n_pairs_full": 292,
+          "n_pairs_100": 49,
+          "full": {
+            "vmaf": 37.7199,
+            "psnr_db": 28.4961,
+            "ssim": 0.778537
+          },
+          "first_100": {
+            "vmaf": 35.0734,
+            "psnr_db": 27.8433,
+            "ssim": 0.779767
+          },
+          "wall_s": 140.11
+        }
+      },
+      "status": "ok",
+      "seq_ms": 178.03,
+      "seq_ms_median": 178.052,
+      "seq_ms_p95": 178.396,
+      "timing_iters": 60,
+      "peak_mem_mib": 3654.0,
+      "avg_power_w": 54.65
+    },
+    {
+      "model": "4.26_heavy",
+      "backend": "torch_fp16",
+      "hardware": "l4",
+      "material": "xiph_4k",
+      "width": 4096,
+      "height": 2160,
+      "scale": 0.5,
+      "vmaf_model": "vmaf_v1.0.16_1d5h_2160.json",
+      "vmaf_engine": "TensorVMAF CUDA",
+      "clips_evaluated": 8,
+      "pairs": 4131,
+      "pairs_full": 4131,
+      "pairs_100": 392,
+      "vmaf": 41.2043,
+      "psnr_db": 28.0341,
+      "ssim": 0.78491,
+      "full": {
+        "vmaf": 41.2043,
+        "psnr_db": 28.0341,
+        "ssim": 0.78491
+      },
+      "first_100": {
+        "vmaf": 42.0949,
+        "psnr_db": 28.1874,
+        "ssim": 0.788473
+      },
+      "per_clip": {
+        "BoxingPractice": {
+          "n_pairs_full": 252,
+          "n_pairs_100": 49,
+          "full": {
+            "vmaf": 38.8251,
+            "psnr_db": 27.6694,
+            "ssim": 0.817945
+          },
+          "first_100": {
+            "vmaf": 41.4041,
+            "psnr_db": 28.4683,
+            "ssim": 0.822496
+          },
+          "wall_s": 171.94
+        },
+        "Crosswalk": {
+          "n_pairs_full": 298,
+          "n_pairs_100": 49,
+          "full": {
+            "vmaf": 42.6023,
+            "psnr_db": 30.2044,
+            "ssim": 0.837955
+          },
+          "first_100": {
+            "vmaf": 58.2249,
+            "psnr_db": 30.1942,
+            "ssim": 0.856427
+          },
+          "wall_s": 179.21
+        },
+        "DrivingPOV": {
+          "n_pairs_full": 1197,
+          "n_pairs_100": 49,
+          "full": {
+            "vmaf": 37.5111,
+            "psnr_db": 25.7566,
+            "ssim": 0.742938
+          },
+          "first_100": {
+            "vmaf": 64.6639,
+            "psnr_db": 30.1465,
+            "ssim": 0.809998
+          },
+          "wall_s": 770.95
+        },
+        "FoodMarket": {
+          "n_pairs_full": 598,
+          "n_pairs_100": 49,
+          "full": {
+            "vmaf": 36.1286,
+            "psnr_db": 27.2946,
+            "ssim": 0.696108
+          },
+          "first_100": {
+            "vmaf": 30.9102,
+            "psnr_db": 27.1843,
+            "ssim": 0.655122
+          },
+          "wall_s": 369.21
+        },
+        "FoodMarket2": {
+          "n_pairs_full": 298,
+          "n_pairs_100": 49,
+          "full": {
+            "vmaf": 50.1406,
+            "psnr_db": 28.5935,
+            "ssim": 0.768141
+          },
+          "first_100": {
+            "vmaf": 39.4598,
+            "psnr_db": 27.0713,
+            "ssim": 0.73942
+          },
+          "wall_s": 177.26
+        },
+        "RitualDance": {
+          "n_pairs_full": 598,
+          "n_pairs_100": 49,
+          "full": {
+            "vmaf": 27.1083,
+            "psnr_db": 25.0004,
+            "ssim": 0.804938
+          },
+          "first_100": {
+            "vmaf": 22.7965,
+            "psnr_db": 25.3132,
+            "ssim": 0.868791
+          },
+          "wall_s": 359.28
+        },
+        "SquareAndTimelapse": {
+          "n_pairs_full": 598,
+          "n_pairs_100": 49,
+          "full": {
+            "vmaf": 59.5295,
+            "psnr_db": 31.2497,
+            "ssim": 0.831334
+          },
+          "first_100": {
+            "vmaf": 44.3342,
+            "psnr_db": 29.2704,
+            "ssim": 0.775307
+          },
+          "wall_s": 366.46
+        },
+        "Tango": {
+          "n_pairs_full": 292,
+          "n_pairs_100": 49,
+          "full": {
+            "vmaf": 37.7885,
+            "psnr_db": 28.5041,
+            "ssim": 0.779919
+          },
+          "first_100": {
+            "vmaf": 34.9654,
+            "psnr_db": 27.8508,
+            "ssim": 0.780219
+          },
+          "wall_s": 178.15
+        }
+      },
+      "status": "ok",
+      "seq_ms": 290.8,
+      "seq_ms_median": 290.81,
+      "seq_ms_p95": 291.465,
+      "timing_iters": 60,
+      "peak_mem_mib": 5618.0,
+      "avg_power_w": 58.45
+    }
+  ],
+  "updated_at": "2026-12-29T17:27:17.330707+00:00"
+}

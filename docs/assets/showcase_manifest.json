@@ -1,0 +1,24 @@
+{
+  "source": "IMG_3232.MOV last 15 s (frames 1377..2276 of the source)",
+  "frame_index_30fps_odd": 229,
+  "source_60fps_frame": 459,
+  "crop_xywh": [
+    380,
+    440,
+    960,
+    540
+  ],
+  "loop": {
+    "even_start": 218,
+    "even_end": 242,
+    "frames": 49,
+    "fps": 60,
+    "size": "1280x720",
+    "codec": "H.264 CRF 24",
+    "src": "even inputs + NeoRIFE 4.26 pred odd frames"
+  },
+  "models": {
+    "neo_rife": "4.26 (rife426.pth)",
+    "torch_fp16": "4.26 (rife426.pth)"
+  }
+}

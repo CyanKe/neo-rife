@@ -1,0 +1,6034 @@
+{
+  "schema": 1,
+  "stage": "davis90",
+  "backend": "torch_fp16",
+  "hardware": "l4",
+  "material": "davis90",
+  "hardware_info": {
+    "id": "l4",
+    "name": "L4",
+    "device": "NVIDIA L4",
+    "vram_total_mib": 23034,
+    "driver": "580.82.07",
+    "measured": true,
+    "note": "Colab NVIDIA L4 (22 GB)"
+  },
+  "software": {
+    "python": "3.13.18",
+    "platform": "Linux-6.6.159+-x86_64-with-glibc2.39",
+    "tensorrt_version": "11.5.0.63",
+    "torch_version": "2.14.1+cu130",
+    "neo_rife": "0.2.0",
+    "ffmpeg": "ffmpeg version 6.1.1-3ubuntu5 Copyright (c) 2000-2023 the FFmpeg developers"
+  },
+  "dataset": {
+    "name": "DAVIS-90",
+    "scenes": 90,
+    "total_odd_pairs": 3029,
+    "vmaf_engine": "TensorVMAF CUDA"
+  },
+  "updated_at": "2026-12-29T03:59:25.852372+00:00",
+  "results": [
+    {
+      "model": "4.7",
+      "weight_file": "rife47.pth",
+      "backend": "torch_fp16",
+      "hardware": "l4",
+      "material": "davis90",
+      "timing_resolution": "854x480",
+      "scale": 1.0,
+      "seq_ms": 9.757,
+      "seq_ms_median": 9.611,
+      "seq_ms_p95": 11.368,
+      "timing_iters": 100,
+      "scenes_evaluated": 90,
+      "pairs": 3029,
+      "vmaf": 61.1286,
+      "psnr_db": 26.8886,
+      "ssim": 0.813154,
+      "frame_weighted_vmaf": 61.7165,
+      "frame_weighted_psnr_db": 26.922,
+      "frame_weighted_ssim": 0.815398,
+      "vmaf_model": "vmaf_v1.0.16_3d0h.json",
+      "vmaf_engine": "TensorVMAF CUDA",
+      "per_scene": {
+        "bear": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 40,
+          "vmaf": 89.3253,
+          "psnr_db": 29.4753,
+          "ssim": 0.911311
+        },
+        "blackswan": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 24,
+          "vmaf": 87.107,
+          "psnr_db": 29.9661,
+          "ssim": 0.868187
+        },
+        "bmx-bumps": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 44,
+          "vmaf": 51.7146,
+          "psnr_db": 25.1674,
+          "ssim": 0.738561
+        },
+        "bmx-trees": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 39,
+          "vmaf": 58.1381,
+          "psnr_db": 25.9264,
+          "ssim": 0.781683
+        },
+        "boat": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 37,
+          "vmaf": 88.3448,
+          "psnr_db": 34.1306,
+          "ssim": 0.924642
+        },
+        "boxing-fisheye": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 43,
+          "vmaf": 75.2189,
+          "psnr_db": 27.8767,
+          "ssim": 0.919731
+        },
+        "breakdance": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 41,
+          "vmaf": 61.0849,
+          "psnr_db": 22.7411,
+          "ssim": 0.879533
+        },
+        "breakdance-flare": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 35,
+          "vmaf": 43.6909,
+          "psnr_db": 24.9424,
+          "ssim": 0.68542
+        },
+        "bus": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 39,
+          "vmaf": 63.2856,
+          "psnr_db": 25.8826,
+          "ssim": 0.820504
+        },
+        "camel": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 44,
+          "vmaf": 88.5008,
+          "psnr_db": 28.7146,
+          "ssim": 0.892837
+        },
+        "car-roundabout": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 37,
+          "vmaf": 82.8515,
+          "psnr_db": 26.4673,
+          "ssim": 0.884089
+        },
+        "car-shadow": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 19,
+          "vmaf": 88.6412,
+          "psnr_db": 30.1624,
+          "ssim": 0.915384
+        },
+        "car-turn": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 39,
+          "vmaf": 74.0783,
+          "psnr_db": 29.4321,
+          "ssim": 0.844379
+        },
+        "classic-car": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 31,
+          "vmaf": 8.1373,
+          "psnr_db": 17.0166,
+          "ssim": 0.651272
+        },
+        "color-run": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 41,
+          "vmaf": 21.7926,
+          "psnr_db": 23.1079,
+          "ssim": 0.829596
+        },
+        "cows": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 51,
+          "vmaf": 85.2653,
+          "psnr_db": 27.4997,
+          "ssim": 0.868936
+        },
+        "crossing": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 25,
+          "vmaf": 89.1301,
+          "psnr_db": 31.238,
+          "ssim": 0.950173
+        },
+        "dance-jump": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 29,
+          "vmaf": 73.5198,
+          "psnr_db": 27.1374,
+          "ssim": 0.803472
+        },
+        "dance-twirl": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 44,
+          "vmaf": 67.2782,
+          "psnr_db": 24.8724,
+          "ssim": 0.742968
+        },
+        "dancing": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 30,
+          "vmaf": 54.9071,
+          "psnr_db": 21.3768,
+          "ssim": 0.728186
+        },
+        "dog": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 29,
+          "vmaf": 52.6076,
+          "psnr_db": 27.1952,
+          "ssim": 0.70307
+        },
+        "dog-agility": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 12,
+          "vmaf": 32.0217,
+          "psnr_db": 17.224,
+          "ssim": 0.627733
+        },
+        "dog-gooses": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 42,
+          "vmaf": 80.7942,
+          "psnr_db": 29.7318,
+          "ssim": 0.855251
+        },
+        "dogs-jump": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 32,
+          "vmaf": 58.0079,
+          "psnr_db": 30.099,
+          "ssim": 0.928909
+        },
+        "dogs-scale": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 41,
+          "vmaf": 37.9288,
+          "psnr_db": 21.532,
+          "ssim": 0.805279
+        },
+        "drift-chicane": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 25,
+          "vmaf": 87.6747,
+          "psnr_db": 38.1112,
+          "ssim": 0.9762
+        },
+        "drift-straight": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 24,
+          "vmaf": 32.0456,
+          "psnr_db": 19.4751,
+          "ssim": 0.576524
+        },
+        "drift-turn": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 31,
+          "vmaf": 42.8225,
+          "psnr_db": 22.2907,
+          "ssim": 0.643499
+        },
+        "drone": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 45,
+          "vmaf": 30.171,
+          "psnr_db": 23.5204,
+          "ssim": 0.81402
+        },
+        "elephant": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 39,
+          "vmaf": 83.6458,
+          "psnr_db": 29.8026,
+          "ssim": 0.876223
+        },
+        "flamingo": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 39,
+          "vmaf": 86.7179,
+          "psnr_db": 30.1851,
+          "ssim": 0.888688
+        },
+        "goat": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 44,
+          "vmaf": 36.8486,
+          "psnr_db": 20.4957,
+          "ssim": 0.435668
+        },
+        "gold-fish": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 38,
+          "vmaf": 79.4376,
+          "psnr_db": 33.9614,
+          "ssim": 0.933469
+        },
+        "hike": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 39,
+          "vmaf": 86.5298,
+          "psnr_db": 27.6289,
+          "ssim": 0.875484
+        },
+        "hockey": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 37,
+          "vmaf": 70.6047,
+          "psnr_db": 29.9591,
+          "ssim": 0.889093
+        },
+        "horsejump-high": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 24,
+          "vmaf": 64.196,
+          "psnr_db": 25.305,
+          "ssim": 0.830574
+        },
+        "horsejump-low": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 29,
+          "vmaf": 58.864,
+          "psnr_db": 24.1275,
+          "ssim": 0.716533
+        },
+        "india": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 40,
+          "vmaf": 66.7131,
+          "psnr_db": 28.4707,
+          "ssim": 0.880584
+        },
+        "judo": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 16,
+          "vmaf": 87.7027,
+          "psnr_db": 34.5403,
+          "ssim": 0.965151
+        },
+        "kid-football": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 33,
+          "vmaf": 38.0648,
+          "psnr_db": 24.7307,
+          "ssim": 0.875071
+        },
+        "kite-surf": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 24,
+          "vmaf": 62.8964,
+          "psnr_db": 29.0407,
+          "ssim": 0.808515
+        },
+        "kite-walk": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 39,
+          "vmaf": 84.1477,
+          "psnr_db": 34.013,
+          "ssim": 0.920915
+        },
+        "koala": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 49,
+          "vmaf": 82.0396,
+          "psnr_db": 30.6898,
+          "ssim": 0.916451
+        },
+        "lab-coat": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 23,
+          "vmaf": 62.0811,
+          "psnr_db": 25.4086,
+          "ssim": 0.768923
+        },
+        "lady-running": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 32,
+          "vmaf": 78.0714,
+          "psnr_db": 28.5602,
+          "ssim": 0.916556
+        },
+        "libby": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 24,
+          "vmaf": 64.0735,
+          "psnr_db": 29.123,
+          "ssim": 0.891711
+        },
+        "lindy-hop": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 36,
+          "vmaf": 58.0201,
+          "psnr_db": 25.1285,
+          "ssim": 0.861092
+        },
+        "loading": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 24,
+          "vmaf": 80.6512,
+          "psnr_db": 28.0527,
+          "ssim": 0.907354
+        },
+        "longboard": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 25,
+          "vmaf": 54.9625,
+          "psnr_db": 24.8414,
+          "ssim": 0.715614
+        },
+        "lucia": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 34,
+          "vmaf": 88.8859,
+          "psnr_db": 30.3023,
+          "ssim": 0.921313
+        },
+        "mallard-fly": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 34,
+          "vmaf": 43.7933,
+          "psnr_db": 23.9117,
+          "ssim": 0.68464
+        },
+        "mallard-water": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 39,
+          "vmaf": 30.5578,
+          "psnr_db": 19.5896,
+          "ssim": 0.547844
+        },
+        "mbike-trick": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 39,
+          "vmaf": 60.2804,
+          "psnr_db": 29.0291,
+          "ssim": 0.848525
+        },
+        "miami-surf": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 34,
+          "vmaf": 37.4359,
+          "psnr_db": 29.7564,
+          "ssim": 0.885885
+        },
+        "motocross-bumps": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 29,
+          "vmaf": 42.1947,
+          "psnr_db": 25.9191,
+          "ssim": 0.746217
+        },
+        "motocross-jump": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 19,
+          "vmaf": 12.5181,
+          "psnr_db": 21.7611,
+          "ssim": 0.737669
+        },
+        "motorbike": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 21,
+          "vmaf": 80.4581,
+          "psnr_db": 28.8244,
+          "ssim": 0.864494
+        },
+        "night-race": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 22,
+          "vmaf": 52.0799,
+          "psnr_db": 29.3007,
+          "ssim": 0.857511
+        },
+        "paragliding": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 34,
+          "vmaf": 69.5363,
+          "psnr_db": 31.3973,
+          "ssim": 0.811689
+        },
+        "paragliding-launch": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 39,
+          "vmaf": 68.4053,
+          "psnr_db": 31.1127,
+          "ssim": 0.857246
+        },
+        "parkour": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 49,
+          "vmaf": 69.5767,
+          "psnr_db": 25.6968,
+          "ssim": 0.809789
+        },
+        "pigs": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 39,
+          "vmaf": 74.3723,
+          "psnr_db": 32.6018,
+          "ssim": 0.925049
+        },
+        "planes-water": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 18,
+          "vmaf": 91.9743,
+          "psnr_db": 43.4744,
+          "ssim": 0.985897
+        },
+        "rallye": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 24,
+          "vmaf": 79.3161,
+          "psnr_db": 30.513,
+          "ssim": 0.935818
+        },
+        "rhino": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 44,
+          "vmaf": 93.6341,
+          "psnr_db": 31.9592,
+          "ssim": 0.932631
+        },
+        "rollerblade": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 17,
+          "vmaf": 37.4041,
+          "psnr_db": 21.708,
+          "ssim": 0.575945
+        },
+        "schoolgirls": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 39,
+          "vmaf": 82.2811,
+          "psnr_db": 31.5944,
+          "ssim": 0.968124
+        },
+        "scooter-black": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 21,
+          "vmaf": 52.008,
+          "psnr_db": 19.677,
+          "ssim": 0.75263
+        },
+        "scooter-board": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 45,
+          "vmaf": 37.3585,
+          "psnr_db": 21.4914,
+          "ssim": 0.803066
+        },
+        "scooter-gray": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 37,
+          "vmaf": 70.8183,
+          "psnr_db": 24.68,
+          "ssim": 0.861971
+        },
+        "sheep": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 33,
+          "vmaf": 86.5264,
+          "psnr_db": 33.8998,
+          "ssim": 0.972307
+        },
+        "skate-park": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 39,
+          "vmaf": 92.5888,
+          "psnr_db": 34.1575,
+          "ssim": 0.958944
+        },
+        "snowboard": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 32,
+          "vmaf": 16.4634,
+          "psnr_db": 18.7112,
+          "ssim": 0.426519
+        },
+        "soapbox": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 49,
+          "vmaf": 79.3482,
+          "psnr_db": 28.805,
+          "ssim": 0.878589
+        },
+        "soccerball": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 23,
+          "vmaf": 79.1193,
+          "psnr_db": 28.0021,
+          "ssim": 0.913902
+        },
+        "stroller": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 45,
+          "vmaf": 37.8871,
+          "psnr_db": 24.2719,
+          "ssim": 0.670829
+        },
+        "stunt": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 35,
+          "vmaf": 60.4455,
+          "psnr_db": 27.6588,
+          "ssim": 0.853271
+        },
+        "surf": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 27,
+          "vmaf": 58.4297,
+          "psnr_db": 27.6499,
+          "ssim": 0.799414
+        },
+        "swing": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 29,
+          "vmaf": 59.6542,
+          "psnr_db": 26.0302,
+          "ssim": 0.722956
+        },
+        "tennis": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 34,
+          "vmaf": 48.0399,
+          "psnr_db": 26.5114,
+          "ssim": 0.844247
+        },
+        "tractor-sand": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 37,
+          "vmaf": 69.1386,
+          "psnr_db": 29.0307,
+          "ssim": 0.812665
+        },
+        "train": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 39,
+          "vmaf": 79.1953,
+          "psnr_db": 26.7277,
+          "ssim": 0.832153
+        },
+        "tuk-tuk": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 29,
+          "vmaf": 13.1747,
+          "psnr_db": 18.8625,
+          "ssim": 0.590674
+        },
+        "upside-down": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 32,
+          "vmaf": 7.9169,
+          "psnr_db": 16.4388,
+          "ssim": 0.587248
+        },
+        "varanus-cage": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 33,
+          "vmaf": 54.7626,
+          "psnr_db": 23.528,
+          "ssim": 0.75255
+        },
+        "walking": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 35,
+          "vmaf": 7.1874,
+          "psnr_db": 18.7596,
+          "ssim": 0.594139
+        },
+        "bike-packing": {
+          "width": 910,
+          "height": 480,
+          "n_pairs": 34,
+          "vmaf": 65.0116,
+          "psnr_db": 26.8474,
+          "ssim": 0.878958
+        },
+        "cat-girl": {
+          "width": 911,
+          "height": 480,
+          "n_pairs": 44,
+          "vmaf": 22.8551,
+          "psnr_db": 20.2125,
+          "ssim": 0.581725
+        },
+        "disc-jockey": {
+          "width": 1138,
+          "height": 480,
+          "n_pairs": 37,
+          "vmaf": 61.9323,
+          "psnr_db": 33.131,
+          "ssim": 0.955144
+        },
+        "shooting": {
+          "width": 1152,
+          "height": 480,
+          "n_pairs": 19,
+          "vmaf": 34.6545,
+          "psnr_db": 20.0637,
+          "ssim": 0.798685
+        }
+      },
+      "status": "ok",
+      "peak_mem_mib": 718.0,
+      "avg_power_w": 37.76,
+      "eval_wall_s": 138.56,
+      "measured_at": "2026-12-29T04:01:44.408182+00:00"
+    },
+    {
+      "model": "4.8.1",
+      "weight_file": "rife48.pth",
+      "backend": "torch_fp16",
+      "hardware": "l4",
+      "material": "davis90",
+      "timing_resolution": "854x480",
+      "scale": 1.0,
+      "seq_ms": 9.298,
+      "seq_ms_median": 9.239,
+      "seq_ms_p95": 9.783,
+      "timing_iters": 100,
+      "scenes_evaluated": 90,
+      "pairs": 3029,
+      "vmaf": 62.0617,
+      "psnr_db": 27.0958,
+      "ssim": 0.818319,
+      "frame_weighted_vmaf": 62.6379,
+      "frame_weighted_psnr_db": 27.1341,
+      "frame_weighted_ssim": 0.82055,
+      "vmaf_model": "vmaf_v1.0.16_3d0h.json",
+      "vmaf_engine": "TensorVMAF CUDA",
+      "per_scene": {
+        "bear": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 40,
+          "vmaf": 90.0341,
+          "psnr_db": 30.1442,
+          "ssim": 0.915876
+        },
+        "blackswan": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 24,
+          "vmaf": 87.3934,
+          "psnr_db": 30.1172,
+          "ssim": 0.873484
+        },
+        "bmx-bumps": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 44,
+          "vmaf": 53.2092,
+          "psnr_db": 25.3665,
+          "ssim": 0.74665
+        },
+        "bmx-trees": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 39,
+          "vmaf": 57.3761,
+          "psnr_db": 25.7759,
+          "ssim": 0.768384
+        },
+        "boat": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 37,
+          "vmaf": 88.2903,
+          "psnr_db": 34.0999,
+          "ssim": 0.923876
+        },
+        "boxing-fisheye": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 43,
+          "vmaf": 75.9542,
+          "psnr_db": 28.0766,
+          "ssim": 0.923089
+        },
+        "breakdance": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 41,
+          "vmaf": 61.6871,
+          "psnr_db": 22.8943,
+          "ssim": 0.88073
+        },
+        "breakdance-flare": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 35,
+          "vmaf": 44.9933,
+          "psnr_db": 25.101,
+          "ssim": 0.692115
+        },
+        "bus": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 39,
+          "vmaf": 64.6205,
+          "psnr_db": 26.0943,
+          "ssim": 0.827144
+        },
+        "camel": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 44,
+          "vmaf": 89.7197,
+          "psnr_db": 29.2291,
+          "ssim": 0.904255
+        },
+        "car-roundabout": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 37,
+          "vmaf": 83.7493,
+          "psnr_db": 26.7914,
+          "ssim": 0.891002
+        },
+        "car-shadow": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 19,
+          "vmaf": 89.7605,
+          "psnr_db": 30.3407,
+          "ssim": 0.918842
+        },
+        "car-turn": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 39,
+          "vmaf": 75.6719,
+          "psnr_db": 30.1285,
+          "ssim": 0.86259
+        },
+        "classic-car": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 31,
+          "vmaf": 9.1326,
+          "psnr_db": 17.1954,
+          "ssim": 0.658039
+        },
+        "color-run": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 41,
+          "vmaf": 21.6023,
+          "psnr_db": 23.1454,
+          "ssim": 0.832213
+        },
+        "cows": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 51,
+          "vmaf": 84.8149,
+          "psnr_db": 27.4075,
+          "ssim": 0.867403
+        },
+        "crossing": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 25,
+          "vmaf": 89.4415,
+          "psnr_db": 31.5079,
+          "ssim": 0.951965
+        },
+        "dance-jump": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 29,
+          "vmaf": 74.8186,
+          "psnr_db": 27.3878,
+          "ssim": 0.809301
+        },
+        "dance-twirl": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 44,
+          "vmaf": 68.5937,
+          "psnr_db": 25.2065,
+          "ssim": 0.755895
+        },
+        "dancing": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 30,
+          "vmaf": 56.3572,
+          "psnr_db": 21.5233,
+          "ssim": 0.733129
+        },
+        "dog": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 29,
+          "vmaf": 55.0745,
+          "psnr_db": 27.5634,
+          "ssim": 0.724799
+        },
+        "dog-agility": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 12,
+          "vmaf": 31.6538,
+          "psnr_db": 17.3075,
+          "ssim": 0.631085
+        },
+        "dog-gooses": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 42,
+          "vmaf": 81.3126,
+          "psnr_db": 29.9266,
+          "ssim": 0.871593
+        },
+        "dogs-jump": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 32,
+          "vmaf": 57.3437,
+          "psnr_db": 30.1965,
+          "ssim": 0.930628
+        },
+        "dogs-scale": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 41,
+          "vmaf": 38.0707,
+          "psnr_db": 21.5497,
+          "ssim": 0.807755
+        },
+        "drift-chicane": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 25,
+          "vmaf": 88.0537,
+          "psnr_db": 38.3158,
+          "ssim": 0.977167
+        },
+        "drift-straight": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 24,
+          "vmaf": 34.0927,
+          "psnr_db": 19.7577,
+          "ssim": 0.588961
+        },
+        "drift-turn": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 31,
+          "vmaf": 42.5445,
+          "psnr_db": 22.2627,
+          "ssim": 0.641723
+        },
+        "drone": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 45,
+          "vmaf": 31.1456,
+          "psnr_db": 23.6327,
+          "ssim": 0.816344
+        },
+        "elephant": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 39,
+          "vmaf": 83.5786,
+          "psnr_db": 29.8936,
+          "ssim": 0.872369
+        },
+        "flamingo": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 39,
+          "vmaf": 86.5288,
+          "psnr_db": 30.2619,
+          "ssim": 0.891188
+        },
+        "goat": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 44,
+          "vmaf": 37.1672,
+          "psnr_db": 20.5584,
+          "ssim": 0.43888
+        },
+        "gold-fish": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 38,
+          "vmaf": 79.8395,
+          "psnr_db": 34.0702,
+          "ssim": 0.935012
+        },
+        "hike": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 39,
+          "vmaf": 86.4613,
+          "psnr_db": 27.6523,
+          "ssim": 0.87252
+        },
+        "hockey": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 37,
+          "vmaf": 73.5039,
+          "psnr_db": 30.4959,
+          "ssim": 0.8996
+        },
+        "horsejump-high": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 24,
+          "vmaf": 65.9995,
+          "psnr_db": 25.6021,
+          "ssim": 0.834628
+        },
+        "horsejump-low": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 29,
+          "vmaf": 60.7771,
+          "psnr_db": 24.4886,
+          "ssim": 0.733585
+        },
+        "india": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 40,
+          "vmaf": 68.2626,
+          "psnr_db": 28.7589,
+          "ssim": 0.886986
+        },
+        "judo": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 16,
+          "vmaf": 88.6287,
+          "psnr_db": 34.8222,
+          "ssim": 0.966052
+        },
+        "kid-football": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 33,
+          "vmaf": 38.453,
+          "psnr_db": 24.766,
+          "ssim": 0.878426
+        },
+        "kite-surf": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 24,
+          "vmaf": 63.5823,
+          "psnr_db": 29.1559,
+          "ssim": 0.812815
+        },
+        "kite-walk": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 39,
+          "vmaf": 84.7532,
+          "psnr_db": 34.122,
+          "ssim": 0.922701
+        },
+        "koala": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 49,
+          "vmaf": 84.9775,
+          "psnr_db": 31.3468,
+          "ssim": 0.92722
+        },
+        "lab-coat": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 23,
+          "vmaf": 62.0231,
+          "psnr_db": 25.4548,
+          "ssim": 0.770452
+        },
+        "lady-running": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 32,
+          "vmaf": 78.8529,
+          "psnr_db": 28.7397,
+          "ssim": 0.919161
+        },
+        "libby": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 24,
+          "vmaf": 65.5114,
+          "psnr_db": 29.4098,
+          "ssim": 0.894455
+        },
+        "lindy-hop": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 36,
+          "vmaf": 59.1286,
+          "psnr_db": 25.3162,
+          "ssim": 0.866096
+        },
+        "loading": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 24,
+          "vmaf": 82.697,
+          "psnr_db": 28.486,
+          "ssim": 0.914776
+        },
+        "longboard": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 25,
+          "vmaf": 56.5516,
+          "psnr_db": 25.3649,
+          "ssim": 0.735018
+        },
+        "lucia": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 34,
+          "vmaf": 89.9582,
+          "psnr_db": 30.7713,
+          "ssim": 0.926967
+        },
+        "mallard-fly": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 34,
+          "vmaf": 43.4528,
+          "psnr_db": 23.9115,
+          "ssim": 0.687721
+        },
+        "mallard-water": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 39,
+          "vmaf": 31.4111,
+          "psnr_db": 19.6475,
+          "ssim": 0.555663
+        },
+        "mbike-trick": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 39,
+          "vmaf": 60.5448,
+          "psnr_db": 29.2595,
+          "ssim": 0.851705
+        },
+        "miami-surf": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 34,
+          "vmaf": 37.6739,
+          "psnr_db": 29.8008,
+          "ssim": 0.885739
+        },
+        "motocross-bumps": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 29,
+          "vmaf": 45.1407,
+          "psnr_db": 26.2581,
+          "ssim": 0.752148
+        },
+        "motocross-jump": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 19,
+          "vmaf": 13.6493,
+          "psnr_db": 21.812,
+          "ssim": 0.740078
+        },
+        "motorbike": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 21,
+          "vmaf": 82.084,
+          "psnr_db": 29.1233,
+          "ssim": 0.866387
+        },
+        "night-race": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 22,
+          "vmaf": 51.0283,
+          "psnr_db": 29.163,
+          "ssim": 0.858353
+        },
+        "paragliding": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 34,
+          "vmaf": 70.6278,
+          "psnr_db": 31.6437,
+          "ssim": 0.817004
+        },
+        "paragliding-launch": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 39,
+          "vmaf": 69.61,
+          "psnr_db": 31.5065,
+          "ssim": 0.86892
+        },
+        "parkour": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 49,
+          "vmaf": 69.6558,
+          "psnr_db": 25.8372,
+          "ssim": 0.813746
+        },
+        "pigs": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 39,
+          "vmaf": 75.2543,
+          "psnr_db": 32.7262,
+          "ssim": 0.925443
+        },
+        "planes-water": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 18,
+          "vmaf": 91.6816,
+          "psnr_db": 43.4259,
+          "ssim": 0.986166
+        },
+        "rallye": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 24,
+          "vmaf": 79.0874,
+          "psnr_db": 30.6576,
+          "ssim": 0.937535
+        },
+        "rhino": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 44,
+          "vmaf": 94.0439,
+          "psnr_db": 32.148,
+          "ssim": 0.934544
+        },
+        "rollerblade": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 17,
+          "vmaf": 38.5637,
+          "psnr_db": 21.7819,
+          "ssim": 0.580919
+        },
+        "schoolgirls": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 39,
+          "vmaf": 83.5596,
+          "psnr_db": 31.881,
+          "ssim": 0.969272
+        },
+        "scooter-black": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 21,
+          "vmaf": 56.4165,
+          "psnr_db": 20.4894,
+          "ssim": 0.779968
+        },
+        "scooter-board": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 45,
+          "vmaf": 39.9737,
+          "psnr_db": 21.6602,
+          "ssim": 0.809972
+        },
+        "scooter-gray": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 37,
+          "vmaf": 72.1862,
+          "psnr_db": 25.0898,
+          "ssim": 0.871257
+        },
+        "sheep": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 33,
+          "vmaf": 86.7946,
+          "psnr_db": 34.0235,
+          "ssim": 0.973019
+        },
+        "skate-park": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 39,
+          "vmaf": 93.3471,
+          "psnr_db": 34.7903,
+          "ssim": 0.962457
+        },
+        "snowboard": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 32,
+          "vmaf": 16.3906,
+          "psnr_db": 18.6944,
+          "ssim": 0.428662
+        },
+        "soapbox": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 49,
+          "vmaf": 80.4559,
+          "psnr_db": 29.0779,
+          "ssim": 0.881539
+        },
+        "soccerball": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 23,
+          "vmaf": 79.0158,
+          "psnr_db": 27.7905,
+          "ssim": 0.909138
+        },
+        "stroller": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 45,
+          "vmaf": 41.1013,
+          "psnr_db": 24.6605,
+          "ssim": 0.688541
+        },
+        "stunt": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 35,
+          "vmaf": 61.281,
+          "psnr_db": 27.9355,
+          "ssim": 0.85548
+        },
+        "surf": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 27,
+          "vmaf": 59.4578,
+          "psnr_db": 27.8077,
+          "ssim": 0.804322
+        },
+        "swing": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 29,
+          "vmaf": 62.6329,
+          "psnr_db": 26.4862,
+          "ssim": 0.745563
+        },
+        "tennis": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 34,
+          "vmaf": 51.1906,
+          "psnr_db": 26.943,
+          "ssim": 0.85778
+        },
+        "tractor-sand": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 37,
+          "vmaf": 69.2971,
+          "psnr_db": 29.097,
+          "ssim": 0.815311
+        },
+        "train": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 39,
+          "vmaf": 81.8405,
+          "psnr_db": 27.3776,
+          "ssim": 0.85087
+        },
+        "tuk-tuk": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 29,
+          "vmaf": 13.4693,
+          "psnr_db": 18.8977,
+          "ssim": 0.593077
+        },
+        "upside-down": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 32,
+          "vmaf": 7.6881,
+          "psnr_db": 16.4506,
+          "ssim": 0.587949
+        },
+        "varanus-cage": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 33,
+          "vmaf": 55.8664,
+          "psnr_db": 23.8487,
+          "ssim": 0.758925
+        },
+        "walking": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 35,
+          "vmaf": 7.4803,
+          "psnr_db": 18.784,
+          "ssim": 0.595812
+        },
+        "bike-packing": {
+          "width": 910,
+          "height": 480,
+          "n_pairs": 34,
+          "vmaf": 66.3983,
+          "psnr_db": 27.1211,
+          "ssim": 0.881769
+        },
+        "cat-girl": {
+          "width": 911,
+          "height": 480,
+          "n_pairs": 44,
+          "vmaf": 22.7755,
+          "psnr_db": 20.1914,
+          "ssim": 0.580898
+        },
+        "disc-jockey": {
+          "width": 1138,
+          "height": 480,
+          "n_pairs": 37,
+          "vmaf": 62.0974,
+          "psnr_db": 33.223,
+          "ssim": 0.955453
+        },
+        "shooting": {
+          "width": 1152,
+          "height": 480,
+          "n_pairs": 19,
+          "vmaf": 37.5785,
+          "psnr_db": 20.0109,
+          "ssim": 0.804651
+        }
+      },
+      "status": "ok",
+      "peak_mem_mib": 718.0,
+      "avg_power_w": 38.21,
+      "eval_wall_s": 136.34,
+      "measured_at": "2026-12-29T04:04:00.747808+00:00"
+    },
+    {
+      "model": "4.9",
+      "weight_file": "rife49.pth",
+      "backend": "torch_fp16",
+      "hardware": "l4",
+      "material": "davis90",
+      "timing_resolution": "854x480",
+      "scale": 1.0,
+      "seq_ms": 9.239,
+      "seq_ms_median": 9.196,
+      "seq_ms_p95": 9.932,
+      "timing_iters": 100,
+      "scenes_evaluated": 90,
+      "pairs": 3029,
+      "vmaf": 60.6774,
+      "psnr_db": 26.8125,
+      "ssim": 0.811682,
+      "frame_weighted_vmaf": 61.3101,
+      "frame_weighted_psnr_db": 26.8604,
+      "frame_weighted_ssim": 0.814234,
+      "vmaf_model": "vmaf_v1.0.16_3d0h.json",
+      "vmaf_engine": "TensorVMAF CUDA",
+      "per_scene": {
+        "bear": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 40,
+          "vmaf": 89.678,
+          "psnr_db": 30.0412,
+          "ssim": 0.914967
+        },
+        "blackswan": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 24,
+          "vmaf": 86.653,
+          "psnr_db": 29.8922,
+          "ssim": 0.867916
+        },
+        "bmx-bumps": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 44,
+          "vmaf": 51.4268,
+          "psnr_db": 24.985,
+          "ssim": 0.741408
+        },
+        "bmx-trees": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 39,
+          "vmaf": 55.0746,
+          "psnr_db": 25.4288,
+          "ssim": 0.756366
+        },
+        "boat": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 37,
+          "vmaf": 87.9243,
+          "psnr_db": 33.9763,
+          "ssim": 0.922008
+        },
+        "boxing-fisheye": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 43,
+          "vmaf": 74.1051,
+          "psnr_db": 27.6979,
+          "ssim": 0.918121
+        },
+        "breakdance": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 41,
+          "vmaf": 60.105,
+          "psnr_db": 22.6469,
+          "ssim": 0.875767
+        },
+        "breakdance-flare": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 35,
+          "vmaf": 43.788,
+          "psnr_db": 24.8676,
+          "ssim": 0.687748
+        },
+        "bus": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 39,
+          "vmaf": 63.2724,
+          "psnr_db": 25.9186,
+          "ssim": 0.823261
+        },
+        "camel": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 44,
+          "vmaf": 89.1048,
+          "psnr_db": 29.055,
+          "ssim": 0.901192
+        },
+        "car-roundabout": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 37,
+          "vmaf": 82.7678,
+          "psnr_db": 26.2644,
+          "ssim": 0.878688
+        },
+        "car-shadow": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 19,
+          "vmaf": 87.5623,
+          "psnr_db": 29.3359,
+          "ssim": 0.907565
+        },
+        "car-turn": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 39,
+          "vmaf": 75.3036,
+          "psnr_db": 29.9195,
+          "ssim": 0.854037
+        },
+        "classic-car": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 31,
+          "vmaf": 7.4913,
+          "psnr_db": 16.9219,
+          "ssim": 0.649198
+        },
+        "color-run": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 41,
+          "vmaf": 20.1458,
+          "psnr_db": 22.9915,
+          "ssim": 0.828949
+        },
+        "cows": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 51,
+          "vmaf": 84.3445,
+          "psnr_db": 27.3566,
+          "ssim": 0.86699
+        },
+        "crossing": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 25,
+          "vmaf": 88.7477,
+          "psnr_db": 31.2324,
+          "ssim": 0.94995
+        },
+        "dance-jump": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 29,
+          "vmaf": 72.6706,
+          "psnr_db": 27.0224,
+          "ssim": 0.801329
+        },
+        "dance-twirl": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 44,
+          "vmaf": 66.4145,
+          "psnr_db": 24.8144,
+          "ssim": 0.743853
+        },
+        "dancing": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 30,
+          "vmaf": 55.0656,
+          "psnr_db": 21.3322,
+          "ssim": 0.726484
+        },
+        "dog": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 29,
+          "vmaf": 53.3372,
+          "psnr_db": 27.2987,
+          "ssim": 0.712744
+        },
+        "dog-agility": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 12,
+          "vmaf": 31.302,
+          "psnr_db": 17.1284,
+          "ssim": 0.620723
+        },
+        "dog-gooses": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 42,
+          "vmaf": 81.2597,
+          "psnr_db": 29.8761,
+          "ssim": 0.866914
+        },
+        "dogs-jump": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 32,
+          "vmaf": 57.0841,
+          "psnr_db": 30.0977,
+          "ssim": 0.929793
+        },
+        "dogs-scale": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 41,
+          "vmaf": 36.9381,
+          "psnr_db": 21.3609,
+          "ssim": 0.802357
+        },
+        "drift-chicane": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 25,
+          "vmaf": 87.739,
+          "psnr_db": 38.1331,
+          "ssim": 0.976248
+        },
+        "drift-straight": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 24,
+          "vmaf": 31.9582,
+          "psnr_db": 19.3731,
+          "ssim": 0.578087
+        },
+        "drift-turn": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 31,
+          "vmaf": 37.4639,
+          "psnr_db": 21.718,
+          "ssim": 0.621469
+        },
+        "drone": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 45,
+          "vmaf": 28.7165,
+          "psnr_db": 23.2033,
+          "ssim": 0.808329
+        },
+        "elephant": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 39,
+          "vmaf": 83.0745,
+          "psnr_db": 29.8214,
+          "ssim": 0.870612
+        },
+        "flamingo": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 39,
+          "vmaf": 85.9579,
+          "psnr_db": 30.1327,
+          "ssim": 0.887902
+        },
+        "goat": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 44,
+          "vmaf": 36.8569,
+          "psnr_db": 20.538,
+          "ssim": 0.438055
+        },
+        "gold-fish": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 38,
+          "vmaf": 79.7976,
+          "psnr_db": 34.0597,
+          "ssim": 0.934474
+        },
+        "hike": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 39,
+          "vmaf": 86.0209,
+          "psnr_db": 27.6046,
+          "ssim": 0.870528
+        },
+        "hockey": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 37,
+          "vmaf": 72.2713,
+          "psnr_db": 30.2616,
+          "ssim": 0.896092
+        },
+        "horsejump-high": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 24,
+          "vmaf": 64.6633,
+          "psnr_db": 25.2957,
+          "ssim": 0.829203
+        },
+        "horsejump-low": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 29,
+          "vmaf": 59.2243,
+          "psnr_db": 24.2325,
+          "ssim": 0.720939
+        },
+        "india": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 40,
+          "vmaf": 66.6826,
+          "psnr_db": 28.3956,
+          "ssim": 0.881084
+        },
+        "judo": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 16,
+          "vmaf": 88.3456,
+          "psnr_db": 34.5803,
+          "ssim": 0.964844
+        },
+        "kid-football": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 33,
+          "vmaf": 38.4474,
+          "psnr_db": 24.7011,
+          "ssim": 0.874996
+        },
+        "kite-surf": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 24,
+          "vmaf": 62.2444,
+          "psnr_db": 28.9433,
+          "ssim": 0.80387
+        },
+        "kite-walk": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 39,
+          "vmaf": 84.2575,
+          "psnr_db": 33.985,
+          "ssim": 0.921601
+        },
+        "koala": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 49,
+          "vmaf": 84.1581,
+          "psnr_db": 30.9845,
+          "ssim": 0.923757
+        },
+        "lab-coat": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 23,
+          "vmaf": 61.8995,
+          "psnr_db": 25.3995,
+          "ssim": 0.768688
+        },
+        "lady-running": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 32,
+          "vmaf": 76.6119,
+          "psnr_db": 28.0935,
+          "ssim": 0.9106
+        },
+        "libby": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 24,
+          "vmaf": 62.7306,
+          "psnr_db": 28.6046,
+          "ssim": 0.881481
+        },
+        "lindy-hop": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 36,
+          "vmaf": 57.9177,
+          "psnr_db": 25.1074,
+          "ssim": 0.860402
+        },
+        "loading": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 24,
+          "vmaf": 79.9129,
+          "psnr_db": 27.8488,
+          "ssim": 0.905787
+        },
+        "longboard": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 25,
+          "vmaf": 53.0498,
+          "psnr_db": 24.6927,
+          "ssim": 0.711532
+        },
+        "lucia": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 34,
+          "vmaf": 88.514,
+          "psnr_db": 30.2092,
+          "ssim": 0.919195
+        },
+        "mallard-fly": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 34,
+          "vmaf": 40.2655,
+          "psnr_db": 23.4481,
+          "ssim": 0.667039
+        },
+        "mallard-water": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 39,
+          "vmaf": 30.63,
+          "psnr_db": 19.5749,
+          "ssim": 0.548094
+        },
+        "mbike-trick": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 39,
+          "vmaf": 60.4754,
+          "psnr_db": 29.2377,
+          "ssim": 0.850715
+        },
+        "miami-surf": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 34,
+          "vmaf": 37.9814,
+          "psnr_db": 29.786,
+          "ssim": 0.885737
+        },
+        "motocross-bumps": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 29,
+          "vmaf": 40.9285,
+          "psnr_db": 25.7479,
+          "ssim": 0.738146
+        },
+        "motocross-jump": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 19,
+          "vmaf": 7.4323,
+          "psnr_db": 21.1267,
+          "ssim": 0.72552
+        },
+        "motorbike": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 21,
+          "vmaf": 79.8057,
+          "psnr_db": 28.4442,
+          "ssim": 0.843681
+        },
+        "night-race": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 22,
+          "vmaf": 51.0022,
+          "psnr_db": 29.0574,
+          "ssim": 0.855476
+        },
+        "paragliding": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 34,
+          "vmaf": 69.2883,
+          "psnr_db": 31.4881,
+          "ssim": 0.815336
+        },
+        "paragliding-launch": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 39,
+          "vmaf": 68.4284,
+          "psnr_db": 31.247,
+          "ssim": 0.861143
+        },
+        "parkour": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 49,
+          "vmaf": 68.038,
+          "psnr_db": 25.4609,
+          "ssim": 0.799719
+        },
+        "pigs": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 39,
+          "vmaf": 74.3973,
+          "psnr_db": 32.5213,
+          "ssim": 0.923132
+        },
+        "planes-water": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 18,
+          "vmaf": 91.3159,
+          "psnr_db": 43.198,
+          "ssim": 0.985648
+        },
+        "rallye": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 24,
+          "vmaf": 79.4821,
+          "psnr_db": 30.4337,
+          "ssim": 0.932874
+        },
+        "rhino": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 44,
+          "vmaf": 93.5431,
+          "psnr_db": 31.9501,
+          "ssim": 0.933091
+        },
+        "rollerblade": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 17,
+          "vmaf": 35.8517,
+          "psnr_db": 21.6325,
+          "ssim": 0.57562
+        },
+        "schoolgirls": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 39,
+          "vmaf": 82.3588,
+          "psnr_db": 31.4292,
+          "ssim": 0.96681
+        },
+        "scooter-black": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 21,
+          "vmaf": 52.8204,
+          "psnr_db": 19.7477,
+          "ssim": 0.755602
+        },
+        "scooter-board": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 45,
+          "vmaf": 35.9508,
+          "psnr_db": 21.1251,
+          "ssim": 0.797848
+        },
+        "scooter-gray": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 37,
+          "vmaf": 69.7821,
+          "psnr_db": 24.3999,
+          "ssim": 0.855066
+        },
+        "sheep": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 33,
+          "vmaf": 86.5036,
+          "psnr_db": 33.9223,
+          "ssim": 0.972335
+        },
+        "skate-park": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 39,
+          "vmaf": 92.8679,
+          "psnr_db": 34.447,
+          "ssim": 0.961144
+        },
+        "snowboard": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 32,
+          "vmaf": 15.5108,
+          "psnr_db": 18.629,
+          "ssim": 0.424167
+        },
+        "soapbox": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 49,
+          "vmaf": 78.4175,
+          "psnr_db": 28.4359,
+          "ssim": 0.869706
+        },
+        "soccerball": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 23,
+          "vmaf": 77.8475,
+          "psnr_db": 27.6826,
+          "ssim": 0.908034
+        },
+        "stroller": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 45,
+          "vmaf": 37.1502,
+          "psnr_db": 24.2522,
+          "ssim": 0.675139
+        },
+        "stunt": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 35,
+          "vmaf": 60.4446,
+          "psnr_db": 27.6956,
+          "ssim": 0.853851
+        },
+        "surf": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 27,
+          "vmaf": 59.2111,
+          "psnr_db": 27.7068,
+          "ssim": 0.800981
+        },
+        "swing": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 29,
+          "vmaf": 60.2077,
+          "psnr_db": 26.1098,
+          "ssim": 0.732947
+        },
+        "tennis": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 34,
+          "vmaf": 49.7562,
+          "psnr_db": 26.6347,
+          "ssim": 0.850518
+        },
+        "tractor-sand": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 37,
+          "vmaf": 68.7462,
+          "psnr_db": 28.9292,
+          "ssim": 0.813052
+        },
+        "train": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 39,
+          "vmaf": 80.0586,
+          "psnr_db": 26.8747,
+          "ssim": 0.836076
+        },
+        "tuk-tuk": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 29,
+          "vmaf": 13.3661,
+          "psnr_db": 18.8554,
+          "ssim": 0.591462
+        },
+        "upside-down": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 32,
+          "vmaf": 7.5689,
+          "psnr_db": 16.4051,
+          "ssim": 0.586267
+        },
+        "varanus-cage": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 33,
+          "vmaf": 55.4861,
+          "psnr_db": 23.7469,
+          "ssim": 0.756912
+        },
+        "walking": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 35,
+          "vmaf": 7.2587,
+          "psnr_db": 18.7804,
+          "ssim": 0.594033
+        },
+        "bike-packing": {
+          "width": 910,
+          "height": 480,
+          "n_pairs": 34,
+          "vmaf": 65.0588,
+          "psnr_db": 26.9169,
+          "ssim": 0.877264
+        },
+        "cat-girl": {
+          "width": 911,
+          "height": 480,
+          "n_pairs": 44,
+          "vmaf": 22.6726,
+          "psnr_db": 20.1584,
+          "ssim": 0.580067
+        },
+        "disc-jockey": {
+          "width": 1138,
+          "height": 480,
+          "n_pairs": 37,
+          "vmaf": 60.6543,
+          "psnr_db": 32.8297,
+          "ssim": 0.953491
+        },
+        "shooting": {
+          "width": 1152,
+          "height": 480,
+          "n_pairs": 19,
+          "vmaf": 32.3179,
+          "psnr_db": 19.6753,
+          "ssim": 0.789491
+        }
+      },
+      "status": "ok",
+      "peak_mem_mib": 718.0,
+      "avg_power_w": 38.2,
+      "eval_wall_s": 136.65,
+      "measured_at": "2026-12-29T04:06:17.398091+00:00"
+    },
+    {
+      "model": "4.15_lite",
+      "weight_file": "rife415_lite.pth",
+      "backend": "torch_fp16",
+      "hardware": "l4",
+      "material": "davis90",
+      "timing_resolution": "854x480",
+      "scale": 1.0,
+      "seq_ms": 9.476,
+      "seq_ms_median": 9.471,
+      "seq_ms_p95": 9.952,
+      "timing_iters": 100,
+      "scenes_evaluated": 90,
+      "pairs": 3029,
+      "vmaf": 62.96,
+      "psnr_db": 27.2502,
+      "ssim": 0.82236,
+      "frame_weighted_vmaf": 63.5745,
+      "frame_weighted_psnr_db": 27.3012,
+      "frame_weighted_ssim": 0.82494,
+      "vmaf_model": "vmaf_v1.0.16_3d0h.json",
+      "vmaf_engine": "TensorVMAF CUDA",
+      "per_scene": {
+        "bear": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 40,
+          "vmaf": 91.8812,
+          "psnr_db": 30.7254,
+          "ssim": 0.92901
+        },
+        "blackswan": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 24,
+          "vmaf": 88.4144,
+          "psnr_db": 30.353,
+          "ssim": 0.876838
+        },
+        "bmx-bumps": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 44,
+          "vmaf": 54.2632,
+          "psnr_db": 25.3073,
+          "ssim": 0.748659
+        },
+        "bmx-trees": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 39,
+          "vmaf": 58.4417,
+          "psnr_db": 25.8267,
+          "ssim": 0.763311
+        },
+        "boat": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 37,
+          "vmaf": 89.3782,
+          "psnr_db": 34.555,
+          "ssim": 0.931364
+        },
+        "boxing-fisheye": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 43,
+          "vmaf": 76.9571,
+          "psnr_db": 28.2923,
+          "ssim": 0.926002
+        },
+        "breakdance": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 41,
+          "vmaf": 61.7573,
+          "psnr_db": 23.0148,
+          "ssim": 0.886487
+        },
+        "breakdance-flare": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 35,
+          "vmaf": 44.411,
+          "psnr_db": 25.1156,
+          "ssim": 0.711009
+        },
+        "bus": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 39,
+          "vmaf": 65.0125,
+          "psnr_db": 26.0989,
+          "ssim": 0.823788
+        },
+        "camel": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 44,
+          "vmaf": 90.6141,
+          "psnr_db": 29.7294,
+          "ssim": 0.914655
+        },
+        "car-roundabout": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 37,
+          "vmaf": 84.9234,
+          "psnr_db": 27.0088,
+          "ssim": 0.898718
+        },
+        "car-shadow": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 19,
+          "vmaf": 90.6917,
+          "psnr_db": 30.7445,
+          "ssim": 0.922352
+        },
+        "car-turn": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 39,
+          "vmaf": 75.8832,
+          "psnr_db": 30.1393,
+          "ssim": 0.859038
+        },
+        "classic-car": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 31,
+          "vmaf": 11.1438,
+          "psnr_db": 17.4204,
+          "ssim": 0.665584
+        },
+        "color-run": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 41,
+          "vmaf": 22.3938,
+          "psnr_db": 23.0478,
+          "ssim": 0.832651
+        },
+        "cows": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 51,
+          "vmaf": 86.3229,
+          "psnr_db": 28.0449,
+          "ssim": 0.88415
+        },
+        "crossing": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 25,
+          "vmaf": 89.5231,
+          "psnr_db": 31.5703,
+          "ssim": 0.952789
+        },
+        "dance-jump": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 29,
+          "vmaf": 76.2397,
+          "psnr_db": 27.5956,
+          "ssim": 0.813998
+        },
+        "dance-twirl": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 44,
+          "vmaf": 70.531,
+          "psnr_db": 25.4128,
+          "ssim": 0.759592
+        },
+        "dancing": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 30,
+          "vmaf": 57.3441,
+          "psnr_db": 21.5696,
+          "ssim": 0.737366
+        },
+        "dog": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 29,
+          "vmaf": 49.7288,
+          "psnr_db": 26.7736,
+          "ssim": 0.670592
+        },
+        "dog-agility": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 12,
+          "vmaf": 32.4551,
+          "psnr_db": 17.4012,
+          "ssim": 0.637381
+        },
+        "dog-gooses": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 42,
+          "vmaf": 82.6861,
+          "psnr_db": 30.1532,
+          "ssim": 0.879336
+        },
+        "dogs-jump": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 32,
+          "vmaf": 58.5009,
+          "psnr_db": 30.2407,
+          "ssim": 0.933104
+        },
+        "dogs-scale": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 41,
+          "vmaf": 39.5448,
+          "psnr_db": 21.7531,
+          "ssim": 0.812538
+        },
+        "drift-chicane": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 25,
+          "vmaf": 88.0445,
+          "psnr_db": 38.2338,
+          "ssim": 0.976968
+        },
+        "drift-straight": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 24,
+          "vmaf": 34.2996,
+          "psnr_db": 19.8222,
+          "ssim": 0.590911
+        },
+        "drift-turn": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 31,
+          "vmaf": 46.067,
+          "psnr_db": 22.7077,
+          "ssim": 0.653825
+        },
+        "drone": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 45,
+          "vmaf": 33.5097,
+          "psnr_db": 23.79,
+          "ssim": 0.824769
+        },
+        "elephant": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 39,
+          "vmaf": 85.1275,
+          "psnr_db": 30.4054,
+          "ssim": 0.885781
+        },
+        "flamingo": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 39,
+          "vmaf": 87.9118,
+          "psnr_db": 30.6791,
+          "ssim": 0.897656
+        },
+        "goat": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 44,
+          "vmaf": 37.6694,
+          "psnr_db": 20.5822,
+          "ssim": 0.441656
+        },
+        "gold-fish": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 38,
+          "vmaf": 80.1368,
+          "psnr_db": 34.1356,
+          "ssim": 0.935141
+        },
+        "hike": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 39,
+          "vmaf": 88.2802,
+          "psnr_db": 28.5356,
+          "ssim": 0.894928
+        },
+        "hockey": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 37,
+          "vmaf": 75.9886,
+          "psnr_db": 30.7949,
+          "ssim": 0.907061
+        },
+        "horsejump-high": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 24,
+          "vmaf": 66.3878,
+          "psnr_db": 25.7277,
+          "ssim": 0.842445
+        },
+        "horsejump-low": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 29,
+          "vmaf": 61.6245,
+          "psnr_db": 24.6751,
+          "ssim": 0.752345
+        },
+        "india": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 40,
+          "vmaf": 68.3875,
+          "psnr_db": 28.7221,
+          "ssim": 0.885793
+        },
+        "judo": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 16,
+          "vmaf": 88.3032,
+          "psnr_db": 34.8418,
+          "ssim": 0.966333
+        },
+        "kid-football": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 33,
+          "vmaf": 41.0543,
+          "psnr_db": 24.9811,
+          "ssim": 0.883463
+        },
+        "kite-surf": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 24,
+          "vmaf": 64.7971,
+          "psnr_db": 29.3421,
+          "ssim": 0.816139
+        },
+        "kite-walk": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 39,
+          "vmaf": 85.486,
+          "psnr_db": 34.4137,
+          "ssim": 0.926237
+        },
+        "koala": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 49,
+          "vmaf": 84.4279,
+          "psnr_db": 31.0779,
+          "ssim": 0.924757
+        },
+        "lab-coat": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 23,
+          "vmaf": 62.8942,
+          "psnr_db": 25.4836,
+          "ssim": 0.771355
+        },
+        "lady-running": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 32,
+          "vmaf": 81.8421,
+          "psnr_db": 29.3106,
+          "ssim": 0.923945
+        },
+        "libby": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 24,
+          "vmaf": 64.2823,
+          "psnr_db": 29.1425,
+          "ssim": 0.887752
+        },
+        "lindy-hop": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 36,
+          "vmaf": 57.9847,
+          "psnr_db": 25.1821,
+          "ssim": 0.865432
+        },
+        "loading": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 24,
+          "vmaf": 85.1747,
+          "psnr_db": 28.8944,
+          "ssim": 0.920919
+        },
+        "longboard": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 25,
+          "vmaf": 53.7445,
+          "psnr_db": 24.7575,
+          "ssim": 0.706019
+        },
+        "lucia": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 34,
+          "vmaf": 90.2202,
+          "psnr_db": 30.9696,
+          "ssim": 0.935824
+        },
+        "mallard-fly": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 34,
+          "vmaf": 43.097,
+          "psnr_db": 24.1486,
+          "ssim": 0.685613
+        },
+        "mallard-water": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 39,
+          "vmaf": 33.2264,
+          "psnr_db": 19.8254,
+          "ssim": 0.565683
+        },
+        "mbike-trick": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 39,
+          "vmaf": 60.7739,
+          "psnr_db": 29.3638,
+          "ssim": 0.854879
+        },
+        "miami-surf": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 34,
+          "vmaf": 38.1288,
+          "psnr_db": 29.876,
+          "ssim": 0.887368
+        },
+        "motocross-bumps": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 29,
+          "vmaf": 45.2917,
+          "psnr_db": 26.2962,
+          "ssim": 0.755491
+        },
+        "motocross-jump": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 19,
+          "vmaf": 17.1557,
+          "psnr_db": 22.1019,
+          "ssim": 0.749155
+        },
+        "motorbike": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 21,
+          "vmaf": 82.2105,
+          "psnr_db": 29.2192,
+          "ssim": 0.873395
+        },
+        "night-race": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 22,
+          "vmaf": 52.2234,
+          "psnr_db": 29.346,
+          "ssim": 0.86059
+        },
+        "paragliding": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 34,
+          "vmaf": 71.1399,
+          "psnr_db": 31.7263,
+          "ssim": 0.821401
+        },
+        "paragliding-launch": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 39,
+          "vmaf": 70.6888,
+          "psnr_db": 31.6848,
+          "ssim": 0.876881
+        },
+        "parkour": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 49,
+          "vmaf": 70.3841,
+          "psnr_db": 25.9122,
+          "ssim": 0.822093
+        },
+        "pigs": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 39,
+          "vmaf": 75.627,
+          "psnr_db": 32.9883,
+          "ssim": 0.932221
+        },
+        "planes-water": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 18,
+          "vmaf": 92.0536,
+          "psnr_db": 43.5056,
+          "ssim": 0.986006
+        },
+        "rallye": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 24,
+          "vmaf": 79.134,
+          "psnr_db": 30.3533,
+          "ssim": 0.938367
+        },
+        "rhino": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 44,
+          "vmaf": 95.6892,
+          "psnr_db": 32.9907,
+          "ssim": 0.94449
+        },
+        "rollerblade": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 17,
+          "vmaf": 39.6808,
+          "psnr_db": 21.8895,
+          "ssim": 0.587274
+        },
+        "schoolgirls": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 39,
+          "vmaf": 83.1231,
+          "psnr_db": 31.8265,
+          "ssim": 0.969407
+        },
+        "scooter-black": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 21,
+          "vmaf": 59.4099,
+          "psnr_db": 20.774,
+          "ssim": 0.785615
+        },
+        "scooter-board": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 45,
+          "vmaf": 45.0202,
+          "psnr_db": 22.093,
+          "ssim": 0.824074
+        },
+        "scooter-gray": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 37,
+          "vmaf": 75.4703,
+          "psnr_db": 25.7438,
+          "ssim": 0.880291
+        },
+        "sheep": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 33,
+          "vmaf": 85.7979,
+          "psnr_db": 33.6734,
+          "ssim": 0.971812
+        },
+        "skate-park": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 39,
+          "vmaf": 93.2919,
+          "psnr_db": 34.7945,
+          "ssim": 0.963653
+        },
+        "snowboard": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 32,
+          "vmaf": 16.1639,
+          "psnr_db": 18.5248,
+          "ssim": 0.428771
+        },
+        "soapbox": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 49,
+          "vmaf": 81.9414,
+          "psnr_db": 29.476,
+          "ssim": 0.889997
+        },
+        "soccerball": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 23,
+          "vmaf": 80.4269,
+          "psnr_db": 28.5167,
+          "ssim": 0.924272
+        },
+        "stroller": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 45,
+          "vmaf": 44.8079,
+          "psnr_db": 24.9454,
+          "ssim": 0.695344
+        },
+        "stunt": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 35,
+          "vmaf": 61.2525,
+          "psnr_db": 27.9097,
+          "ssim": 0.855101
+        },
+        "surf": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 27,
+          "vmaf": 61.1645,
+          "psnr_db": 28.0228,
+          "ssim": 0.812349
+        },
+        "swing": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 29,
+          "vmaf": 64.4206,
+          "psnr_db": 26.6563,
+          "ssim": 0.755212
+        },
+        "tennis": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 34,
+          "vmaf": 53.2084,
+          "psnr_db": 27.1202,
+          "ssim": 0.864665
+        },
+        "tractor-sand": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 37,
+          "vmaf": 69.8326,
+          "psnr_db": 29.2503,
+          "ssim": 0.818627
+        },
+        "train": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 39,
+          "vmaf": 83.4702,
+          "psnr_db": 27.75,
+          "ssim": 0.861492
+        },
+        "tuk-tuk": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 29,
+          "vmaf": 14.6149,
+          "psnr_db": 18.9903,
+          "ssim": 0.597241
+        },
+        "upside-down": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 32,
+          "vmaf": 7.8092,
+          "psnr_db": 16.3928,
+          "ssim": 0.586833
+        },
+        "varanus-cage": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 33,
+          "vmaf": 56.4943,
+          "psnr_db": 23.9233,
+          "ssim": 0.763321
+        },
+        "walking": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 35,
+          "vmaf": 5.9754,
+          "psnr_db": 18.6779,
+          "ssim": 0.594478
+        },
+        "bike-packing": {
+          "width": 910,
+          "height": 480,
+          "n_pairs": 34,
+          "vmaf": 68.4245,
+          "psnr_db": 27.6065,
+          "ssim": 0.89009
+        },
+        "cat-girl": {
+          "width": 911,
+          "height": 480,
+          "n_pairs": 44,
+          "vmaf": 22.9846,
+          "psnr_db": 20.2322,
+          "ssim": 0.582445
+        },
+        "disc-jockey": {
+          "width": 1138,
+          "height": 480,
+          "n_pairs": 37,
+          "vmaf": 62.2312,
+          "psnr_db": 33.2058,
+          "ssim": 0.955941
+        },
+        "shooting": {
+          "width": 1152,
+          "height": 480,
+          "n_pairs": 19,
+          "vmaf": 39.8732,
+          "psnr_db": 20.0771,
+          "ssim": 0.812666
+        }
+      },
+      "status": "ok",
+      "peak_mem_mib": 700.0,
+      "avg_power_w": 37.73,
+      "eval_wall_s": 139.13,
+      "measured_at": "2026-12-29T04:08:36.524877+00:00"
+    },
+    {
+      "model": "4.18",
+      "weight_file": "rife418.pth",
+      "backend": "torch_fp16",
+      "hardware": "l4",
+      "material": "davis90",
+      "timing_resolution": "854x480",
+      "scale": 1.0,
+      "seq_ms": 9.559,
+      "seq_ms_median": 9.491,
+      "seq_ms_p95": 10.089,
+      "timing_iters": 100,
+      "scenes_evaluated": 90,
+      "pairs": 3029,
+      "vmaf": 63.4495,
+      "psnr_db": 27.2384,
+      "ssim": 0.823839,
+      "frame_weighted_vmaf": 63.9869,
+      "frame_weighted_psnr_db": 27.2728,
+      "frame_weighted_ssim": 0.826097,
+      "vmaf_model": "vmaf_v1.0.16_3d0h.json",
+      "vmaf_engine": "TensorVMAF CUDA",
+      "per_scene": {
+        "bear": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 40,
+          "vmaf": 90.7355,
+          "psnr_db": 30.0403,
+          "ssim": 0.92159
+        },
+        "blackswan": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 24,
+          "vmaf": 88.1381,
+          "psnr_db": 30.2657,
+          "ssim": 0.876498
+        },
+        "bmx-bumps": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 44,
+          "vmaf": 56.3987,
+          "psnr_db": 25.5672,
+          "ssim": 0.758951
+        },
+        "bmx-trees": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 39,
+          "vmaf": 60.517,
+          "psnr_db": 26.2531,
+          "ssim": 0.793743
+        },
+        "boat": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 37,
+          "vmaf": 88.7361,
+          "psnr_db": 34.1674,
+          "ssim": 0.92514
+        },
+        "boxing-fisheye": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 43,
+          "vmaf": 76.7522,
+          "psnr_db": 28.2634,
+          "ssim": 0.926661
+        },
+        "breakdance": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 41,
+          "vmaf": 60.7865,
+          "psnr_db": 22.9521,
+          "ssim": 0.886368
+        },
+        "breakdance-flare": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 35,
+          "vmaf": 45.0661,
+          "psnr_db": 25.1092,
+          "ssim": 0.712692
+        },
+        "bus": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 39,
+          "vmaf": 65.07,
+          "psnr_db": 25.9475,
+          "ssim": 0.819234
+        },
+        "camel": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 44,
+          "vmaf": 90.5372,
+          "psnr_db": 29.241,
+          "ssim": 0.906777
+        },
+        "car-roundabout": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 37,
+          "vmaf": 84.4988,
+          "psnr_db": 26.7963,
+          "ssim": 0.89735
+        },
+        "car-shadow": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 19,
+          "vmaf": 90.9569,
+          "psnr_db": 30.552,
+          "ssim": 0.923243
+        },
+        "car-turn": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 39,
+          "vmaf": 75.1722,
+          "psnr_db": 29.8905,
+          "ssim": 0.85678
+        },
+        "classic-car": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 31,
+          "vmaf": 10.0776,
+          "psnr_db": 17.2594,
+          "ssim": 0.662874
+        },
+        "color-run": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 41,
+          "vmaf": 22.9568,
+          "psnr_db": 23.0679,
+          "ssim": 0.831955
+        },
+        "cows": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 51,
+          "vmaf": 85.9076,
+          "psnr_db": 27.571,
+          "ssim": 0.874509
+        },
+        "crossing": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 25,
+          "vmaf": 89.1856,
+          "psnr_db": 31.225,
+          "ssim": 0.950214
+        },
+        "dance-jump": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 29,
+          "vmaf": 77.6254,
+          "psnr_db": 27.9343,
+          "ssim": 0.83069
+        },
+        "dance-twirl": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 44,
+          "vmaf": 71.0311,
+          "psnr_db": 25.5543,
+          "ssim": 0.773898
+        },
+        "dancing": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 30,
+          "vmaf": 56.8185,
+          "psnr_db": 21.5102,
+          "ssim": 0.737364
+        },
+        "dog": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 29,
+          "vmaf": 56.4556,
+          "psnr_db": 27.4746,
+          "ssim": 0.719392
+        },
+        "dog-agility": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 12,
+          "vmaf": 33.5632,
+          "psnr_db": 17.4076,
+          "ssim": 0.647554
+        },
+        "dog-gooses": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 42,
+          "vmaf": 80.5007,
+          "psnr_db": 29.7491,
+          "ssim": 0.871025
+        },
+        "dogs-jump": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 32,
+          "vmaf": 56.8015,
+          "psnr_db": 30.1177,
+          "ssim": 0.930924
+        },
+        "dogs-scale": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 41,
+          "vmaf": 40.2978,
+          "psnr_db": 21.7923,
+          "ssim": 0.816035
+        },
+        "drift-chicane": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 25,
+          "vmaf": 88.59,
+          "psnr_db": 38.3619,
+          "ssim": 0.977659
+        },
+        "drift-straight": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 24,
+          "vmaf": 36.5382,
+          "psnr_db": 20.3573,
+          "ssim": 0.594643
+        },
+        "drift-turn": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 31,
+          "vmaf": 47.0934,
+          "psnr_db": 22.8004,
+          "ssim": 0.658865
+        },
+        "drone": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 45,
+          "vmaf": 35.9658,
+          "psnr_db": 24.0708,
+          "ssim": 0.827982
+        },
+        "elephant": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 39,
+          "vmaf": 84.5597,
+          "psnr_db": 29.9943,
+          "ssim": 0.878312
+        },
+        "flamingo": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 39,
+          "vmaf": 87.0135,
+          "psnr_db": 30.2356,
+          "ssim": 0.89258
+        },
+        "goat": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 44,
+          "vmaf": 37.9695,
+          "psnr_db": 20.5476,
+          "ssim": 0.440394
+        },
+        "gold-fish": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 38,
+          "vmaf": 79.8668,
+          "psnr_db": 34.125,
+          "ssim": 0.93463
+        },
+        "hike": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 39,
+          "vmaf": 86.9025,
+          "psnr_db": 27.6639,
+          "ssim": 0.877578
+        },
+        "hockey": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 37,
+          "vmaf": 76.5099,
+          "psnr_db": 30.82,
+          "ssim": 0.908135
+        },
+        "horsejump-high": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 24,
+          "vmaf": 66.6223,
+          "psnr_db": 25.6452,
+          "ssim": 0.840175
+        },
+        "horsejump-low": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 29,
+          "vmaf": 61.8897,
+          "psnr_db": 24.5937,
+          "ssim": 0.753467
+        },
+        "india": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 40,
+          "vmaf": 71.1999,
+          "psnr_db": 29.083,
+          "ssim": 0.893951
+        },
+        "judo": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 16,
+          "vmaf": 88.3101,
+          "psnr_db": 35.1426,
+          "ssim": 0.96703
+        },
+        "kid-football": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 33,
+          "vmaf": 38.1535,
+          "psnr_db": 24.8382,
+          "ssim": 0.881959
+        },
+        "kite-surf": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 24,
+          "vmaf": 64.5088,
+          "psnr_db": 29.0793,
+          "ssim": 0.811645
+        },
+        "kite-walk": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 39,
+          "vmaf": 85.6222,
+          "psnr_db": 34.2132,
+          "ssim": 0.924206
+        },
+        "koala": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 49,
+          "vmaf": 84.0174,
+          "psnr_db": 31.1664,
+          "ssim": 0.924002
+        },
+        "lab-coat": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 23,
+          "vmaf": 62.92,
+          "psnr_db": 25.4479,
+          "ssim": 0.770232
+        },
+        "lady-running": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 32,
+          "vmaf": 83.0605,
+          "psnr_db": 29.668,
+          "ssim": 0.928624
+        },
+        "libby": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 24,
+          "vmaf": 65.3719,
+          "psnr_db": 29.4634,
+          "ssim": 0.900835
+        },
+        "lindy-hop": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 36,
+          "vmaf": 58.0951,
+          "psnr_db": 25.2068,
+          "ssim": 0.865148
+        },
+        "loading": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 24,
+          "vmaf": 85.9073,
+          "psnr_db": 29.2137,
+          "ssim": 0.922252
+        },
+        "longboard": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 25,
+          "vmaf": 55.748,
+          "psnr_db": 24.9939,
+          "ssim": 0.718681
+        },
+        "lucia": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 34,
+          "vmaf": 89.6812,
+          "psnr_db": 31.0078,
+          "ssim": 0.935167
+        },
+        "mallard-fly": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 34,
+          "vmaf": 44.5864,
+          "psnr_db": 24.3056,
+          "ssim": 0.705967
+        },
+        "mallard-water": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 39,
+          "vmaf": 32.9168,
+          "psnr_db": 19.6962,
+          "ssim": 0.561638
+        },
+        "mbike-trick": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 39,
+          "vmaf": 60.4404,
+          "psnr_db": 29.1188,
+          "ssim": 0.849216
+        },
+        "miami-surf": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 34,
+          "vmaf": 38.0941,
+          "psnr_db": 29.7962,
+          "ssim": 0.886242
+        },
+        "motocross-bumps": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 29,
+          "vmaf": 49.0363,
+          "psnr_db": 26.6538,
+          "ssim": 0.757584
+        },
+        "motocross-jump": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 19,
+          "vmaf": 22.664,
+          "psnr_db": 22.5834,
+          "ssim": 0.752141
+        },
+        "motorbike": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 21,
+          "vmaf": 83.7279,
+          "psnr_db": 29.2339,
+          "ssim": 0.864254
+        },
+        "night-race": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 22,
+          "vmaf": 52.6579,
+          "psnr_db": 29.3826,
+          "ssim": 0.858399
+        },
+        "paragliding": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 34,
+          "vmaf": 71.6876,
+          "psnr_db": 31.6925,
+          "ssim": 0.82008
+        },
+        "paragliding-launch": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 39,
+          "vmaf": 71.5787,
+          "psnr_db": 31.806,
+          "ssim": 0.881184
+        },
+        "parkour": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 49,
+          "vmaf": 67.945,
+          "psnr_db": 25.6121,
+          "ssim": 0.819446
+        },
+        "pigs": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 39,
+          "vmaf": 75.6615,
+          "psnr_db": 32.96,
+          "ssim": 0.931889
+        },
+        "planes-water": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 18,
+          "vmaf": 91.9452,
+          "psnr_db": 43.4405,
+          "ssim": 0.986177
+        },
+        "rallye": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 24,
+          "vmaf": 78.6946,
+          "psnr_db": 30.2762,
+          "ssim": 0.944511
+        },
+        "rhino": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 44,
+          "vmaf": 94.5072,
+          "psnr_db": 32.2009,
+          "ssim": 0.936586
+        },
+        "rollerblade": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 17,
+          "vmaf": 42.2277,
+          "psnr_db": 22.1182,
+          "ssim": 0.602929
+        },
+        "schoolgirls": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 39,
+          "vmaf": 83.8356,
+          "psnr_db": 32.0351,
+          "ssim": 0.970431
+        },
+        "scooter-black": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 21,
+          "vmaf": 60.0364,
+          "psnr_db": 21.2011,
+          "ssim": 0.795278
+        },
+        "scooter-board": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 45,
+          "vmaf": 48.3954,
+          "psnr_db": 22.5545,
+          "ssim": 0.831564
+        },
+        "scooter-gray": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 37,
+          "vmaf": 76.2127,
+          "psnr_db": 26.0867,
+          "ssim": 0.884744
+        },
+        "sheep": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 33,
+          "vmaf": 86.0421,
+          "psnr_db": 33.634,
+          "ssim": 0.971361
+        },
+        "skate-park": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 39,
+          "vmaf": 92.5558,
+          "psnr_db": 34.1666,
+          "ssim": 0.96135
+        },
+        "snowboard": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 32,
+          "vmaf": 15.5027,
+          "psnr_db": 18.2591,
+          "ssim": 0.414648
+        },
+        "soapbox": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 49,
+          "vmaf": 83.4317,
+          "psnr_db": 29.7065,
+          "ssim": 0.895908
+        },
+        "soccerball": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 23,
+          "vmaf": 79.5843,
+          "psnr_db": 28.0233,
+          "ssim": 0.914757
+        },
+        "stroller": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 45,
+          "vmaf": 48.1913,
+          "psnr_db": 25.3635,
+          "ssim": 0.709241
+        },
+        "stunt": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 35,
+          "vmaf": 61.8196,
+          "psnr_db": 27.9677,
+          "ssim": 0.855664
+        },
+        "surf": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 27,
+          "vmaf": 61.3441,
+          "psnr_db": 27.8454,
+          "ssim": 0.807459
+        },
+        "swing": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 29,
+          "vmaf": 67.5215,
+          "psnr_db": 26.9999,
+          "ssim": 0.769763
+        },
+        "tennis": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 34,
+          "vmaf": 55.2714,
+          "psnr_db": 27.3706,
+          "ssim": 0.871676
+        },
+        "tractor-sand": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 37,
+          "vmaf": 70.1551,
+          "psnr_db": 29.1105,
+          "ssim": 0.81687
+        },
+        "train": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 39,
+          "vmaf": 84.7987,
+          "psnr_db": 28.0738,
+          "ssim": 0.871263
+        },
+        "tuk-tuk": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 29,
+          "vmaf": 13.6404,
+          "psnr_db": 18.8311,
+          "ssim": 0.592496
+        },
+        "upside-down": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 32,
+          "vmaf": 7.8135,
+          "psnr_db": 16.308,
+          "ssim": 0.582132
+        },
+        "varanus-cage": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 33,
+          "vmaf": 56.3366,
+          "psnr_db": 23.7438,
+          "ssim": 0.759457
+        },
+        "walking": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 35,
+          "vmaf": 6.1578,
+          "psnr_db": 18.5659,
+          "ssim": 0.588916
+        },
+        "bike-packing": {
+          "width": 910,
+          "height": 480,
+          "n_pairs": 34,
+          "vmaf": 68.5117,
+          "psnr_db": 27.3605,
+          "ssim": 0.889041
+        },
+        "cat-girl": {
+          "width": 911,
+          "height": 480,
+          "n_pairs": 44,
+          "vmaf": 22.8916,
+          "psnr_db": 20.1904,
+          "ssim": 0.578395
+        },
+        "disc-jockey": {
+          "width": 1138,
+          "height": 480,
+          "n_pairs": 37,
+          "vmaf": 62.6814,
+          "psnr_db": 33.4516,
+          "ssim": 0.956119
+        },
+        "shooting": {
+          "width": 1152,
+          "height": 480,
+          "n_pairs": 19,
+          "vmaf": 42.6519,
+          "psnr_db": 20.277,
+          "ssim": 0.819145
+        }
+      },
+      "status": "ok",
+      "peak_mem_mib": 790.0,
+      "avg_power_w": 39.95,
+      "eval_wall_s": 137.57,
+      "measured_at": "2026-12-29T04:10:54.098347+00:00"
+    },
+    {
+      "model": "4.25",
+      "weight_file": "rife425.pth",
+      "backend": "torch_fp16",
+      "hardware": "l4",
+      "material": "davis90",
+      "timing_resolution": "854x480",
+      "scale": 1.0,
+      "seq_ms": 11.836,
+      "seq_ms_median": 11.772,
+      "seq_ms_p95": 12.266,
+      "timing_iters": 100,
+      "scenes_evaluated": 90,
+      "pairs": 3029,
+      "vmaf": 60.9243,
+      "psnr_db": 26.798,
+      "ssim": 0.807006,
+      "frame_weighted_vmaf": 61.4676,
+      "frame_weighted_psnr_db": 26.8192,
+      "frame_weighted_ssim": 0.80899,
+      "vmaf_model": "vmaf_v1.0.16_3d0h.json",
+      "vmaf_engine": "TensorVMAF CUDA",
+      "per_scene": {
+        "bear": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 40,
+          "vmaf": 88.8818,
+          "psnr_db": 29.3637,
+          "ssim": 0.904154
+        },
+        "blackswan": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 24,
+          "vmaf": 86.3547,
+          "psnr_db": 29.8424,
+          "ssim": 0.862124
+        },
+        "bmx-bumps": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 44,
+          "vmaf": 50.3591,
+          "psnr_db": 24.9686,
+          "ssim": 0.727701
+        },
+        "bmx-trees": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 39,
+          "vmaf": 48.1333,
+          "psnr_db": 24.5552,
+          "ssim": 0.689975
+        },
+        "boat": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 37,
+          "vmaf": 86.8023,
+          "psnr_db": 33.1375,
+          "ssim": 0.907933
+        },
+        "boxing-fisheye": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 43,
+          "vmaf": 75.1559,
+          "psnr_db": 27.9633,
+          "ssim": 0.919657
+        },
+        "breakdance": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 41,
+          "vmaf": 61.0841,
+          "psnr_db": 22.8483,
+          "ssim": 0.880396
+        },
+        "breakdance-flare": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 35,
+          "vmaf": 43.9861,
+          "psnr_db": 24.8032,
+          "ssim": 0.691431
+        },
+        "bus": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 39,
+          "vmaf": 63.7887,
+          "psnr_db": 25.9059,
+          "ssim": 0.812861
+        },
+        "camel": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 44,
+          "vmaf": 88.977,
+          "psnr_db": 28.6621,
+          "ssim": 0.889845
+        },
+        "car-roundabout": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 37,
+          "vmaf": 83.8434,
+          "psnr_db": 26.6637,
+          "ssim": 0.880106
+        },
+        "car-shadow": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 19,
+          "vmaf": 89.3351,
+          "psnr_db": 30.1436,
+          "ssim": 0.902961
+        },
+        "car-turn": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 39,
+          "vmaf": 74.9353,
+          "psnr_db": 29.5227,
+          "ssim": 0.83396
+        },
+        "classic-car": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 31,
+          "vmaf": 8.0533,
+          "psnr_db": 16.9615,
+          "ssim": 0.650009
+        },
+        "color-run": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 41,
+          "vmaf": 21.381,
+          "psnr_db": 23.0483,
+          "ssim": 0.827674
+        },
+        "cows": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 51,
+          "vmaf": 84.1169,
+          "psnr_db": 26.8942,
+          "ssim": 0.852725
+        },
+        "crossing": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 25,
+          "vmaf": 88.4535,
+          "psnr_db": 30.74,
+          "ssim": 0.942345
+        },
+        "dance-jump": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 29,
+          "vmaf": 72.6708,
+          "psnr_db": 26.9097,
+          "ssim": 0.7883
+        },
+        "dance-twirl": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 44,
+          "vmaf": 65.9079,
+          "psnr_db": 24.7006,
+          "ssim": 0.726888
+        },
+        "dancing": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 30,
+          "vmaf": 55.4828,
+          "psnr_db": 21.3732,
+          "ssim": 0.725256
+        },
+        "dog": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 29,
+          "vmaf": 41.5489,
+          "psnr_db": 25.6483,
+          "ssim": 0.611544
+        },
+        "dog-agility": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 12,
+          "vmaf": 31.7368,
+          "psnr_db": 17.3188,
+          "ssim": 0.627141
+        },
+        "dog-gooses": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 42,
+          "vmaf": 80.3998,
+          "psnr_db": 29.2775,
+          "ssim": 0.845344
+        },
+        "dogs-jump": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 32,
+          "vmaf": 56.7575,
+          "psnr_db": 30.149,
+          "ssim": 0.926699
+        },
+        "dogs-scale": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 41,
+          "vmaf": 37.301,
+          "psnr_db": 21.427,
+          "ssim": 0.800957
+        },
+        "drift-chicane": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 25,
+          "vmaf": 87.9756,
+          "psnr_db": 38.0304,
+          "ssim": 0.976267
+        },
+        "drift-straight": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 24,
+          "vmaf": 33.2038,
+          "psnr_db": 19.6733,
+          "ssim": 0.579813
+        },
+        "drift-turn": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 31,
+          "vmaf": 42.6686,
+          "psnr_db": 22.4843,
+          "ssim": 0.63217
+        },
+        "drone": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 45,
+          "vmaf": 29.6221,
+          "psnr_db": 23.4553,
+          "ssim": 0.810077
+        },
+        "elephant": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 39,
+          "vmaf": 83.0693,
+          "psnr_db": 29.4032,
+          "ssim": 0.86331
+        },
+        "flamingo": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 39,
+          "vmaf": 86.047,
+          "psnr_db": 29.8658,
+          "ssim": 0.880505
+        },
+        "goat": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 44,
+          "vmaf": 37.1286,
+          "psnr_db": 20.4993,
+          "ssim": 0.436681
+        },
+        "gold-fish": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 38,
+          "vmaf": 79.8369,
+          "psnr_db": 33.9672,
+          "ssim": 0.930925
+        },
+        "hike": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 39,
+          "vmaf": 85.9135,
+          "psnr_db": 27.1965,
+          "ssim": 0.862486
+        },
+        "hockey": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 37,
+          "vmaf": 73.5412,
+          "psnr_db": 30.1513,
+          "ssim": 0.893481
+        },
+        "horsejump-high": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 24,
+          "vmaf": 65.0645,
+          "psnr_db": 25.4157,
+          "ssim": 0.828867
+        },
+        "horsejump-low": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 29,
+          "vmaf": 59.6097,
+          "psnr_db": 24.1859,
+          "ssim": 0.724515
+        },
+        "india": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 40,
+          "vmaf": 66.8592,
+          "psnr_db": 28.5616,
+          "ssim": 0.87766
+        },
+        "judo": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 16,
+          "vmaf": 88.3344,
+          "psnr_db": 34.9341,
+          "ssim": 0.965394
+        },
+        "kid-football": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 33,
+          "vmaf": 37.8536,
+          "psnr_db": 24.6692,
+          "ssim": 0.872578
+        },
+        "kite-surf": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 24,
+          "vmaf": 62.5475,
+          "psnr_db": 28.7302,
+          "ssim": 0.791011
+        },
+        "kite-walk": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 39,
+          "vmaf": 84.3139,
+          "psnr_db": 33.755,
+          "ssim": 0.912033
+        },
+        "koala": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 49,
+          "vmaf": 84.3558,
+          "psnr_db": 30.9867,
+          "ssim": 0.920682
+        },
+        "lab-coat": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 23,
+          "vmaf": 62.075,
+          "psnr_db": 25.3197,
+          "ssim": 0.761995
+        },
+        "lady-running": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 32,
+          "vmaf": 77.7028,
+          "psnr_db": 28.5611,
+          "ssim": 0.910455
+        },
+        "libby": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 24,
+          "vmaf": 61.6142,
+          "psnr_db": 28.8043,
+          "ssim": 0.874313
+        },
+        "lindy-hop": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 36,
+          "vmaf": 57.6358,
+          "psnr_db": 25.0668,
+          "ssim": 0.856974
+        },
+        "loading": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 24,
+          "vmaf": 82.932,
+          "psnr_db": 28.3551,
+          "ssim": 0.910713
+        },
+        "longboard": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 25,
+          "vmaf": 51.2934,
+          "psnr_db": 24.4683,
+          "ssim": 0.682254
+        },
+        "lucia": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 34,
+          "vmaf": 89.0483,
+          "psnr_db": 30.5219,
+          "ssim": 0.923542
+        },
+        "mallard-fly": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 34,
+          "vmaf": 39.7222,
+          "psnr_db": 23.7281,
+          "ssim": 0.651932
+        },
+        "mallard-water": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 39,
+          "vmaf": 31.5421,
+          "psnr_db": 19.7281,
+          "ssim": 0.549214
+        },
+        "mbike-trick": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 39,
+          "vmaf": 59.6714,
+          "psnr_db": 28.8685,
+          "ssim": 0.842971
+        },
+        "miami-surf": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 34,
+          "vmaf": 37.5627,
+          "psnr_db": 29.7689,
+          "ssim": 0.884644
+        },
+        "motocross-bumps": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 29,
+          "vmaf": 42.6954,
+          "psnr_db": 25.9991,
+          "ssim": 0.743459
+        },
+        "motocross-jump": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 19,
+          "vmaf": 15.0171,
+          "psnr_db": 21.9068,
+          "ssim": 0.731572
+        },
+        "motorbike": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 21,
+          "vmaf": 79.188,
+          "psnr_db": 28.414,
+          "ssim": 0.852135
+        },
+        "night-race": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 22,
+          "vmaf": 51.8749,
+          "psnr_db": 29.1887,
+          "ssim": 0.855478
+        },
+        "paragliding": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 34,
+          "vmaf": 70.8095,
+          "psnr_db": 31.3478,
+          "ssim": 0.807835
+        },
+        "paragliding-launch": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 39,
+          "vmaf": 68.932,
+          "psnr_db": 31.0528,
+          "ssim": 0.857778
+        },
+        "parkour": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 49,
+          "vmaf": 67.4865,
+          "psnr_db": 25.3972,
+          "ssim": 0.800531
+        },
+        "pigs": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 39,
+          "vmaf": 74.5059,
+          "psnr_db": 32.4734,
+          "ssim": 0.92136
+        },
+        "planes-water": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 18,
+          "vmaf": 91.6863,
+          "psnr_db": 43.2925,
+          "ssim": 0.985979
+        },
+        "rallye": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 24,
+          "vmaf": 78.2459,
+          "psnr_db": 30.034,
+          "ssim": 0.937388
+        },
+        "rhino": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 44,
+          "vmaf": 93.6564,
+          "psnr_db": 31.653,
+          "ssim": 0.926812
+        },
+        "rollerblade": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 17,
+          "vmaf": 36.4139,
+          "psnr_db": 21.6026,
+          "ssim": 0.571
+        },
+        "schoolgirls": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 39,
+          "vmaf": 82.8331,
+          "psnr_db": 31.7097,
+          "ssim": 0.968161
+        },
+        "scooter-black": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 21,
+          "vmaf": 57.8019,
+          "psnr_db": 21.0213,
+          "ssim": 0.779409
+        },
+        "scooter-board": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 45,
+          "vmaf": 38.0446,
+          "psnr_db": 21.4805,
+          "ssim": 0.798018
+        },
+        "scooter-gray": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 37,
+          "vmaf": 72.8049,
+          "psnr_db": 25.4168,
+          "ssim": 0.869827
+        },
+        "sheep": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 33,
+          "vmaf": 84.9363,
+          "psnr_db": 33.3025,
+          "ssim": 0.96967
+        },
+        "skate-park": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 39,
+          "vmaf": 91.9515,
+          "psnr_db": 33.6401,
+          "ssim": 0.954152
+        },
+        "snowboard": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 32,
+          "vmaf": 14.7584,
+          "psnr_db": 18.1903,
+          "ssim": 0.409729
+        },
+        "soapbox": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 49,
+          "vmaf": 80.273,
+          "psnr_db": 28.7977,
+          "ssim": 0.870801
+        },
+        "soccerball": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 23,
+          "vmaf": 79.3251,
+          "psnr_db": 27.9458,
+          "ssim": 0.913485
+        },
+        "stroller": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 45,
+          "vmaf": 32.9235,
+          "psnr_db": 23.7349,
+          "ssim": 0.649802
+        },
+        "stunt": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 35,
+          "vmaf": 60.1119,
+          "psnr_db": 27.5944,
+          "ssim": 0.849776
+        },
+        "surf": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 27,
+          "vmaf": 60.2078,
+          "psnr_db": 27.6707,
+          "ssim": 0.801407
+        },
+        "swing": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 29,
+          "vmaf": 61.7493,
+          "psnr_db": 26.3313,
+          "ssim": 0.742503
+        },
+        "tennis": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 34,
+          "vmaf": 52.6681,
+          "psnr_db": 27.0237,
+          "ssim": 0.857079
+        },
+        "tractor-sand": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 37,
+          "vmaf": 68.6833,
+          "psnr_db": 28.7536,
+          "ssim": 0.801286
+        },
+        "train": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 39,
+          "vmaf": 81.7709,
+          "psnr_db": 27.4026,
+          "ssim": 0.850397
+        },
+        "tuk-tuk": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 29,
+          "vmaf": 13.5565,
+          "psnr_db": 18.846,
+          "ssim": 0.590516
+        },
+        "upside-down": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 32,
+          "vmaf": 7.8592,
+          "psnr_db": 16.3655,
+          "ssim": 0.582855
+        },
+        "varanus-cage": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 33,
+          "vmaf": 54.9999,
+          "psnr_db": 23.5547,
+          "ssim": 0.749443
+        },
+        "walking": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 35,
+          "vmaf": 6.401,
+          "psnr_db": 18.6629,
+          "ssim": 0.590528
+        },
+        "bike-packing": {
+          "width": 910,
+          "height": 480,
+          "n_pairs": 34,
+          "vmaf": 67.0274,
+          "psnr_db": 27.0149,
+          "ssim": 0.879821
+        },
+        "cat-girl": {
+          "width": 911,
+          "height": 480,
+          "n_pairs": 44,
+          "vmaf": 22.8204,
+          "psnr_db": 20.1892,
+          "ssim": 0.577825
+        },
+        "disc-jockey": {
+          "width": 1138,
+          "height": 480,
+          "n_pairs": 37,
+          "vmaf": 60.4073,
+          "psnr_db": 32.8697,
+          "ssim": 0.953256
+        },
+        "shooting": {
+          "width": 1152,
+          "height": 480,
+          "n_pairs": 19,
+          "vmaf": 34.5649,
+          "psnr_db": 19.9534,
+          "ssim": 0.793998
+        }
+      },
+      "status": "ok",
+      "peak_mem_mib": 790.0,
+      "avg_power_w": 38.63,
+      "eval_wall_s": 144.33,
+      "measured_at": "2026-12-29T04:13:18.425778+00:00"
+    },
+    {
+      "model": "4.26",
+      "weight_file": "rife426.pth",
+      "backend": "torch_fp16",
+      "hardware": "l4",
+      "material": "davis90",
+      "timing_resolution": "854x480",
+      "scale": 1.0,
+      "seq_ms": 12.021,
+      "seq_ms_median": 11.774,
+      "seq_ms_p95": 15.102,
+      "timing_iters": 100,
+      "scenes_evaluated": 90,
+      "pairs": 3029,
+      "vmaf": 61.4133,
+      "psnr_db": 26.8746,
+      "ssim": 0.810292,
+      "frame_weighted_vmaf": 61.9461,
+      "frame_weighted_psnr_db": 26.8965,
+      "frame_weighted_ssim": 0.812187,
+      "vmaf_model": "vmaf_v1.0.16_3d0h.json",
+      "vmaf_engine": "TensorVMAF CUDA",
+      "per_scene": {
+        "bear": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 40,
+          "vmaf": 89.0449,
+          "psnr_db": 29.392,
+          "ssim": 0.905605
+        },
+        "blackswan": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 24,
+          "vmaf": 86.7795,
+          "psnr_db": 29.9107,
+          "ssim": 0.86442
+        },
+        "bmx-bumps": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 44,
+          "vmaf": 50.3336,
+          "psnr_db": 24.9916,
+          "ssim": 0.729097
+        },
+        "bmx-trees": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 39,
+          "vmaf": 50.0067,
+          "psnr_db": 24.783,
+          "ssim": 0.702298
+        },
+        "boat": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 37,
+          "vmaf": 86.9173,
+          "psnr_db": 33.2217,
+          "ssim": 0.910477
+        },
+        "boxing-fisheye": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 43,
+          "vmaf": 75.5071,
+          "psnr_db": 28.0196,
+          "ssim": 0.920958
+        },
+        "breakdance": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 41,
+          "vmaf": 61.1328,
+          "psnr_db": 22.8575,
+          "ssim": 0.880783
+        },
+        "breakdance-flare": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 35,
+          "vmaf": 44.1969,
+          "psnr_db": 24.8281,
+          "ssim": 0.691787
+        },
+        "bus": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 39,
+          "vmaf": 64.2889,
+          "psnr_db": 25.9724,
+          "ssim": 0.816913
+        },
+        "camel": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 44,
+          "vmaf": 89.0234,
+          "psnr_db": 28.7012,
+          "ssim": 0.891151
+        },
+        "car-roundabout": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 37,
+          "vmaf": 83.9756,
+          "psnr_db": 26.7222,
+          "ssim": 0.882928
+        },
+        "car-shadow": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 19,
+          "vmaf": 89.4857,
+          "psnr_db": 30.2018,
+          "ssim": 0.906878
+        },
+        "car-turn": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 39,
+          "vmaf": 75.0373,
+          "psnr_db": 29.5875,
+          "ssim": 0.84013
+        },
+        "classic-car": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 31,
+          "vmaf": 8.0811,
+          "psnr_db": 17.0421,
+          "ssim": 0.651868
+        },
+        "color-run": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 41,
+          "vmaf": 21.6767,
+          "psnr_db": 23.0566,
+          "ssim": 0.828492
+        },
+        "cows": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 51,
+          "vmaf": 84.2093,
+          "psnr_db": 26.9363,
+          "ssim": 0.854178
+        },
+        "crossing": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 25,
+          "vmaf": 88.435,
+          "psnr_db": 30.6988,
+          "ssim": 0.94189
+        },
+        "dance-jump": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 29,
+          "vmaf": 73.2732,
+          "psnr_db": 27.0433,
+          "ssim": 0.79404
+        },
+        "dance-twirl": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 44,
+          "vmaf": 66.9695,
+          "psnr_db": 24.8872,
+          "ssim": 0.73646
+        },
+        "dancing": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 30,
+          "vmaf": 55.6675,
+          "psnr_db": 21.3876,
+          "ssim": 0.726077
+        },
+        "dog": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 29,
+          "vmaf": 47.3479,
+          "psnr_db": 26.4288,
+          "ssim": 0.655661
+        },
+        "dog-agility": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 12,
+          "vmaf": 32.0823,
+          "psnr_db": 17.325,
+          "ssim": 0.629142
+        },
+        "dog-gooses": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 42,
+          "vmaf": 80.8795,
+          "psnr_db": 29.3994,
+          "ssim": 0.848768
+        },
+        "dogs-jump": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 32,
+          "vmaf": 57.0549,
+          "psnr_db": 30.1642,
+          "ssim": 0.926921
+        },
+        "dogs-scale": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 41,
+          "vmaf": 37.8,
+          "psnr_db": 21.5026,
+          "ssim": 0.803121
+        },
+        "drift-chicane": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 25,
+          "vmaf": 87.9647,
+          "psnr_db": 38.022,
+          "ssim": 0.976283
+        },
+        "drift-straight": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 24,
+          "vmaf": 34.0621,
+          "psnr_db": 19.8189,
+          "ssim": 0.584994
+        },
+        "drift-turn": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 31,
+          "vmaf": 44.1557,
+          "psnr_db": 22.7035,
+          "ssim": 0.641644
+        },
+        "drone": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 45,
+          "vmaf": 30.4039,
+          "psnr_db": 23.566,
+          "ssim": 0.812716
+        },
+        "elephant": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 39,
+          "vmaf": 83.169,
+          "psnr_db": 29.4271,
+          "ssim": 0.864232
+        },
+        "flamingo": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 39,
+          "vmaf": 86.1132,
+          "psnr_db": 29.9187,
+          "ssim": 0.881821
+        },
+        "goat": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 44,
+          "vmaf": 37.1881,
+          "psnr_db": 20.5021,
+          "ssim": 0.436877
+        },
+        "gold-fish": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 38,
+          "vmaf": 79.803,
+          "psnr_db": 33.9825,
+          "ssim": 0.931153
+        },
+        "hike": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 39,
+          "vmaf": 85.8547,
+          "psnr_db": 27.2024,
+          "ssim": 0.862243
+        },
+        "hockey": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 37,
+          "vmaf": 74.1528,
+          "psnr_db": 30.2684,
+          "ssim": 0.896631
+        },
+        "horsejump-high": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 24,
+          "vmaf": 65.1923,
+          "psnr_db": 25.4662,
+          "ssim": 0.831323
+        },
+        "horsejump-low": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 29,
+          "vmaf": 59.7327,
+          "psnr_db": 24.2465,
+          "ssim": 0.730355
+        },
+        "india": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 40,
+          "vmaf": 67.7241,
+          "psnr_db": 28.6936,
+          "ssim": 0.881266
+        },
+        "judo": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 16,
+          "vmaf": 88.3698,
+          "psnr_db": 35.0379,
+          "ssim": 0.965716
+        },
+        "kid-football": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 33,
+          "vmaf": 37.8103,
+          "psnr_db": 24.7089,
+          "ssim": 0.873655
+        },
+        "kite-surf": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 24,
+          "vmaf": 62.6643,
+          "psnr_db": 28.8108,
+          "ssim": 0.796384
+        },
+        "kite-walk": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 39,
+          "vmaf": 84.5555,
+          "psnr_db": 33.8107,
+          "ssim": 0.913051
+        },
+        "koala": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 49,
+          "vmaf": 84.6446,
+          "psnr_db": 31.0824,
+          "ssim": 0.922285
+        },
+        "lab-coat": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 23,
+          "vmaf": 62.1297,
+          "psnr_db": 25.3412,
+          "ssim": 0.763439
+        },
+        "lady-running": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 32,
+          "vmaf": 78.4122,
+          "psnr_db": 28.658,
+          "ssim": 0.913932
+        },
+        "libby": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 24,
+          "vmaf": 62.2589,
+          "psnr_db": 28.9181,
+          "ssim": 0.879258
+        },
+        "lindy-hop": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 36,
+          "vmaf": 57.7475,
+          "psnr_db": 25.0889,
+          "ssim": 0.858267
+        },
+        "loading": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 24,
+          "vmaf": 83.8122,
+          "psnr_db": 28.593,
+          "ssim": 0.914652
+        },
+        "longboard": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 25,
+          "vmaf": 54.6729,
+          "psnr_db": 24.7402,
+          "ssim": 0.69962
+        },
+        "lucia": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 34,
+          "vmaf": 89.1645,
+          "psnr_db": 30.5738,
+          "ssim": 0.92548
+        },
+        "mallard-fly": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 34,
+          "vmaf": 40.9417,
+          "psnr_db": 23.9232,
+          "ssim": 0.662674
+        },
+        "mallard-water": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 39,
+          "vmaf": 31.369,
+          "psnr_db": 19.7132,
+          "ssim": 0.550206
+        },
+        "mbike-trick": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 39,
+          "vmaf": 59.573,
+          "psnr_db": 28.863,
+          "ssim": 0.843192
+        },
+        "miami-surf": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 34,
+          "vmaf": 37.4468,
+          "psnr_db": 29.7453,
+          "ssim": 0.88437
+        },
+        "motocross-bumps": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 29,
+          "vmaf": 43.8701,
+          "psnr_db": 26.1089,
+          "ssim": 0.746043
+        },
+        "motocross-jump": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 19,
+          "vmaf": 16.8043,
+          "psnr_db": 22.0782,
+          "ssim": 0.736168
+        },
+        "motorbike": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 21,
+          "vmaf": 79.1458,
+          "psnr_db": 28.4449,
+          "ssim": 0.856906
+        },
+        "night-race": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 22,
+          "vmaf": 52.0955,
+          "psnr_db": 29.1949,
+          "ssim": 0.855824
+        },
+        "paragliding": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 34,
+          "vmaf": 71.0739,
+          "psnr_db": 31.3993,
+          "ssim": 0.809736
+        },
+        "paragliding-launch": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 39,
+          "vmaf": 69.4302,
+          "psnr_db": 31.1185,
+          "ssim": 0.861281
+        },
+        "parkour": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 49,
+          "vmaf": 67.7297,
+          "psnr_db": 25.4614,
+          "ssim": 0.805801
+        },
+        "pigs": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 39,
+          "vmaf": 74.6918,
+          "psnr_db": 32.5215,
+          "ssim": 0.921754
+        },
+        "planes-water": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 18,
+          "vmaf": 91.6972,
+          "psnr_db": 43.2873,
+          "ssim": 0.985957
+        },
+        "rallye": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 24,
+          "vmaf": 78.4823,
+          "psnr_db": 30.0882,
+          "ssim": 0.941175
+        },
+        "rhino": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 44,
+          "vmaf": 93.7315,
+          "psnr_db": 31.6934,
+          "ssim": 0.92779
+        },
+        "rollerblade": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 17,
+          "vmaf": 37.3407,
+          "psnr_db": 21.6497,
+          "ssim": 0.57517
+        },
+        "schoolgirls": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 39,
+          "vmaf": 82.6951,
+          "psnr_db": 31.6697,
+          "ssim": 0.968195
+        },
+        "scooter-black": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 21,
+          "vmaf": 57.9391,
+          "psnr_db": 21.0911,
+          "ssim": 0.780435
+        },
+        "scooter-board": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 45,
+          "vmaf": 40.4361,
+          "psnr_db": 21.7036,
+          "ssim": 0.805608
+        },
+        "scooter-gray": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 37,
+          "vmaf": 73.2913,
+          "psnr_db": 25.5953,
+          "ssim": 0.872851
+        },
+        "sheep": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 33,
+          "vmaf": 84.948,
+          "psnr_db": 33.2878,
+          "ssim": 0.969529
+        },
+        "skate-park": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 39,
+          "vmaf": 91.9759,
+          "psnr_db": 33.6841,
+          "ssim": 0.954859
+        },
+        "snowboard": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 32,
+          "vmaf": 14.9648,
+          "psnr_db": 18.1944,
+          "ssim": 0.409959
+        },
+        "soapbox": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 49,
+          "vmaf": 80.9049,
+          "psnr_db": 28.9616,
+          "ssim": 0.874871
+        },
+        "soccerball": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 23,
+          "vmaf": 79.294,
+          "psnr_db": 27.9303,
+          "ssim": 0.913502
+        },
+        "stroller": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 45,
+          "vmaf": 36.4215,
+          "psnr_db": 24.1084,
+          "ssim": 0.663685
+        },
+        "stunt": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 35,
+          "vmaf": 60.1792,
+          "psnr_db": 27.6009,
+          "ssim": 0.850393
+        },
+        "surf": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 27,
+          "vmaf": 60.2615,
+          "psnr_db": 27.685,
+          "ssim": 0.802536
+        },
+        "swing": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 29,
+          "vmaf": 62.7375,
+          "psnr_db": 26.4462,
+          "ssim": 0.751183
+        },
+        "tennis": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 34,
+          "vmaf": 52.9489,
+          "psnr_db": 27.0196,
+          "ssim": 0.857185
+        },
+        "tractor-sand": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 37,
+          "vmaf": 68.9421,
+          "psnr_db": 28.8079,
+          "ssim": 0.804148
+        },
+        "train": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 39,
+          "vmaf": 82.281,
+          "psnr_db": 27.5283,
+          "ssim": 0.854244
+        },
+        "tuk-tuk": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 29,
+          "vmaf": 13.8221,
+          "psnr_db": 18.8618,
+          "ssim": 0.590964
+        },
+        "upside-down": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 32,
+          "vmaf": 7.6737,
+          "psnr_db": 16.3279,
+          "ssim": 0.582093
+        },
+        "varanus-cage": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 33,
+          "vmaf": 55.4977,
+          "psnr_db": 23.627,
+          "ssim": 0.752922
+        },
+        "walking": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 35,
+          "vmaf": 6.6486,
+          "psnr_db": 18.6757,
+          "ssim": 0.590555
+        },
+        "bike-packing": {
+          "width": 910,
+          "height": 480,
+          "n_pairs": 34,
+          "vmaf": 66.9436,
+          "psnr_db": 27.0163,
+          "ssim": 0.880321
+        },
+        "cat-girl": {
+          "width": 911,
+          "height": 480,
+          "n_pairs": 44,
+          "vmaf": 22.9196,
+          "psnr_db": 20.1996,
+          "ssim": 0.578547
+        },
+        "disc-jockey": {
+          "width": 1138,
+          "height": 480,
+          "n_pairs": 37,
+          "vmaf": 60.9592,
+          "psnr_db": 33.1094,
+          "ssim": 0.954305
+        },
+        "shooting": {
+          "width": 1152,
+          "height": 480,
+          "n_pairs": 19,
+          "vmaf": 36.1258,
+          "psnr_db": 20.0494,
+          "ssim": 0.801998
+        }
+      },
+      "status": "ok",
+      "peak_mem_mib": 786.0,
+      "avg_power_w": 38.57,
+      "eval_wall_s": 145.06,
+      "measured_at": "2026-12-29T04:15:43.487502+00:00"
+    },
+    {
+      "model": "4.26_heavy",
+      "weight_file": "rife426_heavy.pth",
+      "backend": "torch_fp16",
+      "hardware": "l4",
+      "material": "davis90",
+      "timing_resolution": "854x480",
+      "scale": 1.0,
+      "seq_ms": 12.946,
+      "seq_ms_median": 12.694,
+      "seq_ms_p95": 15.419,
+      "timing_iters": 100,
+      "scenes_evaluated": 90,
+      "pairs": 3029,
+      "vmaf": 61.9849,
+      "psnr_db": 26.9809,
+      "ssim": 0.813589,
+      "frame_weighted_vmaf": 62.5545,
+      "frame_weighted_psnr_db": 27.007,
+      "frame_weighted_ssim": 0.815683,
+      "vmaf_model": "vmaf_v1.0.16_3d0h.json",
+      "vmaf_engine": "TensorVMAF CUDA",
+      "per_scene": {
+        "bear": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 40,
+          "vmaf": 89.6257,
+          "psnr_db": 29.557,
+          "ssim": 0.908916
+        },
+        "blackswan": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 24,
+          "vmaf": 87.4262,
+          "psnr_db": 30.0229,
+          "ssim": 0.867815
+        },
+        "bmx-bumps": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 44,
+          "vmaf": 52.0781,
+          "psnr_db": 25.162,
+          "ssim": 0.735669
+        },
+        "bmx-trees": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 39,
+          "vmaf": 53.88,
+          "psnr_db": 25.3311,
+          "ssim": 0.739315
+        },
+        "boat": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 37,
+          "vmaf": 87.349,
+          "psnr_db": 33.4285,
+          "ssim": 0.910368
+        },
+        "boxing-fisheye": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 43,
+          "vmaf": 75.9364,
+          "psnr_db": 28.1005,
+          "ssim": 0.92312
+        },
+        "breakdance": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 41,
+          "vmaf": 61.2948,
+          "psnr_db": 22.9176,
+          "ssim": 0.881807
+        },
+        "breakdance-flare": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 35,
+          "vmaf": 44.6783,
+          "psnr_db": 24.9748,
+          "ssim": 0.697902
+        },
+        "bus": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 39,
+          "vmaf": 64.4623,
+          "psnr_db": 25.9507,
+          "ssim": 0.814254
+        },
+        "camel": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 44,
+          "vmaf": 89.5263,
+          "psnr_db": 28.8828,
+          "ssim": 0.894632
+        },
+        "car-roundabout": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 37,
+          "vmaf": 84.2761,
+          "psnr_db": 26.7884,
+          "ssim": 0.889491
+        },
+        "car-shadow": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 19,
+          "vmaf": 89.9495,
+          "psnr_db": 30.4115,
+          "ssim": 0.907425
+        },
+        "car-turn": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 39,
+          "vmaf": 74.9777,
+          "psnr_db": 29.7218,
+          "ssim": 0.848103
+        },
+        "classic-car": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 31,
+          "vmaf": 8.8701,
+          "psnr_db": 17.2098,
+          "ssim": 0.656284
+        },
+        "color-run": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 41,
+          "vmaf": 20.9692,
+          "psnr_db": 23.0354,
+          "ssim": 0.829015
+        },
+        "cows": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 51,
+          "vmaf": 84.7399,
+          "psnr_db": 27.1264,
+          "ssim": 0.860665
+        },
+        "crossing": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 25,
+          "vmaf": 88.5183,
+          "psnr_db": 30.6745,
+          "ssim": 0.942551
+        },
+        "dance-jump": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 29,
+          "vmaf": 76.4418,
+          "psnr_db": 27.668,
+          "ssim": 0.820152
+        },
+        "dance-twirl": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 44,
+          "vmaf": 67.6973,
+          "psnr_db": 25.042,
+          "ssim": 0.741641
+        },
+        "dancing": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 30,
+          "vmaf": 56.5515,
+          "psnr_db": 21.4627,
+          "ssim": 0.730185
+        },
+        "dog": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 29,
+          "vmaf": 43.3198,
+          "psnr_db": 25.6927,
+          "ssim": 0.622287
+        },
+        "dog-agility": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 12,
+          "vmaf": 33.0104,
+          "psnr_db": 17.4302,
+          "ssim": 0.637523
+        },
+        "dog-gooses": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 42,
+          "vmaf": 81.0285,
+          "psnr_db": 29.4424,
+          "ssim": 0.859054
+        },
+        "dogs-jump": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 32,
+          "vmaf": 56.9052,
+          "psnr_db": 30.1122,
+          "ssim": 0.928149
+        },
+        "dogs-scale": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 41,
+          "vmaf": 39.868,
+          "psnr_db": 21.6909,
+          "ssim": 0.809835
+        },
+        "drift-chicane": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 25,
+          "vmaf": 87.9847,
+          "psnr_db": 38.1146,
+          "ssim": 0.97677
+        },
+        "drift-straight": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 24,
+          "vmaf": 36.1267,
+          "psnr_db": 20.2142,
+          "ssim": 0.592016
+        },
+        "drift-turn": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 31,
+          "vmaf": 47.2688,
+          "psnr_db": 22.9602,
+          "ssim": 0.64817
+        },
+        "drone": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 45,
+          "vmaf": 32.8936,
+          "psnr_db": 23.8037,
+          "ssim": 0.818459
+        },
+        "elephant": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 39,
+          "vmaf": 83.2172,
+          "psnr_db": 29.4656,
+          "ssim": 0.865029
+        },
+        "flamingo": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 39,
+          "vmaf": 86.6697,
+          "psnr_db": 30.0218,
+          "ssim": 0.883931
+        },
+        "goat": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 44,
+          "vmaf": 37.5412,
+          "psnr_db": 20.5334,
+          "ssim": 0.438208
+        },
+        "gold-fish": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 38,
+          "vmaf": 80.0735,
+          "psnr_db": 34.0274,
+          "ssim": 0.932563
+        },
+        "hike": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 39,
+          "vmaf": 86.251,
+          "psnr_db": 27.3141,
+          "ssim": 0.865283
+        },
+        "hockey": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 37,
+          "vmaf": 74.7792,
+          "psnr_db": 30.4425,
+          "ssim": 0.898081
+        },
+        "horsejump-high": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 24,
+          "vmaf": 65.8991,
+          "psnr_db": 25.4628,
+          "ssim": 0.831191
+        },
+        "horsejump-low": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 29,
+          "vmaf": 60.9352,
+          "psnr_db": 24.4209,
+          "ssim": 0.736981
+        },
+        "india": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 40,
+          "vmaf": 69.4943,
+          "psnr_db": 28.9108,
+          "ssim": 0.888553
+        },
+        "judo": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 16,
+          "vmaf": 88.6061,
+          "psnr_db": 35.0998,
+          "ssim": 0.966154
+        },
+        "kid-football": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 33,
+          "vmaf": 38.3824,
+          "psnr_db": 24.8083,
+          "ssim": 0.877912
+        },
+        "kite-surf": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 24,
+          "vmaf": 62.3847,
+          "psnr_db": 28.7978,
+          "ssim": 0.79583
+        },
+        "kite-walk": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 39,
+          "vmaf": 84.8243,
+          "psnr_db": 33.883,
+          "ssim": 0.91438
+        },
+        "koala": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 49,
+          "vmaf": 82.3603,
+          "psnr_db": 30.7478,
+          "ssim": 0.917242
+        },
+        "lab-coat": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 23,
+          "vmaf": 62.8612,
+          "psnr_db": 25.4262,
+          "ssim": 0.766174
+        },
+        "lady-running": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 32,
+          "vmaf": 79.946,
+          "psnr_db": 29.0719,
+          "ssim": 0.920872
+        },
+        "libby": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 24,
+          "vmaf": 64.3256,
+          "psnr_db": 29.3357,
+          "ssim": 0.883476
+        },
+        "lindy-hop": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 36,
+          "vmaf": 57.8762,
+          "psnr_db": 25.1669,
+          "ssim": 0.859121
+        },
+        "loading": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 24,
+          "vmaf": 84.412,
+          "psnr_db": 28.8026,
+          "ssim": 0.915351
+        },
+        "longboard": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 25,
+          "vmaf": 51.7079,
+          "psnr_db": 24.3367,
+          "ssim": 0.684233
+        },
+        "lucia": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 34,
+          "vmaf": 89.7324,
+          "psnr_db": 30.7737,
+          "ssim": 0.928862
+        },
+        "mallard-fly": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 34,
+          "vmaf": 42.5331,
+          "psnr_db": 24.2193,
+          "ssim": 0.688634
+        },
+        "mallard-water": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 39,
+          "vmaf": 32.4485,
+          "psnr_db": 19.7946,
+          "ssim": 0.554437
+        },
+        "mbike-trick": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 39,
+          "vmaf": 59.7444,
+          "psnr_db": 28.8623,
+          "ssim": 0.842541
+        },
+        "miami-surf": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 34,
+          "vmaf": 38.0398,
+          "psnr_db": 29.7832,
+          "ssim": 0.885475
+        },
+        "motocross-bumps": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 29,
+          "vmaf": 45.2428,
+          "psnr_db": 26.2286,
+          "ssim": 0.746952
+        },
+        "motocross-jump": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 19,
+          "vmaf": 14.1037,
+          "psnr_db": 22.1137,
+          "ssim": 0.741513
+        },
+        "motorbike": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 21,
+          "vmaf": 79.4593,
+          "psnr_db": 28.7001,
+          "ssim": 0.864089
+        },
+        "night-race": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 22,
+          "vmaf": 51.7812,
+          "psnr_db": 28.9668,
+          "ssim": 0.855346
+        },
+        "paragliding": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 34,
+          "vmaf": 70.6399,
+          "psnr_db": 31.377,
+          "ssim": 0.810848
+        },
+        "paragliding-launch": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 39,
+          "vmaf": 69.6742,
+          "psnr_db": 31.3301,
+          "ssim": 0.870325
+        },
+        "parkour": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 49,
+          "vmaf": 67.9664,
+          "psnr_db": 25.5694,
+          "ssim": 0.809256
+        },
+        "pigs": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 39,
+          "vmaf": 75.1003,
+          "psnr_db": 32.6418,
+          "ssim": 0.923257
+        },
+        "planes-water": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 18,
+          "vmaf": 91.5996,
+          "psnr_db": 43.4639,
+          "ssim": 0.986268
+        },
+        "rallye": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 24,
+          "vmaf": 78.0273,
+          "psnr_db": 30.0,
+          "ssim": 0.940997
+        },
+        "rhino": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 44,
+          "vmaf": 94.2307,
+          "psnr_db": 31.8935,
+          "ssim": 0.930651
+        },
+        "rollerblade": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 17,
+          "vmaf": 38.9792,
+          "psnr_db": 21.8053,
+          "ssim": 0.584771
+        },
+        "schoolgirls": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 39,
+          "vmaf": 83.5443,
+          "psnr_db": 31.8719,
+          "ssim": 0.968855
+        },
+        "scooter-black": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 21,
+          "vmaf": 58.8245,
+          "psnr_db": 21.2871,
+          "ssim": 0.786939
+        },
+        "scooter-board": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 45,
+          "vmaf": 44.6191,
+          "psnr_db": 22.2955,
+          "ssim": 0.820379
+        },
+        "scooter-gray": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 37,
+          "vmaf": 73.7911,
+          "psnr_db": 25.8168,
+          "ssim": 0.875092
+        },
+        "sheep": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 33,
+          "vmaf": 85.1677,
+          "psnr_db": 33.4106,
+          "ssim": 0.970269
+        },
+        "skate-park": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 39,
+          "vmaf": 91.9601,
+          "psnr_db": 33.6972,
+          "ssim": 0.955729
+        },
+        "snowboard": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 32,
+          "vmaf": 15.651,
+          "psnr_db": 18.3251,
+          "ssim": 0.413145
+        },
+        "soapbox": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 49,
+          "vmaf": 81.3701,
+          "psnr_db": 29.1261,
+          "ssim": 0.878928
+        },
+        "soccerball": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 23,
+          "vmaf": 79.2715,
+          "psnr_db": 27.8075,
+          "ssim": 0.911792
+        },
+        "stroller": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 45,
+          "vmaf": 41.196,
+          "psnr_db": 24.4795,
+          "ssim": 0.677879
+        },
+        "stunt": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 35,
+          "vmaf": 60.8395,
+          "psnr_db": 27.7563,
+          "ssim": 0.852398
+        },
+        "surf": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 27,
+          "vmaf": 60.3373,
+          "psnr_db": 27.6971,
+          "ssim": 0.802131
+        },
+        "swing": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 29,
+          "vmaf": 64.0492,
+          "psnr_db": 26.532,
+          "ssim": 0.751238
+        },
+        "tennis": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 34,
+          "vmaf": 53.5275,
+          "psnr_db": 27.1907,
+          "ssim": 0.861159
+        },
+        "tractor-sand": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 37,
+          "vmaf": 69.1981,
+          "psnr_db": 28.8918,
+          "ssim": 0.807028
+        },
+        "train": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 39,
+          "vmaf": 82.8686,
+          "psnr_db": 27.5308,
+          "ssim": 0.855118
+        },
+        "tuk-tuk": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 29,
+          "vmaf": 13.0123,
+          "psnr_db": 18.8274,
+          "ssim": 0.590356
+        },
+        "upside-down": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 32,
+          "vmaf": 7.7767,
+          "psnr_db": 16.3276,
+          "ssim": 0.582197
+        },
+        "varanus-cage": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 33,
+          "vmaf": 56.0427,
+          "psnr_db": 23.704,
+          "ssim": 0.756162
+        },
+        "walking": {
+          "width": 854,
+          "height": 480,
+          "n_pairs": 35,
+          "vmaf": 6.1099,
+          "psnr_db": 18.5584,
+          "ssim": 0.585321
+        },
+        "bike-packing": {
+          "width": 910,
+          "height": 480,
+          "n_pairs": 34,
+          "vmaf": 67.5507,
+          "psnr_db": 27.1175,
+          "ssim": 0.882546
+        },
+        "cat-girl": {
+          "width": 911,
+          "height": 480,
+          "n_pairs": 44,
+          "vmaf": 22.9236,
+          "psnr_db": 20.2077,
+          "ssim": 0.578488
+        },
+        "disc-jockey": {
+          "width": 1138,
+          "height": 480,
+          "n_pairs": 37,
+          "vmaf": 60.7735,
+          "psnr_db": 33.0841,
+          "ssim": 0.95463
+        },
+        "shooting": {
+          "width": 1152,
+          "height": 480,
+          "n_pairs": 19,
+          "vmaf": 38.7327,
+          "psnr_db": 20.2071,
+          "ssim": 0.808912
+        }
+      },
+      "status": "ok",
+      "peak_mem_mib": 1062.0,
+      "avg_power_w": 42.84,
+      "eval_wall_s": 145.9,
+      "measured_at": "2026-12-29T04:18:09.392693+00:00"
+    }
+  ],
+  "count": 8
+}

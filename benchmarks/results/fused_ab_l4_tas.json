@@ -1,0 +1,487 @@
+{
+  "schema": 1,
+  "measured_at": "2026-12-29T18:10:51.123807+00:00",
+  "tas_version": "0.9.0",
+  "init_params": [
+    "self",
+    "stateDict",
+    "height",
+    "width",
+    "device",
+    "half",
+    "variant",
+    "scale",
+    "allowUnverified",
+    "frameScale",
+    "overlap",
+    "lowMemory",
+    "int8",
+    "int8Calib"
+  ],
+  "results": {
+    "tas_fp16": {
+      "4.15_lite": {
+        "480p": {
+          "status": "ok",
+          "init_s": 0.369,
+          "seq_gpu_ms": 0.719,
+          "synth_gpu_ms": 0.689
+        },
+        "720p": {
+          "status": "ok",
+          "init_s": 0.039,
+          "seq_gpu_ms": 1.782,
+          "synth_gpu_ms": 1.668
+        },
+        "1080p": {
+          "status": "ok",
+          "init_s": 0.034,
+          "seq_gpu_ms": 4.149,
+          "synth_gpu_ms": 3.793
+        },
+        "2k": {
+          "status": "ok",
+          "init_s": 0.034,
+          "seq_gpu_ms": 4.368,
+          "synth_gpu_ms": 3.962
+        },
+        "4k_s05": {
+          "status": "ok",
+          "init_s": 0.036,
+          "seq_gpu_ms": 8.667,
+          "synth_gpu_ms": 6.887
+        },
+        "4k_s10": {
+          "status": "ok",
+          "init_s": 0.036,
+          "seq_gpu_ms": 8.951,
+          "synth_gpu_ms": 7.056
+        }
+      },
+      "4.18": {
+        "480p": {
+          "status": "ok",
+          "init_s": 0.055,
+          "seq_gpu_ms": 1.217,
+          "synth_gpu_ms": 1.032
+        },
+        "720p": {
+          "status": "ok",
+          "init_s": 0.055,
+          "seq_gpu_ms": 3.074,
+          "synth_gpu_ms": 2.679
+        },
+        "1080p": {
+          "status": "ok",
+          "init_s": 0.061,
+          "seq_gpu_ms": 7.008,
+          "synth_gpu_ms": 5.894
+        },
+        "2k": {
+          "status": "ok",
+          "init_s": 0.057,
+          "seq_gpu_ms": 7.501,
+          "synth_gpu_ms": 6.447
+        },
+        "4k_s05": {
+          "status": "ok",
+          "init_s": 0.058,
+          "seq_gpu_ms": 14.704,
+          "synth_gpu_ms": 10.214
+        },
+        "4k_s10": {
+          "status": "ok",
+          "init_s": 0.059,
+          "seq_gpu_ms": 14.734,
+          "synth_gpu_ms": 10.172
+        }
+      },
+      "4.22_lite": {
+        "480p": {
+          "status": "ok",
+          "init_s": 0.054,
+          "seq_gpu_ms": 0.702,
+          "synth_gpu_ms": 0.67
+        },
+        "720p": {
+          "status": "ok",
+          "init_s": 0.055,
+          "seq_gpu_ms": 1.76,
+          "synth_gpu_ms": 1.601
+        },
+        "1080p": {
+          "status": "ok",
+          "init_s": 0.054,
+          "seq_gpu_ms": 3.859,
+          "synth_gpu_ms": 3.453
+        },
+        "2k": {
+          "status": "ok",
+          "init_s": 0.055,
+          "seq_gpu_ms": 4.013,
+          "synth_gpu_ms": 3.583
+        },
+        "4k_s05": {
+          "status": "ok",
+          "init_s": 0.056,
+          "seq_gpu_ms": 8.758,
+          "synth_gpu_ms": 7.274
+        },
+        "4k_s10": {
+          "status": "ok",
+          "init_s": 0.056,
+          "seq_gpu_ms": 8.755,
+          "synth_gpu_ms": 7.251
+        }
+      },
+      "4.25": {
+        "480p": {
+          "status": "ok",
+          "init_s": 0.06,
+          "seq_gpu_ms": 0.708,
+          "synth_gpu_ms": 0.677
+        },
+        "720p": {
+          "status": "ok",
+          "init_s": 0.061,
+          "seq_gpu_ms": 1.627,
+          "synth_gpu_ms": 1.501
+        },
+        "1080p": {
+          "status": "ok",
+          "init_s": 0.062,
+          "seq_gpu_ms": 3.639,
+          "synth_gpu_ms": 3.24
+        },
+        "2k": {
+          "status": "ok",
+          "init_s": 0.062,
+          "seq_gpu_ms": 3.813,
+          "synth_gpu_ms": 3.399
+        },
+        "4k_s05": {
+          "status": "ok",
+          "init_s": 0.064,
+          "seq_gpu_ms": 8.887,
+          "synth_gpu_ms": 7.203
+        },
+        "4k_s10": {
+          "status": "ok",
+          "init_s": 0.064,
+          "seq_gpu_ms": 8.843,
+          "synth_gpu_ms": 7.226
+        }
+      },
+      "4.25_heavy": {
+        "480p": {
+          "status": "ok",
+          "init_s": 0.173,
+          "seq_gpu_ms": 1.717,
+          "synth_gpu_ms": 1.647
+        },
+        "720p": {
+          "status": "ok",
+          "init_s": 0.188,
+          "seq_gpu_ms": 3.805,
+          "synth_gpu_ms": 3.68
+        },
+        "1080p": {
+          "status": "ok",
+          "init_s": 0.192,
+          "seq_gpu_ms": 7.835,
+          "synth_gpu_ms": 7.517
+        },
+        "2k": {
+          "status": "ok",
+          "init_s": 0.189,
+          "seq_gpu_ms": 8.282,
+          "synth_gpu_ms": 7.996
+        },
+        "4k_s05": {
+          "status": "ok",
+          "init_s": 0.193,
+          "seq_gpu_ms": 12.96,
+          "synth_gpu_ms": 12.105
+        },
+        "4k_s10": {
+          "status": "ok",
+          "init_s": 0.19,
+          "seq_gpu_ms": 12.952,
+          "synth_gpu_ms": 11.889
+        }
+      },
+      "4.26": {
+        "480p": {
+          "status": "ok",
+          "init_s": 0.06,
+          "seq_gpu_ms": 0.656,
+          "synth_gpu_ms": 0.684
+        },
+        "720p": {
+          "status": "ok",
+          "init_s": 0.058,
+          "seq_gpu_ms": 1.631,
+          "synth_gpu_ms": 1.523
+        },
+        "1080p": {
+          "status": "ok",
+          "init_s": 0.062,
+          "seq_gpu_ms": 3.628,
+          "synth_gpu_ms": 3.221
+        },
+        "2k": {
+          "status": "ok",
+          "init_s": 0.062,
+          "seq_gpu_ms": 3.785,
+          "synth_gpu_ms": 3.407
+        },
+        "4k_s05": {
+          "status": "ok",
+          "init_s": 0.061,
+          "seq_gpu_ms": 8.962,
+          "synth_gpu_ms": 7.198
+        },
+        "4k_s10": {
+          "status": "ok",
+          "init_s": 0.063,
+          "seq_gpu_ms": 8.838,
+          "synth_gpu_ms": 7.199
+        }
+      },
+      "4.26_heavy": {
+        "480p": {
+          "status": "ok",
+          "init_s": 0.062,
+          "seq_gpu_ms": 1.161,
+          "synth_gpu_ms": 1.069
+        },
+        "720p": {
+          "status": "ok",
+          "init_s": 0.067,
+          "seq_gpu_ms": 2.742,
+          "synth_gpu_ms": 2.456
+        },
+        "1080p": {
+          "status": "ok",
+          "init_s": 0.074,
+          "seq_gpu_ms": 5.831,
+          "synth_gpu_ms": 5.218
+        },
+        "2k": {
+          "status": "ok",
+          "init_s": 0.064,
+          "seq_gpu_ms": 6.169,
+          "synth_gpu_ms": 5.723
+        },
+        "4k_s05": {
+          "status": "ok",
+          "init_s": 0.068,
+          "seq_gpu_ms": 13.924,
+          "synth_gpu_ms": 11.704
+        },
+        "4k_s10": {
+          "status": "ok",
+          "init_s": 0.067,
+          "seq_gpu_ms": 13.928,
+          "synth_gpu_ms": 11.869
+        }
+      }
+    },
+    "tas_int8": {
+      "4.15_lite": {
+        "480p": {
+          "status": "error",
+          "reason": "ValueError: int8=True: no value ranges are embedded for this rife4.15-lite checkpoint (only for rife4.26); make them with tests/calibrate_rife_int8.py and pass int8Calib"
+        },
+        "720p": {
+          "status": "error",
+          "reason": "ValueError: int8=True: no value ranges are embedded for this rife4.15-lite checkpoint (only for rife4.26); make them with tests/calibrate_rife_int8.py and pass int8Calib"
+        },
+        "1080p": {
+          "status": "error",
+          "reason": "ValueError: int8=True: no value ranges are embedded for this rife4.15-lite checkpoint (only for rife4.26); make them with tests/calibrate_rife_int8.py and pass int8Calib"
+        },
+        "2k": {
+          "status": "error",
+          "reason": "ValueError: int8=True: no value ranges are embedded for this rife4.15-lite checkpoint (only for rife4.26); make them with tests/calibrate_rife_int8.py and pass int8Calib"
+        },
+        "4k_s05": {
+          "status": "error",
+          "reason": "ValueError: int8=True: no value ranges are embedded for this rife4.15-lite checkpoint (only for rife4.26); make them with tests/calibrate_rife_int8.py and pass int8Calib"
+        },
+        "4k_s10": {
+          "status": "error",
+          "reason": "ValueError: int8=True: no value ranges are embedded for this rife4.15-lite checkpoint (only for rife4.26); make them with tests/calibrate_rife_int8.py and pass int8Calib"
+        }
+      },
+      "4.18": {
+        "480p": {
+          "status": "error",
+          "reason": "ValueError: int8=True: no value ranges are embedded for this rife4.18 checkpoint (only for rife4.26); make them with tests/calibrate_rife_int8.py and pass int8Calib"
+        },
+        "720p": {
+          "status": "error",
+          "reason": "ValueError: int8=True: no value ranges are embedded for this rife4.18 checkpoint (only for rife4.26); make them with tests/calibrate_rife_int8.py and pass int8Calib"
+        },
+        "1080p": {
+          "status": "error",
+          "reason": "ValueError: int8=True: no value ranges are embedded for this rife4.18 checkpoint (only for rife4.26); make them with tests/calibrate_rife_int8.py and pass int8Calib"
+        },
+        "2k": {
+          "status": "error",
+          "reason": "ValueError: int8=True: no value ranges are embedded for this rife4.18 checkpoint (only for rife4.26); make them with tests/calibrate_rife_int8.py and pass int8Calib"
+        },
+        "4k_s05": {
+          "status": "error",
+          "reason": "ValueError: int8=True: no value ranges are embedded for this rife4.18 checkpoint (only for rife4.26); make them with tests/calibrate_rife_int8.py and pass int8Calib"
+        },
+        "4k_s10": {
+          "status": "error",
+          "reason": "ValueError: int8=True: no value ranges are embedded for this rife4.18 checkpoint (only for rife4.26); make them with tests/calibrate_rife_int8.py and pass int8Calib"
+        }
+      },
+      "4.22_lite": {
+        "480p": {
+          "status": "error",
+          "reason": "ValueError: int8=True: no value ranges are embedded for this rife4.22-lite checkpoint (only for rife4.26); make them with tests/calibrate_rife_int8.py and pass int8Calib"
+        },
+        "720p": {
+          "status": "error",
+          "reason": "ValueError: int8=True: no value ranges are embedded for this rife4.22-lite checkpoint (only for rife4.26); make them with tests/calibrate_rife_int8.py and pass int8Calib"
+        },
+        "1080p": {
+          "status": "error",
+          "reason": "ValueError: int8=True: no value ranges are embedded for this rife4.22-lite checkpoint (only for rife4.26); make them with tests/calibrate_rife_int8.py and pass int8Calib"
+        },
+        "2k": {
+          "status": "error",
+          "reason": "ValueError: int8=True: no value ranges are embedded for this rife4.22-lite checkpoint (only for rife4.26); make them with tests/calibrate_rife_int8.py and pass int8Calib"
+        },
+        "4k_s05": {
+          "status": "error",
+          "reason": "ValueError: int8=True: no value ranges are embedded for this rife4.22-lite checkpoint (only for rife4.26); make them with tests/calibrate_rife_int8.py and pass int8Calib"
+        },
+        "4k_s10": {
+          "status": "error",
+          "reason": "ValueError: int8=True: no value ranges are embedded for this rife4.22-lite checkpoint (only for rife4.26); make them with tests/calibrate_rife_int8.py and pass int8Calib"
+        }
+      },
+      "4.25": {
+        "480p": {
+          "status": "error",
+          "reason": "ValueError: int8=True: no value ranges are embedded for this rife4.25 checkpoint (only for rife4.26); make them with tests/calibrate_rife_int8.py and pass int8Calib"
+        },
+        "720p": {
+          "status": "error",
+          "reason": "ValueError: int8=True: no value ranges are embedded for this rife4.25 checkpoint (only for rife4.26); make them with tests/calibrate_rife_int8.py and pass int8Calib"
+        },
+        "1080p": {
+          "status": "error",
+          "reason": "ValueError: int8=True: no value ranges are embedded for this rife4.25 checkpoint (only for rife4.26); make them with tests/calibrate_rife_int8.py and pass int8Calib"
+        },
+        "2k": {
+          "status": "error",
+          "reason": "ValueError: int8=True: no value ranges are embedded for this rife4.25 checkpoint (only for rife4.26); make them with tests/calibrate_rife_int8.py and pass int8Calib"
+        },
+        "4k_s05": {
+          "status": "error",
+          "reason": "ValueError: int8=True: no value ranges are embedded for this rife4.25 checkpoint (only for rife4.26); make them with tests/calibrate_rife_int8.py and pass int8Calib"
+        },
+        "4k_s10": {
+          "status": "error",
+          "reason": "ValueError: int8=True: no value ranges are embedded for this rife4.25 checkpoint (only for rife4.26); make them with tests/calibrate_rife_int8.py and pass int8Calib"
+        }
+      },
+      "4.25_heavy": {
+        "480p": {
+          "status": "error",
+          "reason": "ValueError: int8=True: no value ranges are embedded for this rife4.25-heavy checkpoint (only for rife4.26); make them with tests/calibrate_rife_int8.py and pass int8Calib"
+        },
+        "720p": {
+          "status": "error",
+          "reason": "ValueError: int8=True: no value ranges are embedded for this rife4.25-heavy checkpoint (only for rife4.26); make them with tests/calibrate_rife_int8.py and pass int8Calib"
+        },
+        "1080p": {
+          "status": "error",
+          "reason": "ValueError: int8=True: no value ranges are embedded for this rife4.25-heavy checkpoint (only for rife4.26); make them with tests/calibrate_rife_int8.py and pass int8Calib"
+        },
+        "2k": {
+          "status": "error",
+          "reason": "ValueError: int8=True: no value ranges are embedded for this rife4.25-heavy checkpoint (only for rife4.26); make them with tests/calibrate_rife_int8.py and pass int8Calib"
+        },
+        "4k_s05": {
+          "status": "error",
+          "reason": "ValueError: int8=True: no value ranges are embedded for this rife4.25-heavy checkpoint (only for rife4.26); make them with tests/calibrate_rife_int8.py and pass int8Calib"
+        },
+        "4k_s10": {
+          "status": "error",
+          "reason": "ValueError: int8=True: no value ranges are embedded for this rife4.25-heavy checkpoint (only for rife4.26); make them with tests/calibrate_rife_int8.py and pass int8Calib"
+        }
+      },
+      "4.26": {
+        "480p": {
+          "status": "ok",
+          "init_s": 0.247,
+          "seq_gpu_ms": 0.651,
+          "synth_gpu_ms": 0.643
+        },
+        "720p": {
+          "status": "ok",
+          "init_s": 0.243,
+          "seq_gpu_ms": 1.466,
+          "synth_gpu_ms": 1.328
+        },
+        "1080p": {
+          "status": "ok",
+          "init_s": 0.243,
+          "seq_gpu_ms": 3.611,
+          "synth_gpu_ms": 3.219
+        },
+        "2k": {
+          "status": "ok",
+          "init_s": 0.251,
+          "seq_gpu_ms": 3.655,
+          "synth_gpu_ms": 3.227
+        },
+        "4k_s05": {
+          "status": "ok",
+          "init_s": 0.254,
+          "seq_gpu_ms": 8.872,
+          "synth_gpu_ms": 7.203
+        },
+        "4k_s10": {
+          "status": "ok",
+          "init_s": 0.241,
+          "seq_gpu_ms": 8.807,
+          "synth_gpu_ms": 7.224
+        }
+      },
+      "4.26_heavy": {
+        "480p": {
+          "status": "error",
+          "reason": "ValueError: int8=True: no value ranges are embedded for this rife4.26-heavy checkpoint (only for rife4.26); make them with tests/calibrate_rife_int8.py and pass int8Calib"
+        },
+        "720p": {
+          "status": "error",
+          "reason": "ValueError: int8=True: no value ranges are embedded for this rife4.26-heavy checkpoint (only for rife4.26); make them with tests/calibrate_rife_int8.py and pass int8Calib"
+        },
+        "1080p": {
+          "status": "error",
+          "reason": "ValueError: int8=True: no value ranges are embedded for this rife4.26-heavy checkpoint (only for rife4.26); make them with tests/calibrate_rife_int8.py and pass int8Calib"
+        },
+        "2k": {
+          "status": "error",
+          "reason": "ValueError: int8=True: no value ranges are embedded for this rife4.26-heavy checkpoint (only for rife4.26); make them with tests/calibrate_rife_int8.py and pass int8Calib"
+        },
+        "4k_s05": {
+          "status": "error",
+          "reason": "ValueError: int8=True: no value ranges are embedded for this rife4.26-heavy checkpoint (only for rife4.26); make them with tests/calibrate_rife_int8.py and pass int8Calib"
+        },
+        "4k_s10": {
+          "status": "error",
+          "reason": "ValueError: int8=True: no value ranges are embedded for this rife4.26-heavy checkpoint (only for rife4.26); make them with tests/calibrate_rife_int8.py and pass int8Calib"
+        }
+      }
+    }
+  }
+}

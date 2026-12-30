@@ -1,0 +1,588 @@
+{
+  "schema": 1,
+  "stage": "snu_film",
+  "backend": "torch_fp16",
+  "hardware": "l4",
+  "material": "snu_film",
+  "hardware_info": {
+    "id": "l4",
+    "name": "l4",
+    "measured": false
+  },
+  "software": {
+    "python": "3.13.18",
+    "platform": "Linux-6.6.159+-x86_64-with-glibc2.39",
+    "tensorrt_version": "11.5.0.63",
+    "torch_version": "2.14.1+cu130",
+    "neo_rife": "0.2.0",
+    "ffmpeg": "ffmpeg version 6.1.1-3ubuntu5 Copyright (c) 2000-2023 the FFmpeg developers"
+  },
+  "dataset": {
+    "name": "SNU-FILM",
+    "source": "xypeng9903/SNU_FILM",
+    "tiers": [
+      "easy",
+      "medium",
+      "hard",
+      "extreme"
+    ],
+    "triplets_per_tier": 310,
+    "total_triplets": 1240,
+    "metric_definition": "RGB PSNR (dB) and 11x11 Gaussian RGB SSIM (valid border), 4-tier macro-average"
+  },
+  "settings": {
+    "scale": 1.0,
+    "warmup": 10,
+    "timing_iters": 100,
+    "timing_resolution": "1280x720"
+  },
+  "updated_at": "2026-12-29T04:38:46.700510+00:00",
+  "generated_at": "2026-12-29T04:38:46.700553+00:00",
+  "results": [
+    {
+      "model": "4.7",
+      "weight_file": "rife47.pth",
+      "backend": "torch_fp16",
+      "hardware": "l4",
+      "material": "snu_film",
+      "timing_resolution": "1280x720",
+      "scale": 1.0,
+      "status": "ok",
+      "reason": null,
+      "params_m": 5.325,
+      "engine_ready_s": 0.23,
+      "quality_pass_s": 89.46,
+      "seq_ms": 11.326,
+      "seq_ms_median": 11.258,
+      "seq_ms_p95": 11.813,
+      "timing_iters": 100,
+      "tiers": {
+        "easy": {
+          "count": 310,
+          "psnr_db": 38.0811,
+          "ssim": 0.976701
+        },
+        "medium": {
+          "count": 310,
+          "psnr_db": 34.7596,
+          "ssim": 0.957992
+        },
+        "hard": {
+          "count": 310,
+          "psnr_db": 29.9336,
+          "ssim": 0.89245
+        },
+        "extreme": {
+          "count": 310,
+          "psnr_db": 25.1602,
+          "ssim": 0.788855
+        }
+      },
+      "psnr_db": 31.9836,
+      "ssim": 0.903999,
+      "easy_psnr_db": 38.0811,
+      "medium_psnr_db": 34.7596,
+      "hard_psnr_db": 29.9336,
+      "extreme_psnr_db": 25.1602,
+      "easy_ssim": 0.976701,
+      "medium_ssim": 0.957992,
+      "hard_ssim": 0.89245,
+      "extreme_ssim": 0.788855,
+      "total_triplets": 1240,
+      "gpu_stats": {
+        "n_samples": 1815,
+        "avg_power_w": 38.16,
+        "max_power_w": 76.18,
+        "baseline_mem_mib": 254.0,
+        "peak_mem_mib": 1008.0,
+        "vram_delta_mib": 754.0,
+        "avg_clk_gr_mhz": 2033.0,
+        "avg_temp_c": 52.5,
+        "max_temp_c": 57.0,
+        "avg_util_pct": 12.5
+      },
+      "peak_mem_mib": 1008.0,
+      "vram_delta_mib": 754.0,
+      "avg_power_w": 38.16,
+      "eval_wall_s": 91.0,
+      "measured_at": "2026-12-29T04:40:17.699754+00:00"
+    },
+    {
+      "model": "4.8.1",
+      "weight_file": "rife48.pth",
+      "backend": "torch_fp16",
+      "hardware": "l4",
+      "material": "snu_film",
+      "timing_resolution": "1280x720",
+      "scale": 1.0,
+      "status": "ok",
+      "reason": null,
+      "params_m": 5.325,
+      "engine_ready_s": 0.08,
+      "quality_pass_s": 89.23,
+      "seq_ms": 11.632,
+      "seq_ms_median": 11.444,
+      "seq_ms_p95": 13.497,
+      "timing_iters": 100,
+      "tiers": {
+        "easy": {
+          "count": 310,
+          "psnr_db": 38.2615,
+          "ssim": 0.97756
+        },
+        "medium": {
+          "count": 310,
+          "psnr_db": 34.9264,
+          "ssim": 0.958824
+        },
+        "hard": {
+          "count": 310,
+          "psnr_db": 30.0585,
+          "ssim": 0.894697
+        },
+        "extreme": {
+          "count": 310,
+          "psnr_db": 25.2384,
+          "ssim": 0.790882
+        }
+      },
+      "psnr_db": 32.1212,
+      "ssim": 0.905491,
+      "easy_psnr_db": 38.2615,
+      "medium_psnr_db": 34.9264,
+      "hard_psnr_db": 30.0585,
+      "extreme_psnr_db": 25.2384,
+      "easy_ssim": 0.97756,
+      "medium_ssim": 0.958824,
+      "hard_ssim": 0.894697,
+      "extreme_ssim": 0.790882,
+      "total_triplets": 1240,
+      "gpu_stats": {
+        "n_samples": 1808,
+        "avg_power_w": 39.06,
+        "max_power_w": 74.86,
+        "baseline_mem_mib": 732.0,
+        "peak_mem_mib": 1020.0,
+        "vram_delta_mib": 288.0,
+        "avg_clk_gr_mhz": 2033.0,
+        "avg_temp_c": 53.8,
+        "max_temp_c": 58.0,
+        "avg_util_pct": 12.6
+      },
+      "peak_mem_mib": 1020.0,
+      "vram_delta_mib": 288.0,
+      "avg_power_w": 39.06,
+      "eval_wall_s": 90.64,
+      "measured_at": "2026-12-29T04:41:48.341821+00:00"
+    },
+    {
+      "model": "4.9",
+      "weight_file": "rife49.pth",
+      "backend": "torch_fp16",
+      "hardware": "l4",
+      "material": "snu_film",
+      "timing_resolution": "1280x720",
+      "scale": 1.0,
+      "status": "ok",
+      "reason": null,
+      "params_m": 5.325,
+      "engine_ready_s": 0.09,
+      "quality_pass_s": 88.93,
+      "seq_ms": 11.462,
+      "seq_ms_median": 11.341,
+      "seq_ms_p95": 13.057,
+      "timing_iters": 100,
+      "tiers": {
+        "easy": {
+          "count": 310,
+          "psnr_db": 38.0814,
+          "ssim": 0.976843
+        },
+        "medium": {
+          "count": 310,
+          "psnr_db": 34.699,
+          "ssim": 0.957257
+        },
+        "hard": {
+          "count": 310,
+          "psnr_db": 29.8864,
+          "ssim": 0.892343
+        },
+        "extreme": {
+          "count": 310,
+          "psnr_db": 25.0925,
+          "ssim": 0.788783
+        }
+      },
+      "psnr_db": 31.9398,
+      "ssim": 0.903806,
+      "easy_psnr_db": 38.0814,
+      "medium_psnr_db": 34.699,
+      "hard_psnr_db": 29.8864,
+      "extreme_psnr_db": 25.0925,
+      "easy_ssim": 0.976843,
+      "medium_ssim": 0.957257,
+      "hard_ssim": 0.892343,
+      "extreme_ssim": 0.788783,
+      "total_triplets": 1240,
+      "gpu_stats": {
+        "n_samples": 1802,
+        "avg_power_w": 38.44,
+        "max_power_w": 73.23,
+        "baseline_mem_mib": 732.0,
+        "peak_mem_mib": 1020.0,
+        "vram_delta_mib": 288.0,
+        "avg_clk_gr_mhz": 2033.0,
+        "avg_temp_c": 54.3,
+        "max_temp_c": 58.0,
+        "avg_util_pct": 12.7
+      },
+      "peak_mem_mib": 1020.0,
+      "vram_delta_mib": 288.0,
+      "avg_power_w": 38.44,
+      "eval_wall_s": 90.33,
+      "measured_at": "2026-12-29T04:43:18.674114+00:00"
+    },
+    {
+      "model": "4.15_lite",
+      "weight_file": "rife415_lite.pth",
+      "backend": "torch_fp16",
+      "hardware": "l4",
+      "material": "snu_film",
+      "timing_resolution": "1280x720",
+      "scale": 1.0,
+      "status": "ok",
+      "reason": null,
+      "params_m": 2.6165,
+      "engine_ready_s": 0.05,
+      "quality_pass_s": 88.14,
+      "seq_ms": 11.299,
+      "seq_ms_median": 11.15,
+      "seq_ms_p95": 13.235,
+      "timing_iters": 100,
+      "tiers": {
+        "easy": {
+          "count": 310,
+          "psnr_db": 38.5097,
+          "ssim": 0.978711
+        },
+        "medium": {
+          "count": 310,
+          "psnr_db": 35.0324,
+          "ssim": 0.959949
+        },
+        "hard": {
+          "count": 310,
+          "psnr_db": 30.0639,
+          "ssim": 0.895388
+        },
+        "extreme": {
+          "count": 310,
+          "psnr_db": 25.189,
+          "ssim": 0.791696
+        }
+      },
+      "psnr_db": 32.1988,
+      "ssim": 0.906436,
+      "easy_psnr_db": 38.5097,
+      "medium_psnr_db": 35.0324,
+      "hard_psnr_db": 30.0639,
+      "extreme_psnr_db": 25.189,
+      "easy_ssim": 0.978711,
+      "medium_ssim": 0.959949,
+      "hard_ssim": 0.895388,
+      "extreme_ssim": 0.791696,
+      "total_triplets": 1240,
+      "gpu_stats": {
+        "n_samples": 1785,
+        "avg_power_w": 37.86,
+        "max_power_w": 74.15,
+        "baseline_mem_mib": 732.0,
+        "peak_mem_mib": 948.0,
+        "vram_delta_mib": 216.0,
+        "avg_clk_gr_mhz": 2034.0,
+        "avg_temp_c": 54.1,
+        "max_temp_c": 58.0,
+        "avg_util_pct": 11.7
+      },
+      "peak_mem_mib": 948.0,
+      "vram_delta_mib": 216.0,
+      "avg_power_w": 37.86,
+      "eval_wall_s": 89.48,
+      "measured_at": "2026-12-29T04:44:48.159428+00:00"
+    },
+    {
+      "model": "4.18",
+      "weight_file": "rife418.pth",
+      "backend": "torch_fp16",
+      "hardware": "l4",
+      "material": "snu_film",
+      "timing_resolution": "1280x720",
+      "scale": 1.0,
+      "status": "ok",
+      "reason": null,
+      "params_m": 5.7123,
+      "engine_ready_s": 0.09,
+      "quality_pass_s": 90.16,
+      "seq_ms": 14.19,
+      "seq_ms_median": 14.192,
+      "seq_ms_p95": 14.524,
+      "timing_iters": 100,
+      "tiers": {
+        "easy": {
+          "count": 310,
+          "psnr_db": 38.4687,
+          "ssim": 0.978426
+        },
+        "medium": {
+          "count": 310,
+          "psnr_db": 35.0607,
+          "ssim": 0.959874
+        },
+        "hard": {
+          "count": 310,
+          "psnr_db": 30.0905,
+          "ssim": 0.89533
+        },
+        "extreme": {
+          "count": 310,
+          "psnr_db": 25.1474,
+          "ssim": 0.789549
+        }
+      },
+      "psnr_db": 32.1918,
+      "ssim": 0.905795,
+      "easy_psnr_db": 38.4687,
+      "medium_psnr_db": 35.0607,
+      "hard_psnr_db": 30.0905,
+      "extreme_psnr_db": 25.1474,
+      "easy_ssim": 0.978426,
+      "medium_ssim": 0.959874,
+      "hard_ssim": 0.89533,
+      "extreme_ssim": 0.789549,
+      "total_triplets": 1240,
+      "gpu_stats": {
+        "n_samples": 1833,
+        "avg_power_w": 40.42,
+        "max_power_w": 73.98,
+        "baseline_mem_mib": 732.0,
+        "peak_mem_mib": 1120.0,
+        "vram_delta_mib": 388.0,
+        "avg_clk_gr_mhz": 2026.0,
+        "avg_temp_c": 54.9,
+        "max_temp_c": 59.0,
+        "avg_util_pct": 16.4
+      },
+      "peak_mem_mib": 1120.0,
+      "vram_delta_mib": 388.0,
+      "avg_power_w": 40.42,
+      "eval_wall_s": 91.89,
+      "measured_at": "2026-12-29T04:46:20.046783+00:00"
+    },
+    {
+      "model": "4.25",
+      "weight_file": "rife425.pth",
+      "backend": "torch_fp16",
+      "hardware": "l4",
+      "material": "snu_film",
+      "timing_resolution": "1280x720",
+      "scale": 1.0,
+      "status": "ok",
+      "reason": null,
+      "params_m": 6.1393,
+      "engine_ready_s": 0.1,
+      "quality_pass_s": 92.72,
+      "seq_ms": 13.535,
+      "seq_ms_median": 13.488,
+      "seq_ms_p95": 13.935,
+      "timing_iters": 100,
+      "tiers": {
+        "easy": {
+          "count": 310,
+          "psnr_db": 38.383,
+          "ssim": 0.977717
+        },
+        "medium": {
+          "count": 310,
+          "psnr_db": 34.9035,
+          "ssim": 0.958233
+        },
+        "hard": {
+          "count": 310,
+          "psnr_db": 29.954,
+          "ssim": 0.89299
+        },
+        "extreme": {
+          "count": 310,
+          "psnr_db": 25.0945,
+          "ssim": 0.787301
+        }
+      },
+      "psnr_db": 32.0838,
+      "ssim": 0.90406,
+      "easy_psnr_db": 38.383,
+      "medium_psnr_db": 34.9035,
+      "hard_psnr_db": 29.954,
+      "extreme_psnr_db": 25.0945,
+      "easy_ssim": 0.977717,
+      "medium_ssim": 0.958233,
+      "hard_ssim": 0.89299,
+      "extreme_ssim": 0.787301,
+      "total_triplets": 1240,
+      "gpu_stats": {
+        "n_samples": 1882,
+        "avg_power_w": 39.71,
+        "max_power_w": 73.09,
+        "baseline_mem_mib": 738.0,
+        "peak_mem_mib": 980.0,
+        "vram_delta_mib": 242.0,
+        "avg_clk_gr_mhz": 2033.0,
+        "avg_temp_c": 55.0,
+        "max_temp_c": 59.0,
+        "avg_util_pct": 14.9
+      },
+      "peak_mem_mib": 980.0,
+      "vram_delta_mib": 242.0,
+      "avg_power_w": 39.71,
+      "eval_wall_s": 94.36,
+      "measured_at": "2026-12-29T04:47:54.409745+00:00"
+    },
+    {
+      "model": "4.26",
+      "weight_file": "rife426.pth",
+      "backend": "torch_fp16",
+      "hardware": "l4",
+      "material": "snu_film",
+      "timing_resolution": "1280x720",
+      "scale": 1.0,
+      "status": "ok",
+      "reason": null,
+      "params_m": 5.6648,
+      "engine_ready_s": 0.09,
+      "quality_pass_s": 93.08,
+      "seq_ms": 13.863,
+      "seq_ms_median": 13.808,
+      "seq_ms_p95": 14.575,
+      "timing_iters": 100,
+      "tiers": {
+        "easy": {
+          "count": 310,
+          "psnr_db": 38.3847,
+          "ssim": 0.977855
+        },
+        "medium": {
+          "count": 310,
+          "psnr_db": 34.9268,
+          "ssim": 0.958634
+        },
+        "hard": {
+          "count": 310,
+          "psnr_db": 29.9953,
+          "ssim": 0.89386
+        },
+        "extreme": {
+          "count": 310,
+          "psnr_db": 25.1258,
+          "ssim": 0.788333
+        }
+      },
+      "psnr_db": 32.1082,
+      "ssim": 0.90467,
+      "easy_psnr_db": 38.3847,
+      "medium_psnr_db": 34.9268,
+      "hard_psnr_db": 29.9953,
+      "extreme_psnr_db": 25.1258,
+      "easy_ssim": 0.977855,
+      "medium_ssim": 0.958634,
+      "hard_ssim": 0.89386,
+      "extreme_ssim": 0.788333,
+      "total_triplets": 1240,
+      "gpu_stats": {
+        "n_samples": 1890,
+        "avg_power_w": 39.04,
+        "max_power_w": 73.29,
+        "baseline_mem_mib": 758.0,
+        "peak_mem_mib": 1060.0,
+        "vram_delta_mib": 302.0,
+        "avg_clk_gr_mhz": 2034.0,
+        "avg_temp_c": 55.1,
+        "max_temp_c": 59.0,
+        "avg_util_pct": 14.9
+      },
+      "peak_mem_mib": 1060.0,
+      "vram_delta_mib": 302.0,
+      "avg_power_w": 39.04,
+      "eval_wall_s": 94.75,
+      "measured_at": "2026-12-29T04:49:29.163497+00:00"
+    },
+    {
+      "model": "4.26_heavy",
+      "weight_file": "rife426_heavy.pth",
+      "backend": "torch_fp16",
+      "hardware": "l4",
+      "material": "snu_film",
+      "timing_resolution": "1280x720",
+      "scale": 1.0,
+      "status": "ok",
+      "reason": null,
+      "params_m": 5.7232,
+      "engine_ready_s": 0.1,
+      "quality_pass_s": 97.93,
+      "seq_ms": 20.417,
+      "seq_ms_median": 20.279,
+      "seq_ms_p95": 21.149,
+      "timing_iters": 100,
+      "tiers": {
+        "easy": {
+          "count": 310,
+          "psnr_db": 38.4234,
+          "ssim": 0.978025
+        },
+        "medium": {
+          "count": 310,
+          "psnr_db": 35.0167,
+          "ssim": 0.959441
+        },
+        "hard": {
+          "count": 310,
+          "psnr_db": 30.1037,
+          "ssim": 0.894885
+        },
+        "extreme": {
+          "count": 310,
+          "psnr_db": 25.1752,
+          "ssim": 0.789057
+        }
+      },
+      "psnr_db": 32.1797,
+      "ssim": 0.905352,
+      "easy_psnr_db": 38.4234,
+      "medium_psnr_db": 35.0167,
+      "hard_psnr_db": 30.1037,
+      "extreme_psnr_db": 25.1752,
+      "easy_ssim": 0.978025,
+      "medium_ssim": 0.959441,
+      "hard_ssim": 0.894885,
+      "extreme_ssim": 0.789057,
+      "total_triplets": 1240,
+      "gpu_stats": {
+        "n_samples": 2001,
+        "avg_power_w": 43.0,
+        "max_power_w": 73.23,
+        "baseline_mem_mib": 722.0,
+        "peak_mem_mib": 1282.0,
+        "vram_delta_mib": 560.0,
+        "avg_clk_gr_mhz": 2022.0,
+        "avg_temp_c": 56.0,
+        "max_temp_c": 60.0,
+        "avg_util_pct": 22.9
+      },
+      "peak_mem_mib": 1282.0,
+      "vram_delta_mib": 560.0,
+      "avg_power_w": 43.0,
+      "eval_wall_s": 100.33,
+      "measured_at": "2026-12-29T04:51:09.497926+00:00"
+    }
+  ],
+  "count": 8
+}

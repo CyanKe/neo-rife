@@ -1,0 +1,399 @@
+{
+  "schema": 1,
+  "stage": "snu_film",
+  "backend": "tas_kernel",
+  "hardware": "5070ti",
+  "material": "snu_film",
+  "hardware_info": {
+    "id": "5070ti",
+    "name": "RTX 5070 Ti",
+    "device": "NVIDIA GeForce RTX 5070 Ti Laptop GPU",
+    "vram_nominal": "12 GB",
+    "measured": true,
+    "note": "本机：RTX 5070 Ti Laptop 12GB (sm_120)",
+    "vram_total_mib": 12227,
+    "driver": "621.40",
+    "host_platform": "Windows-11-10.0.26300-SP0"
+  },
+  "software": {
+    "python": "3.14.6",
+    "platform": "Windows-11-10.0.26300-SP0",
+    "torch_version": "2.15.0+cu132",
+    "neo_rife": "0.2.0",
+    "ffmpeg": "ffmpeg version 9.1-full_build-www.gyan.dev Copyright (c) 2000-2026 the FFmpeg developers"
+  },
+  "dataset": {
+    "name": "SNU-FILM",
+    "source": "xypeng9903/SNU_FILM",
+    "tiers": [
+      "easy",
+      "medium",
+      "hard",
+      "extreme"
+    ],
+    "triplets_per_tier": 310,
+    "total_triplets": 1240,
+    "metric_definition": "RGB PSNR (dB) and 11x11 Gaussian RGB SSIM (valid border), 4-tier macro-average"
+  },
+  "settings": {
+    "scale": 1.0,
+    "warmup": 10,
+    "timing_iters": 100,
+    "timing_resolution": "1280x720"
+  },
+  "updated_at": "2026-12-29T02:13:52.222212+00:00",
+  "generated_at": "2026-12-29T02:13:52.222230+00:00",
+  "results": [
+    {
+      "model": "4.15_lite",
+      "weight_file": "rife415_lite.pth",
+      "backend": "tas_kernel",
+      "hardware": "5070ti",
+      "material": "snu_film",
+      "timing_resolution": "1280x720",
+      "scale": 1.0,
+      "status": "ok",
+      "reason": null,
+      "tas_kernels_version": "0.8.0",
+      "params_m": 2.6165,
+      "variant": "rife4.15-lite",
+      "engine_ready_s": 0.26,
+      "quality_pass_s": 63.33,
+      "seq_ms": 1.488,
+      "seq_ms_median": 1.443,
+      "seq_ms_p95": 1.753,
+      "timing_iters": 100,
+      "tiers": {
+        "easy": {
+          "count": 310,
+          "psnr_db": 39.3792,
+          "ssim": 0.98054
+        },
+        "medium": {
+          "count": 310,
+          "psnr_db": 35.4206,
+          "ssim": 0.961544
+        },
+        "hard": {
+          "count": 310,
+          "psnr_db": 30.1701,
+          "ssim": 0.896521
+        },
+        "extreme": {
+          "count": 310,
+          "psnr_db": 25.2127,
+          "ssim": 0.792385
+        }
+      },
+      "psnr_db": 32.5457,
+      "ssim": 0.907747,
+      "easy_psnr_db": 39.3792,
+      "medium_psnr_db": 35.4206,
+      "hard_psnr_db": 30.1701,
+      "extreme_psnr_db": 25.2127,
+      "easy_ssim": 0.98054,
+      "medium_ssim": 0.961544,
+      "hard_ssim": 0.896521,
+      "extreme_ssim": 0.792385,
+      "total_triplets": 1240,
+      "gpu_stats": {
+        "n_samples": 900,
+        "avg_power_w": 25.19,
+        "max_power_w": 43.52,
+        "baseline_mem_mib": 3790.0,
+        "peak_mem_mib": 4229.0,
+        "vram_delta_mib": 439.0,
+        "avg_clk_gr_mhz": 859.0,
+        "avg_temp_c": 48.7,
+        "max_temp_c": 59.8,
+        "avg_util_pct": 6.8
+      },
+      "peak_mem_mib": 4229.0,
+      "vram_delta_mib": 439.0,
+      "avg_power_w": 25.19,
+      "eval_wall_s": 63.93,
+      "measured_at": "2026-12-29T02:14:56.199206+00:00"
+    },
+    {
+      "model": "4.18",
+      "weight_file": "rife418.pth",
+      "backend": "tas_kernel",
+      "hardware": "5070ti",
+      "material": "snu_film",
+      "timing_resolution": "1280x720",
+      "scale": 1.0,
+      "status": "ok",
+      "reason": null,
+      "tas_kernels_version": "0.8.0",
+      "params_m": 5.7123,
+      "variant": "rife4.18",
+      "engine_ready_s": 0.06,
+      "quality_pass_s": 57.46,
+      "seq_ms": 2.599,
+      "seq_ms_median": 2.496,
+      "seq_ms_p95": 3.097,
+      "timing_iters": 100,
+      "tiers": {
+        "easy": {
+          "count": 310,
+          "psnr_db": 39.2767,
+          "ssim": 0.980104
+        },
+        "medium": {
+          "count": 310,
+          "psnr_db": 35.4305,
+          "ssim": 0.961269
+        },
+        "hard": {
+          "count": 310,
+          "psnr_db": 30.1798,
+          "ssim": 0.896208
+        },
+        "extreme": {
+          "count": 310,
+          "psnr_db": 25.1607,
+          "ssim": 0.789968
+        }
+      },
+      "psnr_db": 32.5119,
+      "ssim": 0.906887,
+      "easy_psnr_db": 39.2767,
+      "medium_psnr_db": 35.4305,
+      "hard_psnr_db": 30.1798,
+      "extreme_psnr_db": 25.1607,
+      "easy_ssim": 0.980104,
+      "medium_ssim": 0.961269,
+      "hard_ssim": 0.896208,
+      "extreme_ssim": 0.789968,
+      "total_triplets": 1240,
+      "gpu_stats": {
+        "n_samples": 873,
+        "avg_power_w": 27.99,
+        "max_power_w": 57.89,
+        "baseline_mem_mib": 4145.0,
+        "peak_mem_mib": 4572.0,
+        "vram_delta_mib": 427.0,
+        "avg_clk_gr_mhz": 817.0,
+        "avg_temp_c": 49.6,
+        "max_temp_c": 62.5,
+        "avg_util_pct": 9.7
+      },
+      "peak_mem_mib": 4572.0,
+      "vram_delta_mib": 427.0,
+      "avg_power_w": 27.99,
+      "eval_wall_s": 58.01,
+      "measured_at": "2026-12-29T02:15:54.228833+00:00"
+    },
+    {
+      "model": "4.25",
+      "weight_file": "rife425.pth",
+      "backend": "tas_kernel",
+      "hardware": "5070ti",
+      "material": "snu_film",
+      "timing_resolution": "1280x720",
+      "scale": 1.0,
+      "status": "ok",
+      "reason": null,
+      "tas_kernels_version": "0.8.0",
+      "params_m": 6.1393,
+      "variant": "rife4.25",
+      "engine_ready_s": 0.04,
+      "quality_pass_s": 55.92,
+      "seq_ms": 1.369,
+      "seq_ms_median": 1.323,
+      "seq_ms_p95": 1.555,
+      "timing_iters": 100,
+      "tiers": {
+        "easy": {
+          "count": 310,
+          "psnr_db": 39.1545,
+          "ssim": 0.979308
+        },
+        "medium": {
+          "count": 310,
+          "psnr_db": 35.2379,
+          "ssim": 0.959611
+        },
+        "hard": {
+          "count": 310,
+          "psnr_db": 30.0475,
+          "ssim": 0.893933
+        },
+        "extreme": {
+          "count": 310,
+          "psnr_db": 25.1148,
+          "ssim": 0.787825
+        }
+      },
+      "psnr_db": 32.3887,
+      "ssim": 0.905169,
+      "easy_psnr_db": 39.1545,
+      "medium_psnr_db": 35.2379,
+      "hard_psnr_db": 30.0475,
+      "extreme_psnr_db": 25.1148,
+      "easy_ssim": 0.979308,
+      "medium_ssim": 0.959611,
+      "hard_ssim": 0.893933,
+      "extreme_ssim": 0.787825,
+      "total_triplets": 1240,
+      "gpu_stats": {
+        "n_samples": 846,
+        "avg_power_w": 25.46,
+        "max_power_w": 58.92,
+        "baseline_mem_mib": 4348.0,
+        "peak_mem_mib": 4727.0,
+        "vram_delta_mib": 379.0,
+        "avg_clk_gr_mhz": 795.0,
+        "avg_temp_c": 49.7,
+        "max_temp_c": 62.5,
+        "avg_util_pct": 7.6
+      },
+      "peak_mem_mib": 4727.0,
+      "vram_delta_mib": 379.0,
+      "avg_power_w": 25.46,
+      "eval_wall_s": 56.31,
+      "measured_at": "2026-12-29T02:16:50.548897+00:00"
+    },
+    {
+      "model": "4.26",
+      "weight_file": "rife426.pth",
+      "backend": "tas_kernel",
+      "hardware": "5070ti",
+      "material": "snu_film",
+      "timing_resolution": "1280x720",
+      "scale": 1.0,
+      "status": "ok",
+      "reason": null,
+      "tas_kernels_version": "0.8.0",
+      "params_m": 5.6648,
+      "variant": "rife4.26",
+      "engine_ready_s": 0.05,
+      "quality_pass_s": 59.67,
+      "seq_ms": 1.378,
+      "seq_ms_median": 1.323,
+      "seq_ms_p95": 1.661,
+      "timing_iters": 100,
+      "tiers": {
+        "easy": {
+          "count": 310,
+          "psnr_db": 39.182,
+          "ssim": 0.979501
+        },
+        "medium": {
+          "count": 310,
+          "psnr_db": 35.2829,
+          "ssim": 0.96011
+        },
+        "hard": {
+          "count": 310,
+          "psnr_db": 30.1023,
+          "ssim": 0.894917
+        },
+        "extreme": {
+          "count": 310,
+          "psnr_db": 25.1431,
+          "ssim": 0.788784
+        }
+      },
+      "psnr_db": 32.4276,
+      "ssim": 0.905828,
+      "easy_psnr_db": 39.182,
+      "medium_psnr_db": 35.2829,
+      "hard_psnr_db": 30.1023,
+      "extreme_psnr_db": 25.1431,
+      "easy_ssim": 0.979501,
+      "medium_ssim": 0.96011,
+      "hard_ssim": 0.894917,
+      "extreme_ssim": 0.788784,
+      "total_triplets": 1240,
+      "gpu_stats": {
+        "n_samples": 895,
+        "avg_power_w": 25.3,
+        "max_power_w": 42.3,
+        "baseline_mem_mib": 4447.0,
+        "peak_mem_mib": 5349.0,
+        "vram_delta_mib": 902.0,
+        "avg_clk_gr_mhz": 828.0,
+        "avg_temp_c": 49.5,
+        "max_temp_c": 57.9,
+        "avg_util_pct": 6.9
+      },
+      "peak_mem_mib": 5349.0,
+      "vram_delta_mib": 902.0,
+      "avg_power_w": 25.3,
+      "eval_wall_s": 60.03,
+      "measured_at": "2026-12-29T02:17:50.590664+00:00"
+    },
+    {
+      "model": "4.26_heavy",
+      "weight_file": "rife426_heavy.pth",
+      "backend": "tas_kernel",
+      "hardware": "5070ti",
+      "material": "snu_film",
+      "timing_resolution": "1280x720",
+      "scale": 1.0,
+      "status": "ok",
+      "reason": null,
+      "tas_kernels_version": "0.8.0",
+      "params_m": 5.7232,
+      "variant": "rife4.26-heavy",
+      "engine_ready_s": 0.05,
+      "quality_pass_s": 55.15,
+      "seq_ms": 1.993,
+      "seq_ms_median": 1.922,
+      "seq_ms_p95": 2.405,
+      "timing_iters": 100,
+      "tiers": {
+        "easy": {
+          "count": 310,
+          "psnr_db": 39.1634,
+          "ssim": 0.979545
+        },
+        "medium": {
+          "count": 310,
+          "psnr_db": 35.3451,
+          "ssim": 0.960748
+        },
+        "hard": {
+          "count": 310,
+          "psnr_db": 30.1971,
+          "ssim": 0.895751
+        },
+        "extreme": {
+          "count": 310,
+          "psnr_db": 25.1911,
+          "ssim": 0.789576
+        }
+      },
+      "psnr_db": 32.4742,
+      "ssim": 0.906405,
+      "easy_psnr_db": 39.1634,
+      "medium_psnr_db": 35.3451,
+      "hard_psnr_db": 30.1971,
+      "extreme_psnr_db": 25.1911,
+      "easy_ssim": 0.979545,
+      "medium_ssim": 0.960748,
+      "hard_ssim": 0.895751,
+      "extreme_ssim": 0.789576,
+      "total_triplets": 1240,
+      "gpu_stats": {
+        "n_samples": 846,
+        "avg_power_w": 27.34,
+        "max_power_w": 44.63,
+        "baseline_mem_mib": 4531.0,
+        "peak_mem_mib": 4790.0,
+        "vram_delta_mib": 259.0,
+        "avg_clk_gr_mhz": 820.0,
+        "avg_temp_c": 49.7,
+        "max_temp_c": 51.5,
+        "avg_util_pct": 9.4
+      },
+      "peak_mem_mib": 4790.0,
+      "vram_delta_mib": 259.0,
+      "avg_power_w": 27.34,
+      "eval_wall_s": 55.6,
+      "measured_at": "2026-12-29T02:18:46.202481+00:00"
+    }
+  ],
+  "count": 5
+}

@@ -1,0 +1,887 @@
+{
+  "schema": 1,
+  "protocol": "community_hardcore_v1",
+  "measured_at": "2026-12-29T18:10:48.788519+00:00",
+  "topology": {
+    "name": "NVIDIA L4",
+    "sm_major": 8,
+    "sm_minor": 9,
+    "sm_arch": 89,
+    "sm_count": 58,
+    "l2_cache_bytes": 50331648,
+    "total_global_mem_mib": 22563,
+    "driver": "580.82.07",
+    "os": "Linux 6.6.159+",
+    "python": "3.14.11"
+  },
+  "software": {
+    "python": "3.14.11",
+    "platform": "Linux-6.6.159+-x86_64-with-glibc2.39",
+    "torch_version": "2.15.0+cu132",
+    "neo_rife": "0.2.0",
+    "ffmpeg": "ffmpeg version 6.1.1-3ubuntu5 Copyright (c) 2000-2023 the FFmpeg developers"
+  },
+  "clock_lock": {
+    "requested": false,
+    "locked": false,
+    "mode": "track_b_default_boost"
+  },
+  "ring_source": "synthetic_high_entropy_ring_16f",
+  "config": {
+    "track": "B",
+    "width": 1920,
+    "height": 1080,
+    "scale": 1.0,
+    "ring_frames": 16,
+    "rounds": 3,
+    "warmup": 50,
+    "iters": 300,
+    "cool_to_temp": 0.0
+  },
+  "weights_sha256": {
+    "4.7": {
+      "file": "rife47.pth",
+      "size_bytes": 21344827,
+      "sha256": "6a8a825ab2750558bdd20dcced386fd82b7222c7ba58c11d3b611d9c44f1be63"
+    },
+    "4.8.1": {
+      "file": "rife48.pth",
+      "size_bytes": 21349595,
+      "sha256": "7456a34db870a27db22bd010d644f6db4247ed7d3ac03faffd20fb078bb00871"
+    },
+    "4.15_lite": {
+      "file": "rife415_lite.pth",
+      "size_bytes": 10516847,
+      "sha256": "54fe3fb51efb880f64ffe2048a88220ad2b0b3d03f7cb800742e90821dcfb24f"
+    },
+    "4.18": {
+      "file": "rife418.pth",
+      "size_bytes": 22912325,
+      "sha256": "955fc8b552417ae4808999f5d671d024438e904c0bebf766ae6fb61806ce021c"
+    },
+    "4.22_lite": {
+      "file": "rife422_lite.pth",
+      "size_bytes": 19511282,
+      "sha256": "43bcc14897c624b82de69796e7b457ac42edc41f25d2876b54aaec6ecca6336d"
+    },
+    "4.25": {
+      "file": "rife425.pth",
+      "size_bytes": 24636301,
+      "sha256": "6615790efd627772917205db291f51cd392528a157ecbb2ecaeec3bff8eb6de2"
+    },
+    "4.25_heavy": {
+      "file": "rife425_heavy.safetensors",
+      "size_bytes": 86669512,
+      "sha256": "aaaac0230d26a38c08294be8c216782f46f0cd8c2134f370df6a88a62dfc0855"
+    },
+    "4.26": {
+      "file": "rife426.pth",
+      "size_bytes": 22707395,
+      "sha256": "f772aa3d9889b29875d9e9fa42105b1ca5fe1f13f1bb61adb2880bf1acee5633"
+    },
+    "4.26_heavy": {
+      "file": "rife426_heavy.pth",
+      "size_bytes": 22942491,
+      "sha256": "b5029769651890b406c4873dca3e4479e10906ea2c7c008493ae1013816954a5"
+    }
+  },
+  "summary_rows": [
+    {
+      "model": "4.7",
+      "backend": "tas_fp16",
+      "status": "unsupported",
+      "reason": "tas_kernels does not support 4.7"
+    },
+    {
+      "model": "4.7",
+      "backend": "tas_int8",
+      "status": "unsupported",
+      "reason": "tas_kernels does not support 4.7"
+    },
+    {
+      "model": "4.8.1",
+      "backend": "tas_fp16",
+      "status": "unsupported",
+      "reason": "tas_kernels does not support 4.8.1"
+    },
+    {
+      "model": "4.8.1",
+      "backend": "tas_int8",
+      "status": "unsupported",
+      "reason": "tas_kernels does not support 4.8.1"
+    },
+    {
+      "model": "4.15_lite",
+      "backend": "tas_fp16",
+      "status": "ok",
+      "rounds_scored": 2,
+      "cold_init_s": 0.9689,
+      "resize_switch_ms": null,
+      "encode_mode": "1x_encode_pair+flow / 0x_encode_dynamic_t_flow",
+      "pad_rule": "TAS internal (1920x1080 fixed at init)",
+      "seq_host": {
+        "n": 600,
+        "median_ms": 4.129,
+        "iqr_ms": 0.159,
+        "p95_ms": 4.468,
+        "mean_ms": 4.199,
+        "min_ms": 4.035
+      },
+      "seq_gpu": {
+        "n": 600,
+        "median_ms": 4.1,
+        "iqr_ms": 0.163,
+        "p95_ms": 4.432,
+        "mean_ms": 4.171,
+        "min_ms": 4.014
+      },
+      "synth_host": {
+        "n": 600,
+        "median_ms": 3.748,
+        "iqr_ms": 0.19,
+        "p95_ms": 3.962,
+        "mean_ms": 3.797,
+        "min_ms": 3.659
+      },
+      "synth_gpu": {
+        "n": 600,
+        "median_ms": 3.721,
+        "iqr_ms": 0.194,
+        "p95_ms": 3.936,
+        "mean_ms": 3.772,
+        "min_ms": 3.631
+      },
+      "energy_mj_per_frame": 288.74,
+      "telemetry": {
+        "avg_clk_gr_mhz": 1033.1,
+        "clk_gr_max_dev_mhz": 127.5,
+        "avg_clk_mem_mhz": 6251.0,
+        "avg_power_w": 69.93,
+        "max_temp_c": 78.0,
+        "peak_mem_mib": 1276.0,
+        "isothermal_valid": false,
+        "per_round": [
+          {
+            "telemetry_backend": "pynvml",
+            "n_samples": 4,
+            "avg_clk_gr_mhz": 1035.0,
+            "median_clk_gr_mhz": 1057.5,
+            "clk_gr_max_dev_mhz": 127.5,
+            "avg_clk_mem_mhz": 6251.0,
+            "mclk_stable": true,
+            "avg_power_w": 71.37,
+            "max_power_w": 71.84,
+            "avg_temp_c": 78.0,
+            "max_temp_c": 78.0,
+            "peak_mem_mib": 1276.0,
+            "throttle_sw_power_cap": true,
+            "throttle_hw_thermal": false,
+            "throttle_sw_thermal": false,
+            "throttle_hw_slowdown": false,
+            "isothermal_valid": false
+          },
+          {
+            "telemetry_backend": "pynvml",
+            "n_samples": 4,
+            "avg_clk_gr_mhz": 1031.2,
+            "median_clk_gr_mhz": 1042.5,
+            "clk_gr_max_dev_mhz": 82.5,
+            "avg_clk_mem_mhz": 6251.0,
+            "mclk_stable": true,
+            "avg_power_w": 68.49,
+            "max_power_w": 73.21,
+            "avg_temp_c": 76.0,
+            "max_temp_c": 76.0,
+            "peak_mem_mib": 1276.0,
+            "throttle_sw_power_cap": true,
+            "throttle_hw_thermal": false,
+            "throttle_sw_thermal": false,
+            "throttle_hw_slowdown": false,
+            "isothermal_valid": false
+          }
+        ]
+      }
+    },
+    {
+      "model": "4.15_lite",
+      "backend": "tas_int8",
+      "status": "error",
+      "reason": "ValueError: int8=True: no value ranges are embedded for this rife4.15-lite checkpoint (only for rife4.26); make them with tests/calibrate_rife_int8.py and pass int8Calib"
+    },
+    {
+      "model": "4.18",
+      "backend": "tas_fp16",
+      "status": "ok",
+      "rounds_scored": 2,
+      "cold_init_s": 0.0896,
+      "resize_switch_ms": null,
+      "encode_mode": "1x_encode_pair+flow / 0x_encode_dynamic_t_flow",
+      "pad_rule": "TAS internal (1920x1080 fixed at init)",
+      "seq_host": {
+        "n": 600,
+        "median_ms": 7.153,
+        "iqr_ms": 0.551,
+        "p95_ms": 7.729,
+        "mean_ms": 7.259,
+        "min_ms": 6.859
+      },
+      "seq_gpu": {
+        "n": 600,
+        "median_ms": 7.122,
+        "iqr_ms": 0.552,
+        "p95_ms": 7.702,
+        "mean_ms": 7.23,
+        "min_ms": 6.831
+      },
+      "synth_host": {
+        "n": 600,
+        "median_ms": 5.911,
+        "iqr_ms": 0.175,
+        "p95_ms": 6.089,
+        "mean_ms": 5.922,
+        "min_ms": 5.704
+      },
+      "synth_gpu": {
+        "n": 600,
+        "median_ms": 5.886,
+        "iqr_ms": 0.173,
+        "p95_ms": 6.062,
+        "mean_ms": 5.898,
+        "min_ms": 5.681
+      },
+      "energy_mj_per_frame": 504.93,
+      "telemetry": {
+        "avg_clk_gr_mhz": 1027.5,
+        "clk_gr_max_dev_mhz": 150.0,
+        "avg_clk_mem_mhz": 6251.0,
+        "avg_power_w": 70.59,
+        "max_temp_c": 78.0,
+        "peak_mem_mib": 1294.0,
+        "isothermal_valid": false,
+        "per_round": [
+          {
+            "telemetry_backend": "pynvml",
+            "n_samples": 7,
+            "avg_clk_gr_mhz": 1005.0,
+            "median_clk_gr_mhz": 990.0,
+            "clk_gr_max_dev_mhz": 105.0,
+            "avg_clk_mem_mhz": 6251.0,
+            "mclk_stable": true,
+            "avg_power_w": 70.97,
+            "max_power_w": 73.72,
+            "avg_temp_c": 77.6,
+            "max_temp_c": 78.0,
+            "peak_mem_mib": 1294.0,
+            "throttle_sw_power_cap": true,
+            "throttle_hw_thermal": false,
+            "throttle_sw_thermal": false,
+            "throttle_hw_slowdown": false,
+            "isothermal_valid": false
+          },
+          {
+            "telemetry_backend": "pynvml",
+            "n_samples": 7,
+            "avg_clk_gr_mhz": 1050.0,
+            "median_clk_gr_mhz": 1080.0,
+            "clk_gr_max_dev_mhz": 150.0,
+            "avg_clk_mem_mhz": 6251.0,
+            "mclk_stable": true,
+            "avg_power_w": 70.21,
+            "max_power_w": 72.26,
+            "avg_temp_c": 75.7,
+            "max_temp_c": 76.0,
+            "peak_mem_mib": 1294.0,
+            "throttle_sw_power_cap": true,
+            "throttle_hw_thermal": false,
+            "throttle_sw_thermal": false,
+            "throttle_hw_slowdown": false,
+            "isothermal_valid": false
+          }
+        ]
+      }
+    },
+    {
+      "model": "4.18",
+      "backend": "tas_int8",
+      "status": "error",
+      "reason": "ValueError: int8=True: no value ranges are embedded for this rife4.18 checkpoint (only for rife4.26); make them with tests/calibrate_rife_int8.py and pass int8Calib"
+    },
+    {
+      "model": "4.22_lite",
+      "backend": "tas_fp16",
+      "status": "ok",
+      "rounds_scored": 2,
+      "cold_init_s": 0.0749,
+      "resize_switch_ms": null,
+      "encode_mode": "1x_encode_pair+flow / 0x_encode_dynamic_t_flow",
+      "pad_rule": "TAS internal (1920x1080 fixed at init)",
+      "seq_host": {
+        "n": 600,
+        "median_ms": 3.857,
+        "iqr_ms": 0.108,
+        "p95_ms": 4.032,
+        "mean_ms": 3.888,
+        "min_ms": 3.773
+      },
+      "seq_gpu": {
+        "n": 600,
+        "median_ms": 3.828,
+        "iqr_ms": 0.105,
+        "p95_ms": 4.003,
+        "mean_ms": 3.862,
+        "min_ms": 3.743
+      },
+      "synth_host": {
+        "n": 600,
+        "median_ms": 3.47,
+        "iqr_ms": 0.07,
+        "p95_ms": 3.573,
+        "mean_ms": 3.479,
+        "min_ms": 3.399
+      },
+      "synth_gpu": {
+        "n": 600,
+        "median_ms": 3.447,
+        "iqr_ms": 0.073,
+        "p95_ms": 3.549,
+        "mean_ms": 3.454,
+        "min_ms": 3.375
+      },
+      "energy_mj_per_frame": 260.89,
+      "telemetry": {
+        "avg_clk_gr_mhz": 1135.0,
+        "clk_gr_max_dev_mhz": 75.0,
+        "avg_clk_mem_mhz": 6251.0,
+        "avg_power_w": 67.64,
+        "max_temp_c": 78.0,
+        "peak_mem_mib": 1272.0,
+        "isothermal_valid": false,
+        "per_round": [
+          {
+            "telemetry_backend": "pynvml",
+            "n_samples": 3,
+            "avg_clk_gr_mhz": 1135.0,
+            "median_clk_gr_mhz": 1155.0,
+            "clk_gr_max_dev_mhz": 60.0,
+            "avg_clk_mem_mhz": 6251.0,
+            "mclk_stable": true,
+            "avg_power_w": 66.16,
+            "max_power_w": 66.62,
+            "avg_temp_c": 78.0,
+            "max_temp_c": 78.0,
+            "peak_mem_mib": 1272.0,
+            "throttle_sw_power_cap": true,
+            "throttle_hw_thermal": false,
+            "throttle_sw_thermal": false,
+            "throttle_hw_slowdown": false,
+            "isothermal_valid": false
+          },
+          {
+            "telemetry_backend": "pynvml",
+            "n_samples": 3,
+            "avg_clk_gr_mhz": 1135.0,
+            "median_clk_gr_mhz": 1155.0,
+            "clk_gr_max_dev_mhz": 75.0,
+            "avg_clk_mem_mhz": 6251.0,
+            "mclk_stable": true,
+            "avg_power_w": 69.12,
+            "max_power_w": 69.39,
+            "avg_temp_c": 76.0,
+            "max_temp_c": 76.0,
+            "peak_mem_mib": 1272.0,
+            "throttle_sw_power_cap": true,
+            "throttle_hw_thermal": false,
+            "throttle_sw_thermal": false,
+            "throttle_hw_slowdown": false,
+            "isothermal_valid": false
+          }
+        ]
+      }
+    },
+    {
+      "model": "4.22_lite",
+      "backend": "tas_int8",
+      "status": "error",
+      "reason": "ValueError: int8=True: no value ranges are embedded for this rife4.22-lite checkpoint (only for rife4.26); make them with tests/calibrate_rife_int8.py and pass int8Calib"
+    },
+    {
+      "model": "4.25",
+      "backend": "tas_fp16",
+      "status": "ok",
+      "rounds_scored": 2,
+      "cold_init_s": 0.0936,
+      "resize_switch_ms": null,
+      "encode_mode": "1x_encode_pair+flow / 0x_encode_dynamic_t_flow",
+      "pad_rule": "TAS internal (1920x1080 fixed at init)",
+      "seq_host": {
+        "n": 600,
+        "median_ms": 3.602,
+        "iqr_ms": 0.12,
+        "p95_ms": 3.784,
+        "mean_ms": 3.641,
+        "min_ms": 3.554
+      },
+      "seq_gpu": {
+        "n": 600,
+        "median_ms": 3.575,
+        "iqr_ms": 0.111,
+        "p95_ms": 3.759,
+        "mean_ms": 3.616,
+        "min_ms": 3.53
+      },
+      "synth_host": {
+        "n": 600,
+        "median_ms": 3.233,
+        "iqr_ms": 0.066,
+        "p95_ms": 3.367,
+        "mean_ms": 3.252,
+        "min_ms": 3.162
+      },
+      "synth_gpu": {
+        "n": 600,
+        "median_ms": 3.21,
+        "iqr_ms": 0.068,
+        "p95_ms": 3.342,
+        "mean_ms": 3.227,
+        "min_ms": 3.134
+      },
+      "energy_mj_per_frame": 239.12,
+      "telemetry": {
+        "avg_clk_gr_mhz": 1130.0,
+        "clk_gr_max_dev_mhz": 90.0,
+        "avg_clk_mem_mhz": 6251.0,
+        "avg_power_w": 66.38,
+        "max_temp_c": 77.0,
+        "peak_mem_mib": 1270.0,
+        "isothermal_valid": false,
+        "per_round": [
+          {
+            "telemetry_backend": "pynvml",
+            "n_samples": 3,
+            "avg_clk_gr_mhz": 1125.0,
+            "median_clk_gr_mhz": 1155.0,
+            "clk_gr_max_dev_mhz": 90.0,
+            "avg_clk_mem_mhz": 6251.0,
+            "mclk_stable": true,
+            "avg_power_w": 66.31,
+            "max_power_w": 66.52,
+            "avg_temp_c": 77.0,
+            "max_temp_c": 77.0,
+            "peak_mem_mib": 1270.0,
+            "throttle_sw_power_cap": true,
+            "throttle_hw_thermal": false,
+            "throttle_sw_thermal": false,
+            "throttle_hw_slowdown": false,
+            "isothermal_valid": false
+          },
+          {
+            "telemetry_backend": "pynvml",
+            "n_samples": 3,
+            "avg_clk_gr_mhz": 1135.0,
+            "median_clk_gr_mhz": 1155.0,
+            "clk_gr_max_dev_mhz": 75.0,
+            "avg_clk_mem_mhz": 6251.0,
+            "mclk_stable": true,
+            "avg_power_w": 66.46,
+            "max_power_w": 66.79,
+            "avg_temp_c": 76.0,
+            "max_temp_c": 76.0,
+            "peak_mem_mib": 1270.0,
+            "throttle_sw_power_cap": true,
+            "throttle_hw_thermal": false,
+            "throttle_sw_thermal": false,
+            "throttle_hw_slowdown": false,
+            "isothermal_valid": false
+          }
+        ]
+      }
+    },
+    {
+      "model": "4.25",
+      "backend": "tas_int8",
+      "status": "error",
+      "reason": "ValueError: int8=True: no value ranges are embedded for this rife4.25 checkpoint (only for rife4.26); make them with tests/calibrate_rife_int8.py and pass int8Calib"
+    },
+    {
+      "model": "4.25_heavy",
+      "backend": "tas_fp16",
+      "status": "ok",
+      "rounds_scored": 2,
+      "cold_init_s": 0.2821,
+      "resize_switch_ms": null,
+      "encode_mode": "1x_encode_pair+flow / 0x_encode_dynamic_t_flow",
+      "pad_rule": "TAS internal (1920x1080 fixed at init)",
+      "seq_host": {
+        "n": 600,
+        "median_ms": 7.895,
+        "iqr_ms": 0.22,
+        "p95_ms": 8.34,
+        "mean_ms": 7.937,
+        "min_ms": 7.666
+      },
+      "seq_gpu": {
+        "n": 600,
+        "median_ms": 7.865,
+        "iqr_ms": 0.213,
+        "p95_ms": 8.301,
+        "mean_ms": 7.907,
+        "min_ms": 7.637
+      },
+      "synth_host": {
+        "n": 600,
+        "median_ms": 7.566,
+        "iqr_ms": 0.154,
+        "p95_ms": 7.743,
+        "mean_ms": 7.568,
+        "min_ms": 7.338
+      },
+      "synth_gpu": {
+        "n": 600,
+        "median_ms": 7.533,
+        "iqr_ms": 0.134,
+        "p95_ms": 7.709,
+        "mean_ms": 7.537,
+        "min_ms": 7.301
+      },
+      "energy_mj_per_frame": 553.28,
+      "telemetry": {
+        "avg_clk_gr_mhz": 1109.0,
+        "clk_gr_max_dev_mhz": 75.0,
+        "avg_clk_mem_mhz": 6251.0,
+        "avg_power_w": 70.08,
+        "max_temp_c": 77.0,
+        "peak_mem_mib": 1332.0,
+        "isothermal_valid": false,
+        "per_round": [
+          {
+            "telemetry_backend": "pynvml",
+            "n_samples": 8,
+            "avg_clk_gr_mhz": 1108.1,
+            "median_clk_gr_mhz": 1110.0,
+            "clk_gr_max_dev_mhz": 75.0,
+            "avg_clk_mem_mhz": 6251.0,
+            "mclk_stable": true,
+            "avg_power_w": 69.79,
+            "max_power_w": 74.37,
+            "avg_temp_c": 77.0,
+            "max_temp_c": 77.0,
+            "peak_mem_mib": 1332.0,
+            "throttle_sw_power_cap": true,
+            "throttle_hw_thermal": false,
+            "throttle_sw_thermal": false,
+            "throttle_hw_slowdown": false,
+            "isothermal_valid": false
+          },
+          {
+            "telemetry_backend": "pynvml",
+            "n_samples": 8,
+            "avg_clk_gr_mhz": 1110.0,
+            "median_clk_gr_mhz": 1117.5,
+            "clk_gr_max_dev_mhz": 67.5,
+            "avg_clk_mem_mhz": 6251.0,
+            "mclk_stable": true,
+            "avg_power_w": 70.37,
+            "max_power_w": 74.23,
+            "avg_temp_c": 76.0,
+            "max_temp_c": 76.0,
+            "peak_mem_mib": 1332.0,
+            "throttle_sw_power_cap": true,
+            "throttle_hw_thermal": false,
+            "throttle_sw_thermal": false,
+            "throttle_hw_slowdown": false,
+            "isothermal_valid": false
+          }
+        ]
+      }
+    },
+    {
+      "model": "4.25_heavy",
+      "backend": "tas_int8",
+      "status": "error",
+      "reason": "ValueError: int8=True: no value ranges are embedded for this rife4.25-heavy checkpoint (only for rife4.26); make them with tests/calibrate_rife_int8.py and pass int8Calib"
+    },
+    {
+      "model": "4.26",
+      "backend": "tas_fp16",
+      "status": "ok",
+      "rounds_scored": 2,
+      "cold_init_s": 0.0864,
+      "resize_switch_ms": null,
+      "encode_mode": "1x_encode_pair+flow / 0x_encode_dynamic_t_flow",
+      "pad_rule": "TAS internal (1920x1080 fixed at init)",
+      "seq_host": {
+        "n": 600,
+        "median_ms": 3.626,
+        "iqr_ms": 0.102,
+        "p95_ms": 3.794,
+        "mean_ms": 3.659,
+        "min_ms": 3.497
+      },
+      "seq_gpu": {
+        "n": 600,
+        "median_ms": 3.591,
+        "iqr_ms": 0.101,
+        "p95_ms": 3.758,
+        "mean_ms": 3.62,
+        "min_ms": 3.471
+      },
+      "synth_host": {
+        "n": 600,
+        "median_ms": 3.243,
+        "iqr_ms": 0.088,
+        "p95_ms": 3.379,
+        "mean_ms": 3.261,
+        "min_ms": 3.162
+      },
+      "synth_gpu": {
+        "n": 600,
+        "median_ms": 3.219,
+        "iqr_ms": 0.088,
+        "p95_ms": 3.357,
+        "mean_ms": 3.236,
+        "min_ms": 3.141
+      },
+      "energy_mj_per_frame": 233.64,
+      "telemetry": {
+        "avg_clk_gr_mhz": 1132.5,
+        "clk_gr_max_dev_mhz": 90.0,
+        "avg_clk_mem_mhz": 6251.0,
+        "avg_power_w": 64.44,
+        "max_temp_c": 77.0,
+        "peak_mem_mib": 1270.0,
+        "isothermal_valid": false,
+        "per_round": [
+          {
+            "telemetry_backend": "pynvml",
+            "n_samples": 3,
+            "avg_clk_gr_mhz": 1135.0,
+            "median_clk_gr_mhz": 1155.0,
+            "clk_gr_max_dev_mhz": 75.0,
+            "avg_clk_mem_mhz": 6251.0,
+            "mclk_stable": true,
+            "avg_power_w": 63.23,
+            "max_power_w": 67.03,
+            "avg_temp_c": 77.0,
+            "max_temp_c": 77.0,
+            "peak_mem_mib": 1270.0,
+            "throttle_sw_power_cap": true,
+            "throttle_hw_thermal": false,
+            "throttle_sw_thermal": false,
+            "throttle_hw_slowdown": false,
+            "isothermal_valid": false
+          },
+          {
+            "telemetry_backend": "pynvml",
+            "n_samples": 3,
+            "avg_clk_gr_mhz": 1130.0,
+            "median_clk_gr_mhz": 1155.0,
+            "clk_gr_max_dev_mhz": 90.0,
+            "avg_clk_mem_mhz": 6251.0,
+            "mclk_stable": true,
+            "avg_power_w": 65.64,
+            "max_power_w": 68.39,
+            "avg_temp_c": 76.0,
+            "max_temp_c": 76.0,
+            "peak_mem_mib": 1270.0,
+            "throttle_sw_power_cap": true,
+            "throttle_hw_thermal": false,
+            "throttle_sw_thermal": false,
+            "throttle_hw_slowdown": false,
+            "isothermal_valid": false
+          }
+        ]
+      }
+    },
+    {
+      "model": "4.26",
+      "backend": "tas_int8",
+      "status": "ok",
+      "rounds_scored": 2,
+      "cold_init_s": 0.2622,
+      "resize_switch_ms": null,
+      "encode_mode": "1x_encode_pair+flow / 0x_encode_dynamic_t_flow",
+      "pad_rule": "TAS internal (1920x1080 fixed at init)",
+      "seq_host": {
+        "n": 600,
+        "median_ms": 3.612,
+        "iqr_ms": 0.105,
+        "p95_ms": 3.776,
+        "mean_ms": 3.641,
+        "min_ms": 3.528
+      },
+      "seq_gpu": {
+        "n": 600,
+        "median_ms": 3.589,
+        "iqr_ms": 0.099,
+        "p95_ms": 3.752,
+        "mean_ms": 3.616,
+        "min_ms": 3.506
+      },
+      "synth_host": {
+        "n": 600,
+        "median_ms": 3.245,
+        "iqr_ms": 0.095,
+        "p95_ms": 3.372,
+        "mean_ms": 3.262,
+        "min_ms": 3.16
+      },
+      "synth_gpu": {
+        "n": 600,
+        "median_ms": 3.223,
+        "iqr_ms": 0.092,
+        "p95_ms": 3.345,
+        "mean_ms": 3.238,
+        "min_ms": 3.14
+      },
+      "energy_mj_per_frame": 236.98,
+      "telemetry": {
+        "avg_clk_gr_mhz": 1120.0,
+        "clk_gr_max_dev_mhz": 105.0,
+        "avg_clk_mem_mhz": 6251.0,
+        "avg_power_w": 65.61,
+        "max_temp_c": 76.0,
+        "peak_mem_mib": 1282.0,
+        "isothermal_valid": false,
+        "per_round": [
+          {
+            "telemetry_backend": "pynvml",
+            "n_samples": 3,
+            "avg_clk_gr_mhz": 1120.0,
+            "median_clk_gr_mhz": 1155.0,
+            "clk_gr_max_dev_mhz": 105.0,
+            "avg_clk_mem_mhz": 6251.0,
+            "mclk_stable": true,
+            "avg_power_w": 65.69,
+            "max_power_w": 66.63,
+            "avg_temp_c": 76.0,
+            "max_temp_c": 76.0,
+            "peak_mem_mib": 1282.0,
+            "throttle_sw_power_cap": true,
+            "throttle_hw_thermal": false,
+            "throttle_sw_thermal": false,
+            "throttle_hw_slowdown": false,
+            "isothermal_valid": false
+          },
+          {
+            "telemetry_backend": "pynvml",
+            "n_samples": 3,
+            "avg_clk_gr_mhz": 1120.0,
+            "median_clk_gr_mhz": 1140.0,
+            "clk_gr_max_dev_mhz": 75.0,
+            "avg_clk_mem_mhz": 6251.0,
+            "mclk_stable": true,
+            "avg_power_w": 65.53,
+            "max_power_w": 68.24,
+            "avg_temp_c": 76.0,
+            "max_temp_c": 76.0,
+            "peak_mem_mib": 1282.0,
+            "throttle_sw_power_cap": true,
+            "throttle_hw_thermal": false,
+            "throttle_sw_thermal": false,
+            "throttle_hw_slowdown": false,
+            "isothermal_valid": false
+          }
+        ]
+      }
+    },
+    {
+      "model": "4.26_heavy",
+      "backend": "tas_fp16",
+      "status": "ok",
+      "rounds_scored": 2,
+      "cold_init_s": 0.0896,
+      "resize_switch_ms": null,
+      "encode_mode": "1x_encode_pair+flow / 0x_encode_dynamic_t_flow",
+      "pad_rule": "TAS internal (1920x1080 fixed at init)",
+      "seq_host": {
+        "n": 600,
+        "median_ms": 5.855,
+        "iqr_ms": 0.217,
+        "p95_ms": 6.218,
+        "mean_ms": 5.921,
+        "min_ms": 5.713
+      },
+      "seq_gpu": {
+        "n": 600,
+        "median_ms": 5.826,
+        "iqr_ms": 0.216,
+        "p95_ms": 6.188,
+        "mean_ms": 5.892,
+        "min_ms": 5.692
+      },
+      "synth_host": {
+        "n": 600,
+        "median_ms": 5.221,
+        "iqr_ms": 0.083,
+        "p95_ms": 5.339,
+        "mean_ms": 5.231,
+        "min_ms": 5.094
+      },
+      "synth_gpu": {
+        "n": 600,
+        "median_ms": 5.193,
+        "iqr_ms": 0.087,
+        "p95_ms": 5.31,
+        "mean_ms": 5.205,
+        "min_ms": 5.073
+      },
+      "energy_mj_per_frame": 416.79,
+      "telemetry": {
+        "avg_clk_gr_mhz": 1076.2,
+        "clk_gr_max_dev_mhz": 157.5,
+        "avg_clk_mem_mhz": 6251.0,
+        "avg_power_w": 71.19,
+        "max_temp_c": 76.0,
+        "peak_mem_mib": 1374.0,
+        "isothermal_valid": false,
+        "per_round": [
+          {
+            "telemetry_backend": "pynvml",
+            "n_samples": 6,
+            "avg_clk_gr_mhz": 1082.5,
+            "median_clk_gr_mhz": 1110.0,
+            "clk_gr_max_dev_mhz": 150.0,
+            "avg_clk_mem_mhz": 6251.0,
+            "mclk_stable": true,
+            "avg_power_w": 71.47,
+            "max_power_w": 72.35,
+            "avg_temp_c": 75.7,
+            "max_temp_c": 76.0,
+            "peak_mem_mib": 1374.0,
+            "throttle_sw_power_cap": true,
+            "throttle_hw_thermal": false,
+            "throttle_sw_thermal": false,
+            "throttle_hw_slowdown": false,
+            "isothermal_valid": false
+          },
+          {
+            "telemetry_backend": "pynvml",
+            "n_samples": 6,
+            "avg_clk_gr_mhz": 1070.0,
+            "median_clk_gr_mhz": 1102.5,
+            "clk_gr_max_dev_mhz": 157.5,
+            "avg_clk_mem_mhz": 6251.0,
+            "mclk_stable": true,
+            "avg_power_w": 70.9,
+            "max_power_w": 72.05,
+            "avg_temp_c": 75.0,
+            "max_temp_c": 75.0,
+            "peak_mem_mib": 1374.0,
+            "throttle_sw_power_cap": true,
+            "throttle_hw_thermal": false,
+            "throttle_sw_thermal": false,
+            "throttle_hw_slowdown": false,
+            "isothermal_valid": false
+          }
+        ]
+      }
+    },
+    {
+      "model": "4.26_heavy",
+      "backend": "tas_int8",
+      "status": "error",
+      "reason": "ValueError: int8=True: no value ranges are embedded for this rife4.26-heavy checkpoint (only for rife4.26); make them with tests/calibrate_rife_int8.py and pass int8Calib"
+    }
+  ],
+  "e2e_pipeline": null
+}
