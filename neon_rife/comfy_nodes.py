@@ -81,7 +81,7 @@ def _resolve_weight_path(weights_path: str) -> str:
         searched = ", ".join(str(d) for d in _weight_search_dirs()[:4])
         raise FileNotFoundError(
             f"NeonRifeVFI: no RIFE weight found automatically. Place any Practical-RIFE 4.x checkpoint "
-            f"(.pth / .pkl / .safetensors, from https://github.com/hzwer/ECCV2022-RIFE) into one of: {searched}"
+            f"(.pth / .pkl / .safetensors, from https://github.com/hzwer/Practical-RIFE) into one of: {searched}"
         )
 
     p = Path(raw).expanduser()
@@ -124,7 +124,7 @@ def _resolve_weight_path(weights_path: str) -> str:
     raise FileNotFoundError(
         f"NeonRifeVFI: weights_path does not exist: {weights_path!r}. "
         f"Searched plugin root and RIFE model dirs ({searched}). "
-        f"Download Practical-RIFE 4.x checkpoints from https://github.com/hzwer/ECCV2022-RIFE."
+        f"Download Practical-RIFE 4.x checkpoints from https://github.com/hzwer/Practical-RIFE."
     )
 
 
