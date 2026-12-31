@@ -1124,7 +1124,7 @@ with NeonRife("weights/rife426.pth", scale="auto") as rife:
     var hint = '';
     if (state.mode === 'perf') {
       if (hw === 'rtx2060m' || hw === 't4') {
-        hint = lang === 'zh' ? '注：TAS 与 libaji 均不支持 Turing sm_75；2060M 6 GB 显存跳过原生 4K s=1.0' : 'Note: TAS & libaji do not support Turing sm_75; 2060M (6 GB) skips native 4K s=1.0';
+        hint = lang === 'zh' ? '注：tas-kernels 与 libaji 内置免编译 CUDA 核不支持 Turing sm_75（libaji 在 20 系需回退 TRT）；2060M 6 GB 显存跳过原生 4K s=1.0' : 'Note: tas-kernels & libaji built-in zero-TRT CUDA kernels do not support Turing sm_75 (libaji falls back to TRT); 2060M (6 GB) skips native 4K s=1.0';
       } else if (state.perfRes === 'xiph_4k_s05') {
         hint = lang === 'zh' ? '注：4K s=0.5 下 TAS 仍在 4K 全分辨率做特征编码，NeonRIFE 先降采样到 1080p 编码再终局 4K 混合（同图全 4K 对标请看 4K s=1.0）；libaji 仅支持 s=1.0' : 'Note: At 4K s=0.5, TAS runs encode() at full 4K while NeonRIFE encodes at 1080p and warps at 4K (see 4K s=1.0 for identical full-4K graph); libaji is s=1.0 only';
       } else if (hw === 'a100' && isEnergyMetric(state.perfMetric)) {

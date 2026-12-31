@@ -43,7 +43,7 @@
 ## Why NeonRIFE v0.5.1
 
 - **Lightweight & Zero Engine Build Wait**: `pip install neon-rife[cuda]` installs only `cuda-python` + `numpy` (no PyTorch, TensorRT, ONNX, or CuPy needed on RTX 20–50 / T4 / L4 / A100 / H100). Warm-context model loading takes **`<0.2 s`** (`~0.9 s` fresh-process CUDA init, vs `58–113 s` TensorRT builds), switching resolutions takes `8–20 ms`, and `RifeSpec` auto-detects all 15 official `.pth / .pkl / .safetensors` RIFE 4.x weights.
-- **Turing (`sm_75`) Tensor Core Support**: Unsupported by both closed-source `TAS` and `libaji v0.35.1`. On **RTX 2060 Laptop (110W)**, NeonRIFE v0.5.1 runs **1.84×–2.76×** faster than TensorRT 10.16 and **6.3×–14.6×** faster than PyTorch FP16—reaching up to **`75.6%`** of measured cuBLAS 8192² FP16 GEMM peak on `4.25_heavy` (`52.6%` on `4.26`, `48.1%` on `4.26_heavy`)—with automatic fallback guard for non-Tensor-Core GTX 16 GPUs.
+- **Turing (`sm_75`) Native Zero-TRT Tensor Core Support**: Unlike closed-source `tas-kernels` (Ampere+ only) and `libaji v0.35.1`'s built-in zero-TRT CUDA kernels (which fall back to TensorRT/TRT-RTX engine builds on `sm_75`, with no open-source license in the repo), NeonRIFE runs precompiled native Tensor Core kernels directly on Turing under MIT. On **RTX 2060 Laptop (110W)**, NeonRIFE v0.5.1 runs **1.84×–2.76×** faster than TensorRT 10.16 and **6.3×–14.6×** faster than PyTorch FP16—reaching up to **`75.6%`** of measured cuBLAS 8192² `FP32-acc` GEMM peak on `4.25_heavy` (`40.1%` of native `FP16-acc` silicon peak; `52.6%` / `48.1%` cuBLAS peak on `4.26` / `4.26_heavy`)—with automatic fallback guard for non-Tensor-Core GTX 16 GPUs.
 - **Zero-Compile Micro-Autotuner (`tactics_v5.json`)**: Benchmarks precompiled kernel variants per `(GPU, shape)` in `35–140 ms` (`0.0 ms` cache hit) to adapt across laptop GPUs, 72W L4, and 108-SM A100 without runtime compilation.
 - **Strict FP32 Spatial Guardrails & Transparent Controls**: Even in default `acc_mode="fp16"`, all warp coordinates, bilinear weights, flow accumulation, Split-K reductions, and final blending stay strictly FP32. Half-resolution coarse-layer mipmap warp (`mip2`) can be disabled anytime via `NEON_RIFE_COARSE_MIP=0`.
 
@@ -89,7 +89,7 @@
 | **NVIDIA A100** · 1080p *(1410 MHz, v0.5.0)* | **1.59** / **1.99 ms** | 1.35 / 1.96 ms | 1.35 ms | 3.41 / 4.22 ms | **2.14× libaji** · `4.26_heavy` `synth` beats TAS (`1.69` vs `1.78`) |
 | **NVIDIA A100** · 4K `s=0.5` *(1410 MHz)* | **1.85** / **2.24 ms** | 2.78 / 4.03 ms | 2.77 ms | — *(s=1.0 only)* | **541 / 446 FPS · 1.50× / 1.80× TAS 3.3** |
 | **RTX 2060 Laptop** · 1080p *(`sm_75`, 110W)* | **6.28** *(680)* / **7.63** *(820)* | *unsupported* | *unsupported* | **TRT:** 12.07 / 21.02 ms | **1.92× / 2.76× TRT · 11.4× / 14.6× Torch** *(52.6% / 48.1% peak; `4.25_heavy` 75.6%)* |
-| **RTX 2060 Laptop** · 4K `s=0.5` *(`sm_75`)* | **7.59** / **8.96 ms** | *unsupported* | *unsupported* | *libaji unsupported* | **132 / 112 FPS** inside 6 GB VRAM |
+| **RTX 2060 Laptop** · 4K `s=0.5` *(`sm_75`)* | **7.59** / **8.96 ms** | *unsupported* | *unsupported* | *— (s=1.0 / TRT on sm_75)* | **132 / 112 FPS** inside 6 GB VRAM |
 | **Tesla T4** · 1080p *(`sm_75`, 70W)* | **8.42** *(572)* / **10.31** *(702)* | *unsupported* | *unsupported* | **TRT:** 14.65 / 24.26 ms | **1.74× / 2.35× TRT · 8.1× / 10.1× Torch** |
 | **Apple M3 Air** · 1080p `s=0.5` *(`4.26`)* | **11.14 ms** | — | — | **MPS:** 83.8 ms | **89.8 interp FPS (`1000/11.14`) · 7.52× PyTorch MPS** *(73 KB Metal)* |
 
