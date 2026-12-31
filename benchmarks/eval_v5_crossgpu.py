@@ -68,6 +68,15 @@ def _gpu_wakeup(rife: Any, rt: Any, dev_in: list[Any], dev_out: Any, min_sec: fl
     rt.cudaDeviceSynchronize()
 
 
+def _import_rife_cls():
+    try:
+        from neon_rife import NeonRife
+        return NeonRife
+    except ImportError:
+        from neo_rife import NeoRife
+        return NeoRife
+
+
 def _bench_1080p_mode(
     weight_path: Path,
     ring_frames: list[np.ndarray],
@@ -79,20 +88,26 @@ def _bench_1080p_mode(
     coarse_mip: str = "1",
 ) -> tuple[dict[str, Any], np.ndarray]:
     from cuda.bindings import runtime as rt  # type: ignore
-    from neo_rife import NeoRife
+    RifeCls = _import_rife_cls()
 
-    prev_mip = os.environ.get("NEO_RIFE_COARSE_MIP")
+    prev_mip = os.environ.get("NEON_RIFE_COARSE_MIP")
+    prev_legacy_mip = os.environ.get("NEO_RIFE_COARSE_MIP")
+    os.environ["NEON_RIFE_COARSE_MIP"] = coarse_mip
     os.environ["NEO_RIFE_COARSE_MIP"] = coarse_mip
     h, w, _ = ring_frames[0].shape
     try:
         t0_init = time.perf_counter()
-        rife = NeoRife(weight_path, backend="cuda_fused", scale=1.0, acc_mode=acc_mode, autotune=autotune)
+        rife = RifeCls(weight_path, backend="cuda_fused", scale=1.0, acc_mode=acc_mode, autotune=autotune)
         cold_init_s = time.perf_counter() - t0_init
     finally:
         if prev_mip is None:
+            os.environ.pop("NEON_RIFE_COARSE_MIP", None)
+        else:
+            os.environ["NEON_RIFE_COARSE_MIP"] = prev_mip
+        if prev_legacy_mip is None:
             os.environ.pop("NEO_RIFE_COARSE_MIP", None)
         else:
-            os.environ["NEO_RIFE_COARSE_MIP"] = prev_mip
+            os.environ["NEO_RIFE_COARSE_MIP"] = prev_legacy_mip
 
     be = rife._backend
     dev_in = [_CudaRgbBuf(rt, f) for f in ring_frames]
@@ -185,11 +200,11 @@ def _bench_multires(
     pools: dict[str, list[np.ndarray]],
 ) -> dict[str, Any]:
     from cuda.bindings import runtime as rt  # type: ignore
-    from neo_rife import NeoRife
+    RifeCls = _import_rife_cls()
 
     out: dict[str, Any] = {}
     for rname, w, h, sc in RESOLUTIONS:
-        rife = NeoRife(weight_path, backend="cuda_fused", scale=sc, acc_mode="fp16", autotune=autotune)
+        rife = RifeCls(weight_path, backend="cuda_fused", scale=sc, acc_mode="fp16", autotune=autotune)
         be = rife._backend
         pool = pools[rname]
         dev_in = [_CudaRgbBuf(rt, f) for f in pool]
@@ -257,18 +272,24 @@ def _categorize_kernel(kname: str) -> str:
 
 def _profile_prims_v5(weight_path: Path, autotune: str, acc_mode: str, coarse_mip: str = "1") -> dict[str, Any]:
     """Run per-primitive profiler with v5 autotune on 1080p (wraps both _tcmod and _mod)."""
-    from neo_rife import NeoRife
+    RifeCls = _import_rife_cls()
 
-    prev_mip = os.environ.get("NEO_RIFE_COARSE_MIP")
+    prev_mip = os.environ.get("NEON_RIFE_COARSE_MIP")
+    prev_legacy_mip = os.environ.get("NEO_RIFE_COARSE_MIP")
+    os.environ["NEON_RIFE_COARSE_MIP"] = coarse_mip
     os.environ["NEO_RIFE_COARSE_MIP"] = coarse_mip
     pool = _make_synth_pool(1920, 1080, n=4)
     try:
-        rife = NeoRife(weight_path, backend="cuda_fused", scale=1.0, use_cuda_graph=False, acc_mode=acc_mode, autotune=autotune)
+        rife = RifeCls(weight_path, backend="cuda_fused", scale=1.0, use_cuda_graph=False, acc_mode=acc_mode, autotune=autotune)
     finally:
         if prev_mip is None:
+            os.environ.pop("NEON_RIFE_COARSE_MIP", None)
+        else:
+            os.environ["NEON_RIFE_COARSE_MIP"] = prev_mip
+        if prev_legacy_mip is None:
             os.environ.pop("NEO_RIFE_COARSE_MIP", None)
         else:
-            os.environ["NEO_RIFE_COARSE_MIP"] = prev_mip
+            os.environ["NEO_RIFE_COARSE_MIP"] = prev_legacy_mip
 
     try:
         _ = rife.interpolate_pair(pool[0], pool[1], 0.5)

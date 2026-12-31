@@ -55,8 +55,30 @@ from bench_community import (  # noqa: E402
     _stats,
     sha256_file,
 )
-from eval_fused_ab import _make_synth_pool  # noqa: E402
+from eval_fused_ab import _make_synth_pool, measure_roofline  # noqa: E402
 from eval_pareto import WEIGHT_FILE, _round, software_info  # noqa: E402
+
+# Exact 1080p (1088x1920 padded) sequential 2x (1x encode + 1x synth) GFLOPs audited from state_dict MACs
+MODEL_GFLOPS_1080P: dict[str, float] = {
+    "4.15_lite": 103.4,
+    "4.18": 207.1,
+    "4.22_lite": 99.6,
+    "4.25": 86.5,
+    "4.25_heavy": 287.5,
+    "4.26": 86.5,
+    "4.26_heavy": 96.1,
+}
+
+# Dense (non-sparse) FP16-accumulate Tensor Core FLOPs per SM per clock cycle
+TC_FP16_ACC_FLOPS_PER_SM_CYCLE: dict[int, int] = {
+    75: 1024,   # Turing (RTX 20 / T4)
+    80: 2048,   # Ampere GA100 (A100)
+    86: 1024,   # Ampere GA10x (RTX 30 / A10)
+    89: 1024,   # Ada AD10x (RTX 40 / L4 / L40S)
+    90: 4096,   # Hopper GH100 (H100 / H200)
+    100: 8192,  # Blackwell datacenter (B200)
+    120: 1024,  # Blackwell GB20x (RTX 50 / RTX PRO 6000)
+}
 
 TAS_VARIANTS: dict[str, str] = {
     "4.15_lite": "rife4.15-lite",
@@ -589,6 +611,121 @@ def _aggregate_rounds(rounds_list: list[dict[str, Any]], drop_first: bool = True
     return out
 
 
+def _measure_cublas_fp16_acc_8192() -> dict[str, Any]:
+    """Best-effort true CUBLAS_COMPUTE_16F 8192^2 GEMM peak via cublasGemmEx (avoids PyTorch FP32-acc half-rate on consumer GPUs)."""
+    try:
+        import torch
+
+        if not torch.cuda.is_available():
+            return {}
+        base = Path(torch.__file__).parent
+        pat = "cublas64*.dll" if os.name == "nt" else "libcublas.so*"
+        dll_path = next(base.rglob(pat), None)
+        if dll_path is None:
+            return {}
+        cb = C.WinDLL(str(dll_path)) if os.name == "nt" else C.CDLL(str(dll_path))
+        handle = C.c_void_p()
+        if cb.cublasCreate_v2(C.byref(handle)) != 0:
+            return {}
+        try:
+            n = 8192
+            a = torch.randn((n, n), device="cuda", dtype=torch.float16) * 0.01
+            b = torch.randn((n, n), device="cuda", dtype=torch.float16) * 0.01
+            c = torch.empty((n, n), device="cuda", dtype=torch.float16)
+            al = torch.tensor([1.0], dtype=torch.float16)
+            bt = torch.tensor([0.0], dtype=torch.float16)
+            # CUDA_R_16F=2, CUBLAS_COMPUTE_16F=64, CUBLAS_GEMM_DEFAULT_TENSOR_OP=99
+            def _run() -> int:
+                return int(cb.cublasGemmEx(
+                    handle, 0, 0, n, n, n,
+                    C.c_void_p(al.data_ptr()),
+                    C.c_void_p(a.data_ptr()), 2, n,
+                    C.c_void_p(b.data_ptr()), 2, n,
+                    C.c_void_p(bt.data_ptr()),
+                    C.c_void_p(c.data_ptr()), 2, n,
+                    64, 99,
+                ))
+
+            for _ in range(5):
+                if _run() != 0:
+                    return {}
+            torch.cuda.synchronize()
+            ev0 = torch.cuda.Event(enable_timing=True)
+            ev1 = torch.cuda.Event(enable_timing=True)
+            ts: list[float] = []
+            for _ in range(15):
+                ev0.record()
+                _run()
+                ev1.record()
+                ev1.synchronize()
+                ts.append(float(ev0.elapsed_time(ev1)))
+            med = statistics.median(ts)
+            tflops = (2.0 * (n ** 3)) / (med * 1e-3) / 1e12
+            del a, b, c
+            torch.cuda.empty_cache()
+            return {
+                "gemm_fp16_acc_8192_ms": _round(med, 4),
+                "gemm_fp16_acc_8192_tflops": _round(tflops, 2),
+            }
+        finally:
+            cb.cublasDestroy_v2(handle)
+    except Exception:
+        return {}
+
+
+def _measure_roofline_extended() -> dict[str, Any]:
+    out = measure_roofline()
+    extra = _measure_cublas_fp16_acc_8192()
+    if extra:
+        out.update(extra)
+    return out
+
+
+def _compute_roofline_summary(
+    results: dict[str, Any],
+    topo: dict[str, Any],
+    roofline: dict[str, Any],
+) -> dict[str, Any]:
+    sm_count = int(topo.get("sm_count") or 0)
+    sm_arch = int(topo.get("sm_arch") or 0)
+    flops_per_sm = TC_FP16_ACC_FLOPS_PER_SM_CYCLE.get(sm_arch)
+    gemm_f16_acc = roofline.get("gemm_fp16_acc_8192_tflops")
+    gemm_default = roofline.get("gemm_fp16_8192_tflops") or roofline.get("gemm_fp16_4096_tflops")
+
+    per_model: dict[str, Any] = {}
+    r1080 = results.get("1080p", {})
+    for m, mdata in r1080.items():
+        if not isinstance(mdata, dict) or m not in MODEL_GFLOPS_1080P:
+            continue
+        nf16 = mdata.get("neon_f16", {})
+        if not isinstance(nf16, dict) or nf16.get("status") != "ok":
+            continue
+        ms = float(nf16["seq_gpu"]["median_ms"])
+        gf = MODEL_GFLOPS_1080P[m]
+        eff_tf = gf / ms
+        clk_mhz = (nf16.get("telemetry_summary") or {}).get("avg_clk_gr_mhz")
+        actual_clk_peak_tf = None
+        pct_actual_clk = None
+        if sm_count > 0 and flops_per_sm and clk_mhz and float(clk_mhz) > 0:
+            actual_clk_peak_tf = sm_count * flops_per_sm * (float(clk_mhz) / 1000.0) / 1000.0
+            pct_actual_clk = (eff_tf / actual_clk_peak_tf) * 100.0
+        per_model[m] = {
+            "gflops_1080p": gf,
+            "neon_f16_ms": _round(ms, 3),
+            "effective_tflops": _round(eff_tf, 2),
+            "avg_clk_gr_mhz": _round(float(clk_mhz), 1) if clk_mhz else None,
+            "actual_clock_fp16_acc_peak_tflops": _round(actual_clk_peak_tf, 2) if actual_clk_peak_tf else None,
+            "pct_actual_clock_fp16_acc": _round(pct_actual_clk, 1) if pct_actual_clk is not None else None,
+            "pct_measured_gemm_fp16_acc": _round((eff_tf / float(gemm_f16_acc)) * 100.0, 1) if gemm_f16_acc else None,
+            "pct_measured_gemm_default": _round((eff_tf / float(gemm_default)) * 100.0, 1) if gemm_default else None,
+        }
+    return {
+        "hardware_measured": roofline,
+        "tc_fp16_acc_flops_per_sm_cycle": flops_per_sm,
+        "models_1080p": per_model,
+    }
+
+
 def _format_markdown(report: dict[str, Any]) -> str:
     hw = report["hardware"]
     topo = report["topology"]
@@ -621,6 +758,50 @@ def _format_markdown(report: dict[str, Any]) -> str:
             )
             lines.append(f"| `{m}` | **{_ms('neon_f16')}** | {_ms('neon_f32')} | {_ms('tas_fp16')} | {_ms('tas_int8')} | {_ms('libaji_cuda')} | {sp_tas} | {sp_aji} | {min_s} |")
         lines.append("")
+
+    rf_sum = report.get("roofline_summary") or {}
+    rf_models = rf_sum.get("models_1080p") or {}
+    if rf_models:
+        hw_m = rf_sum.get("hardware_measured") or {}
+        meta_parts = []
+        if hw_m.get("d2d_bw_gbps"):
+            meta_parts.append(f"256 MiB D2D: `{hw_m['d2d_bw_gbps']} GB/s`")
+        if hw_m.get("gemm_fp16_acc_8192_tflops"):
+            meta_parts.append(f"8192² cuBLAS FP16-acc GEMM: `{hw_m['gemm_fp16_acc_8192_tflops']} TFLOP/s`")
+        if hw_m.get("gemm_fp16_8192_tflops"):
+            meta_parts.append(f"8192² default GEMM: `{hw_m['gemm_fp16_8192_tflops']} TFLOP/s`")
+        lines.append("## Hardware Roofline Summary (1080p)")
+        lines.append("")
+        if meta_parts:
+            lines.append("- " + " | ".join(meta_parts))
+            lines.append("")
+        lines.append("| Model | 1080p GFLOPs | NeonRIFE `f16` (ms) | Effective TFLOP/s | Actual-Clock FP16-acc Peak (TF) | % of Actual-Clock Peak | % of Measured GEMM |")
+        lines.append("|---|---:|---:|---:|---:|---:|---:|")
+        for m, rm in rf_models.items():
+            peak_s = f"{rm['actual_clock_fp16_acc_peak_tflops']:.1f} (@ {rm['avg_clk_gr_mhz']:.0f} MHz)" if rm.get("actual_clock_fp16_acc_peak_tflops") else "—"
+            pct_clk = f"**{rm['pct_actual_clock_fp16_acc']:.1f}%**" if rm.get("pct_actual_clock_fp16_acc") is not None else "—"
+            pct_gemm = (
+                f"{rm['pct_measured_gemm_fp16_acc']:.1f}% (f16-acc)"
+                if rm.get("pct_measured_gemm_fp16_acc") is not None
+                else (f"{rm['pct_measured_gemm_default']:.1f}% (default)" if rm.get("pct_measured_gemm_default") is not None else "—")
+            )
+            lines.append(
+                f"| `{m}` | {rm['gflops_1080p']:.1f} | {rm['neon_f16_ms']:.3f} | **{rm['effective_tflops']:.2f}** | {peak_s} | {pct_clk} | {pct_gemm} |"
+            )
+        lines.append("")
+
+    prims = report.get("primitive_breakdown_1080p") or {}
+    if prims:
+        lines.append("## Per-Primitive Breakdown (1080p, `neon_f16`)")
+        lines.append("")
+        for m, pd in prims.items():
+            by_cat = pd.get("by_category") or {}
+            if not by_cat:
+                continue
+            parts = [f"`{k}` {v['ms']:.3f} ms ({v['pct']:.1f}%)" for k, v in by_cat.items()]
+            lines.append(f"- **`{m}`** (total kernel sum `{pd.get('total_kernel_ms')} ms`): " + " · ".join(parts))
+        lines.append("")
+
     return "\n".join(lines) + "\n"
 
 
@@ -642,6 +823,8 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--libaji-src", default="")
     ap.add_argument("--libaji-models-dir", default="")
     ap.add_argument("--cuda-runtime", default="")
+    ap.add_argument("--skip-roofline", action="store_true", help="Skip GPU D2D bandwidth + cuBLAS GEMM roofline probe")
+    ap.add_argument("--profile-primitives", action="store_true", help="Also run 1080p per-primitive CUDA Event hotspot breakdown after interleaved rounds")
     ap.add_argument("--out", required=True)
     args = ap.parse_args(argv)
 
@@ -683,6 +866,12 @@ def main(argv: list[str] | None = None) -> int:
 
     print(f"[final_interleaved HEAD={git_head}] hw={args.hardware} topo={topo.get('name')} nvml={args.telemetry_ms}ms min_win={args.min_sample_s}s", flush=True)
     print(f"  backends={avail}", flush=True)
+
+    roofline: dict[str, Any] = {}
+    if not args.skip_roofline:
+        print("[roofline] Measuring D2D bandwidth & cuBLAS GEMM peak ...", flush=True)
+        roofline = _measure_roofline_extended()
+        print(f"  roofline={roofline}", flush=True)
 
     sampler = TelemetrySampler(interval_s=max(0.05, args.telemetry_ms / 1000.0))
     results: dict[str, dict[str, Any]] = {}
@@ -748,6 +937,30 @@ def main(argv: list[str] | None = None) -> int:
     finally:
         sampler.close()
 
+    roofline_summary = _compute_roofline_summary(results, topo, roofline)
+    if roofline_summary.get("models_1080p"):
+        print("\n=== Hardware Roofline Summary (1080p) ===", flush=True)
+        for m, rm in roofline_summary["models_1080p"].items():
+            pct_s = f"{rm['pct_actual_clock_fp16_acc']:.1f}% actual-clk FP16-acc" if rm.get("pct_actual_clock_fp16_acc") is not None else "n/a"
+            print(f"  {m:10s}: {rm['neon_f16_ms']:.3f} ms -> {rm['effective_tflops']:.2f} TF ({pct_s})", flush=True)
+
+    primitive_breakdown_1080p: dict[str, Any] = {}
+    if args.profile_primitives:
+        from eval_v5_crossgpu import _profile_prims_v5  # noqa: E402
+
+        print("\n=== Per-Primitive Breakdown (1080p, neon_f16) ===", flush=True)
+        for m in models:
+            wp = wdir / WEIGHT_FILE[m]
+            if not wp.is_file():
+                continue
+            try:
+                pd = _profile_prims_v5(wp, "auto", "fp16", coarse_mip="1")
+                primitive_breakdown_1080p[m] = pd
+                top3 = ", ".join(f"{k}={v['pct']:.1f}%" for k, v in list((pd.get("by_category") or {}).items())[:4])
+                print(f"  {m:10s}: sum={pd.get('total_kernel_ms')} ms ({top3})", flush=True)
+            except Exception as exc:
+                primitive_breakdown_1080p[m] = {"status": "error", "reason": f"{type(exc).__name__}: {exc}"}
+
     report = {
         "schema": 1,
         "protocol": "v051_final_interleaved_ab",
@@ -756,6 +969,9 @@ def main(argv: list[str] | None = None) -> int:
         "measured_at": _iso_now(),
         "topology": topo,
         "software": software_info(),
+        "roofline": roofline,
+        "roofline_summary": roofline_summary,
+        "primitive_breakdown_1080p": primitive_breakdown_1080p or None,
         "config": {
             "models": models,
             "resolutions": res_list,
