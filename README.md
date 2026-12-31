@@ -187,6 +187,7 @@ neon-rife -i input.mp4 -o output_60fps.mp4 -m rife426.pth -x 2 --scale auto
 
 </details>
 
-## License
+## Community Links & License
 
-MIT License — see [LICENSE](LICENSE). Includes upstream Practical-RIFE MIT attribution.
+- [LINUX DO](https://linux.do/) — 真诚、友善、团结、专业的新理想型技术社区
+- MIT License — see [LICENSE](LICENSE). Includes upstream Practical-RIFE MIT attribution.

@@ -187,6 +187,7 @@ neon-rife -i input.mp4 -o output_60fps.mp4 -m rife426.pth -x 2 --scale auto
 
 </details>
 
-## 开源协议
+## 友情链接 & 开源协议
 
-MIT License — 详见 [LICENSE](LICENSE)，包含上游 Practical-RIFE MIT 署名声明。
+- [LINUX DO](https://linux.do/) — 真诚、友善、团结、专业的新理想型技术社区
+- MIT License — 详见 [LICENSE](LICENSE)，包含上游 Practical-RIFE MIT 署名声明。
