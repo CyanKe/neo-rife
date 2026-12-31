@@ -1,9 +1,9 @@
 """vs-mlrt (VapourSynth + TensorRT FP16) backend evaluator on the same clip.
 
-Run with the TensorRIFE venv (VapourSynth 73 + vs-mlrt 15.16 + TensorRT 10.16):
+Run with a VapourSynth + vs-mlrt + TensorRT Python environment:
 
-    D:\\VSCODE\\TensorRIFE\\.venv\\Scripts\\python.exe benchmarks\\eval_vsmlrt.py ^
-        --models 4.25,4.26,4.26_26_heavy --out benchmarks\\results\\stage2_5070ti_vsmlrt.json
+    python benchmarks/eval_vsmlrt.py \
+        --models 4.25,4.26,4.26_heavy --out benchmarks/results/stage2_5070ti_vsmlrt.json
 
 Pipeline (the same one the earlier head2head .vpy used):
     ffms2.Source(even_30fps.mkv) -> resize RGBS (matrix 709) -> AddBorders to 64-multiple
@@ -35,17 +35,19 @@ from pathlib import Path
 
 import numpy as np
 
-VS_BASE = r"D:\VSCODE\TensorRT\runtime\vapoursynth"
-if VS_BASE not in os.environ.get("PATH", ""):
-    os.environ["PATH"] = (
-        os.path.join(VS_BASE, "vs-plugins", "vsmlrt-cuda") + ";"
-        + r"D:\VSCODE\TensorRT\runtime\cuda13\bin;" + VS_BASE + ";" + os.environ.get("PATH", "")
-    )
+VS_BASE = os.environ.get("VS_BASE", "")
+if VS_BASE and VS_BASE not in os.environ.get("PATH", ""):
+    cuda_bin = os.environ.get("CUDA_BIN", "")
+    extra = [os.path.join(VS_BASE, "vs-plugins", "vsmlrt-cuda"), VS_BASE]
+    if cuda_bin:
+        extra.insert(1, cuda_bin)
+    os.environ["PATH"] = os.pathsep.join(extra + [os.environ.get("PATH", "")])
 
 import vapoursynth as vs  # noqa: E402
 core = vs.core
-core.std.LoadPlugin(path=os.path.join(VS_BASE, "vs-plugins", "vstrt.dll"))
-core.std.LoadPlugin(path=os.path.join(VS_BASE, "vs-plugins", "ffms2.dll"))
+if VS_BASE:
+    core.std.LoadPlugin(path=os.path.join(VS_BASE, "vs-plugins", "vstrt.dll"))
+    core.std.LoadPlugin(path=os.path.join(VS_BASE, "vs-plugins", "ffms2.dll"))
 if os.path.join(VS_BASE, "vs-scripts") not in sys.path:
     sys.path.insert(0, os.path.join(VS_BASE, "vs-scripts"))
 import vsmlrt  # noqa: E402
@@ -122,9 +124,8 @@ def _plain_trtexec_build(cmd: list[str]) -> None:
 
     On this machine trtexec computes the engine but then always fails at the
     save step with ``Cannot write to FileStreamWriter`` (tried several dirs).
-    The TensorRT Python API (the one TensorRIFE/TensorRT already use) writes the
-    same FP16 static engine fine, so use it as the fallback and write to the
-    exact ``--saveEngine`` path that vsmlrt asked for.
+    The TensorRT Python API writes the same FP16 static engine cleanly, so use it as
+    the fallback and write to the exact ``--saveEngine`` path that vsmlrt asked for.
     """
     save = [a for a in cmd if a.startswith("--saveEngine=")][0].split("=", 1)[1]
     onnx = [a for a in cmd if a.startswith("--onnx=")][0].split("=", 1)[1]
@@ -133,13 +134,10 @@ def _plain_trtexec_build(cmd: list[str]) -> None:
     if Path(save).is_file() and Path(save).stat().st_size > 1024 * 1024:
         return
     print("    Python TensorRT API build ->", Path(save).name, flush=True)
-    tr_root = r"D:\VSCODE\TensorRIFE"
-    if tr_root not in sys.path:
-        sys.path.insert(0, tr_root)
-    from engine import interp  # TensorRIFE's TensorRT bindings
-
-    interp._ensure_gpu_libs()
-    trt = interp.trt
+    try:
+        import tensorrt_bindings as trt
+    except ImportError:
+        import tensorrt as trt
     logger = trt.Logger(trt.Logger.WARNING)
     builder = trt.Builder(logger)
     network = builder.create_network(1 << int(trt.NetworkDefinitionCreationFlag.EXPLICIT_BATCH))

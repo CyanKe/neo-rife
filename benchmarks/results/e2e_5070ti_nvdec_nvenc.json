@@ -1,0 +1,292 @@
+{
+  "weights": "rife426.pth",
+  "gpu": "NVIDIA GeForce RTX 5070 Ti Laptop GPU",
+  "results": {
+    "1080p_s10_hevc_P4_hq": {
+      "config": {
+        "name": "1080p_s10_hevc_P4_hq",
+        "video": "快速大位移段1.MOV",
+        "width": 1920,
+        "height": 1080,
+        "scale": 1.0,
+        "n_pairs": 400,
+        "warmup": 30,
+        "codec": "hevc",
+        "preset": "P4",
+        "tuning": "high_quality"
+      },
+      "codec_only": {
+        "pairs": 400,
+        "out_frames": 800,
+        "elapsed_s": 1.5962836999970023,
+        "ms_per_pair": 3.990709249992505,
+        "in_fps": 250.58202373472284,
+        "out_fps": 501.1640474694457,
+        "bitstream_mb": 17.361948013305664
+      },
+      "e2e_pipelined": {
+        "pairs": 400,
+        "out_frames": 800,
+        "elapsed_s": 2.2249819000135176,
+        "ms_per_pair": 5.562454750033794,
+        "in_fps": 179.7767433512919,
+        "out_fps": 359.5534867025838,
+        "bitstream_mb": 17.34567165374756,
+        "encode_hits": 434,
+        "encode_runs": 438,
+        "sanity": {
+          "out_min": 0.0,
+          "out_max": 1.0,
+          "out_mean": 0.4829,
+          "mad_mid_vs_f0": 0.00913,
+          "mad_mid_vs_f1": 0.00854,
+          "mad_f1_vs_f0": 0.0175
+        }
+      },
+      "e2e_breakdown": {
+        "pairs": 120,
+        "out_frames": 240,
+        "elapsed_s": 0.6690334999875631,
+        "ms_per_pair": 5.575279166563027,
+        "in_fps": 179.36321574664157,
+        "out_fps": 358.72643149328314,
+        "bitstream_mb": 6.18463134765625,
+        "encode_hits": 588,
+        "encode_runs": 596,
+        "sanity": {},
+        "stages_ms_per_pair": {
+          "nvdec_ms": 0.0196,
+          "yuv2rgb_ms": 0.12,
+          "neon_rife_ms": 2.8934,
+          "rgb2yuv_ms": 0.0856,
+          "nvenc_mid_ms": 0.4581,
+          "nvenc_orig_ms": 1.952
+        },
+        "stages_pct": {
+          "nvdec_ms": 0.4,
+          "yuv2rgb_ms": 2.2,
+          "neon_rife_ms": 52.3,
+          "rgb2yuv_ms": 1.5,
+          "nvenc_mid_ms": 8.3,
+          "nvenc_orig_ms": 35.3
+        },
+        "stages_sum_ms": 5.5287
+      }
+    },
+    "1080p_s10_hevc_P1_ll": {
+      "config": {
+        "name": "1080p_s10_hevc_P1_ll",
+        "video": "快速大位移段1.MOV",
+        "width": 1920,
+        "height": 1080,
+        "scale": 1.0,
+        "n_pairs": 400,
+        "warmup": 30,
+        "codec": "hevc",
+        "preset": "P1",
+        "tuning": "low_latency"
+      },
+      "codec_only": {
+        "pairs": 400,
+        "out_frames": 800,
+        "elapsed_s": 0.741792799992254,
+        "ms_per_pair": 1.854481999980635,
+        "in_fps": 539.234136546185,
+        "out_fps": 1078.46827309237,
+        "bitstream_mb": 17.254297256469727
+      },
+      "e2e_pipelined": {
+        "pairs": 400,
+        "out_frames": 800,
+        "elapsed_s": 1.8684586999879684,
+        "ms_per_pair": 4.671146749969921,
+        "in_fps": 214.08019347849418,
+        "out_fps": 428.16038695698836,
+        "bitstream_mb": 17.34578800201416,
+        "encode_hits": 1022,
+        "encode_runs": 1034,
+        "sanity": {
+          "out_min": 0.0,
+          "out_max": 1.0,
+          "out_mean": 0.4829,
+          "mad_mid_vs_f0": 0.00913,
+          "mad_mid_vs_f1": 0.00854,
+          "mad_f1_vs_f0": 0.0175
+        }
+      },
+      "e2e_breakdown": {
+        "pairs": 120,
+        "out_frames": 240,
+        "elapsed_s": 0.5064413000072818,
+        "ms_per_pair": 4.220344166727349,
+        "in_fps": 236.94750013135695,
+        "out_fps": 473.8950002627139,
+        "bitstream_mb": 6.169833183288574,
+        "encode_hits": 1176,
+        "encode_runs": 1192,
+        "sanity": {},
+        "stages_ms_per_pair": {
+          "nvdec_ms": 0.0166,
+          "yuv2rgb_ms": 0.1131,
+          "neon_rife_ms": 3.5285,
+          "rgb2yuv_ms": 0.0943,
+          "nvenc_mid_ms": 0.2252,
+          "nvenc_orig_ms": 0.205
+        },
+        "stages_pct": {
+          "nvdec_ms": 0.4,
+          "yuv2rgb_ms": 2.7,
+          "neon_rife_ms": 84.4,
+          "rgb2yuv_ms": 2.3,
+          "nvenc_mid_ms": 5.4,
+          "nvenc_orig_ms": 4.9
+        },
+        "stages_sum_ms": 4.1826
+      }
+    },
+    "4k_s05_hevc_P4_hq": {
+      "config": {
+        "name": "4k_s05_hevc_P4_hq",
+        "video": "慢速平滑2.mp4",
+        "width": 3840,
+        "height": 2160,
+        "scale": 0.5,
+        "n_pairs": 250,
+        "warmup": 20,
+        "codec": "hevc",
+        "preset": "P4",
+        "tuning": "high_quality"
+      },
+      "codec_only": {
+        "pairs": 250,
+        "out_frames": 500,
+        "elapsed_s": 3.6486804999876767,
+        "ms_per_pair": 14.594721999950707,
+        "in_fps": 68.51792038268201,
+        "out_fps": 137.03584076536401,
+        "bitstream_mb": 26.196608543395996
+      },
+      "e2e_pipelined": {
+        "pairs": 250,
+        "out_frames": 500,
+        "elapsed_s": 3.9448860000120476,
+        "ms_per_pair": 15.77954400004819,
+        "in_fps": 63.37318746327182,
+        "out_fps": 126.74637492654364,
+        "bitstream_mb": 26.24968433380127,
+        "encode_hits": 274,
+        "encode_runs": 278,
+        "sanity": {
+          "out_min": 0.0,
+          "out_max": 1.0,
+          "out_mean": 0.4975,
+          "mad_mid_vs_f0": 0.00107,
+          "mad_mid_vs_f1": 0.00087,
+          "mad_f1_vs_f0": 0.0016
+        }
+      },
+      "e2e_breakdown": {
+        "pairs": 120,
+        "out_frames": 240,
+        "elapsed_s": 1.8999471999995876,
+        "ms_per_pair": 15.832893333329896,
+        "in_fps": 63.1596499102849,
+        "out_fps": 126.3192998205698,
+        "bitstream_mb": 14.59033489227295,
+        "encode_hits": 418,
+        "encode_runs": 426,
+        "sanity": {},
+        "stages_ms_per_pair": {
+          "nvdec_ms": 0.0315,
+          "yuv2rgb_ms": 0.323,
+          "neon_rife_ms": 3.417,
+          "rgb2yuv_ms": 0.2905,
+          "nvenc_mid_ms": 3.8487,
+          "nvenc_orig_ms": 7.7861
+        },
+        "stages_pct": {
+          "nvdec_ms": 0.2,
+          "yuv2rgb_ms": 2.1,
+          "neon_rife_ms": 21.8,
+          "rgb2yuv_ms": 1.9,
+          "nvenc_mid_ms": 24.5,
+          "nvenc_orig_ms": 49.6
+        },
+        "stages_sum_ms": 15.6968
+      }
+    },
+    "4k_s05_hevc_P1_ll": {
+      "config": {
+        "name": "4k_s05_hevc_P1_ll",
+        "video": "慢速平滑2.mp4",
+        "width": 3840,
+        "height": 2160,
+        "scale": 0.5,
+        "n_pairs": 250,
+        "warmup": 20,
+        "codec": "hevc",
+        "preset": "P1",
+        "tuning": "low_latency"
+      },
+      "codec_only": {
+        "pairs": 250,
+        "out_frames": 500,
+        "elapsed_s": 1.6194350000005215,
+        "ms_per_pair": 6.477740000002086,
+        "in_fps": 154.37482825795385,
+        "out_fps": 308.7496565159077,
+        "bitstream_mb": 26.18472194671631
+      },
+      "e2e_pipelined": {
+        "pairs": 250,
+        "out_frames": 500,
+        "elapsed_s": 2.2687539999897126,
+        "ms_per_pair": 9.07501599995885,
+        "in_fps": 110.19264318702406,
+        "out_fps": 220.38528637404812,
+        "bitstream_mb": 26.49773406982422,
+        "encode_hits": 692,
+        "encode_runs": 704,
+        "sanity": {
+          "out_min": 0.0,
+          "out_max": 1.0,
+          "out_mean": 0.4975,
+          "mad_mid_vs_f0": 0.00107,
+          "mad_mid_vs_f1": 0.00087,
+          "mad_f1_vs_f0": 0.0016
+        }
+      },
+      "e2e_breakdown": {
+        "pairs": 120,
+        "out_frames": 240,
+        "elapsed_s": 1.1065891000034753,
+        "ms_per_pair": 9.221575833362294,
+        "in_fps": 108.4413356318286,
+        "out_fps": 216.8826712636572,
+        "bitstream_mb": 14.479970932006836,
+        "encode_hits": 836,
+        "encode_runs": 852,
+        "sanity": {},
+        "stages_ms_per_pair": {
+          "nvdec_ms": 0.0233,
+          "yuv2rgb_ms": 0.3677,
+          "neon_rife_ms": 4.9849,
+          "rgb2yuv_ms": 0.375,
+          "nvenc_mid_ms": 0.4954,
+          "nvenc_orig_ms": 2.9123
+        },
+        "stages_pct": {
+          "nvdec_ms": 0.3,
+          "yuv2rgb_ms": 4.0,
+          "neon_rife_ms": 54.4,
+          "rgb2yuv_ms": 4.1,
+          "nvenc_mid_ms": 5.4,
+          "nvenc_orig_ms": 31.8
+        },
+        "stages_sum_ms": 9.1586
+      }
+    }
+  },
+  "measured_at": "2026-12-31T01:57:45+00:00",
+  "note": "Standalone PyNvVideoCodec zero-copy NVDEC -> NeonRIFE -> 2x NVENC benchmark on RTX 5070 Ti Laptop (null-sink raw bitstream; built-in neon-rife CLI uses FFmpeg CPU pipe)."
+}

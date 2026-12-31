@@ -34,8 +34,8 @@ HARDWARE = [
     {
         "id": "5070ti", "name": "RTX 5070 Ti Laptop", "short": "RTX 5070 Ti Laptop",
         "sub": "Laptop · 12 GB · sm_120 · 46 SM", "measured": True,
-        "note": "本机 RTX 5070 Ti Laptop 终测（NeonRIFE v0.5.1 2f8e916 3 轮同进程交错 + TAS 3.2 (0.8.0) FP16/INT8 + TRT + PyTorch FP16 + vs-mlrt；1080p / DAVIS-90 / SNU-FILM / 4K）。",
-        "noteEn": "Local RTX 5070 Ti Laptop final interleaved eval (NeonRIFE v0.5.1 2f8e916 3-round A/B/A/B + TAS 3.2 (0.8.0) FP16/INT8 + TRT + PyTorch FP16 + vs-mlrt; 1080p / DAVIS-90 / SNU-FILM / 4K).",
+        "note": "本机 RTX 5070 Ti Laptop 终测（NeonRIFE v0.5.1 2f8e916 3 轮同进程交错 + TAS 3.2 (0.8.0) FP16/INT8；libaji v0.35.1 为同机独立 50 ms NVML 测程且含 NV12↔RGB 转换；另含 TRT / PyTorch FP16 / vs-mlrt）。",
+        "noteEn": "Local RTX 5070 Ti Laptop eval (NeonRIFE v0.5.1 2f8e916 3-round same-process A/B/A/B vs TAS 3.2 (0.8.0) FP16/INT8; libaji v0.35.1 measured in a separate same-machine 50 ms NVML run including NV12<->RGB conversion; plus TRT / PyTorch FP16 / vs-mlrt).",
     },
     {
         "id": "l4", "name": "NVIDIA L4", "short": "NVIDIA L4",
@@ -169,7 +169,7 @@ BACKEND_NOTES = {
     "neo_rife": "NeonRIFE v0.2.0 双 Profile 动态 TensorRT FP16 后端。",
     "tas_kernel": "闭源 FP16（仅 sm_80+，RTX 2060 Laptop / Tesla T4 不支持）；RTX 5070 Ti Laptop 为 TAS 3.2 (tas-kernels 0.8.0)，L4 / A100 为 TAS 3.3 (tas-kernels 0.9.0)。",
     "tas_int8": "闭源 INT8 量化版（仅 4.26 模型、仅 sm_80+）；RTX 5070 Ti Laptop 为 TAS 3.2 INT8，L4 为 TAS 3.3 INT8（纯延迟与能效实测，未跑全量画质集）。",
-    "libaji_cuda": "AnimeJaNai-Inference v0.35.1 原生 CUDA RIFE（aji_infer_rife_ids 顺序 1× encode 口径；仅 sm_80+，T4 sm_75 实测失败）。",
+    "libaji_cuda": "AnimeJaNai-Inference v0.35.1 原生 CUDA RIFE（aji_infer_rife_ids 顺序 1× encode 口径，计时包含面向 mpv 的 NV12↔RGB 色彩转换；RTX 5070 Ti Laptop 为同机独立 50 ms NVML 测程，L4 为同进程 3 轮交错；仅 sm_80+，sm_75 不支持）。",
     "torch_fp16": "PyTorch FP16 基线。",
     "vsmlrt": "AmusementClub/vs-mlrt（VapourSynth + TensorRT）。",
     "neo_rife_metal": "73 KB arm64 原生 Metal + MPSGraph 动态库（零 PyTorch / MLX / Xcode）。",
@@ -226,6 +226,12 @@ def _strip_quality(rec: dict, note: str) -> dict:
     return rec
 
 
+def _clear_stale_timing(rec: dict) -> None:
+    """Clear inherited distribution fields before overlaying fresh latency stats from another run."""
+    for k in ("seq_ms_min", "seq_ms_p95", "seq_ms_max", "seq_ms_std", "synth_ms"):
+        rec.pop(k, None)
+
+
 def validate_record(rec: dict, where: str) -> list[str]:
     errs: list[str] = []
     status = rec.get("status")
@@ -235,6 +241,16 @@ def validate_record(rec: dict, where: str) -> list[str]:
         return errs
     if not _num(rec.get("seq_ms")) or not (0 < rec["seq_ms"] < 10000):
         errs.append(f"{where}: seq_ms missing or out of range: {rec.get('seq_ms')}")
+    med = rec.get("seq_ms_median")
+    smin = rec.get("seq_ms_min")
+    smax = rec.get("seq_ms_max")
+    sp95 = rec.get("seq_ms_p95")
+    if _num(med) and _num(smin) and float(smin) > float(med) + 1e-3:
+        errs.append(f"{where}: seq_ms_min ({smin}) > seq_ms_median ({med})")
+    if _num(med) and _num(smax) and float(smax) < float(med) - 1e-3:
+        errs.append(f"{where}: seq_ms_max ({smax}) < seq_ms_median ({med})")
+    if _num(sp95) and _num(smax) and float(smax) < float(sp95) - 1e-3:
+        errs.append(f"{where}: seq_ms_max ({smax}) < seq_ms_p95 ({sp95})")
     if not _num(rec.get("params_m")) or not (rec.get("params_m", 0) > 0):
         errs.append(f"{where}: params_m must be > 0")
     if rec.get("latency_only"):
@@ -442,6 +458,7 @@ def main(argv: list[str] | None = None) -> int:
             if not isinstance(trec, dict) or not _num(trec.get("seq_ms_median") or trec.get("seq_ms")):
                 continue
             rec = dict(base)
+            _clear_stale_timing(rec)
             rec["backend"] = "neo_rife_fused"
             rec["seq_ms"] = float(trec.get("seq_ms") or trec["seq_ms_median"])
             rec["seq_ms_median"] = float(trec.get("seq_ms_median") or trec["seq_ms"])
@@ -500,6 +517,7 @@ def main(argv: list[str] | None = None) -> int:
             if not isinstance(trec, dict) or trec.get("status") != "ok" or not _num(trec.get("seq_gpu_ms")):
                 continue
             rec = dict(base)
+            _clear_stale_timing(rec)
             rec["backend"] = "tas_kernel"
             rec["seq_ms"] = float(trec["seq_gpu_ms"])
             rec["seq_ms_median"] = float(trec["seq_gpu_ms"])
@@ -548,6 +566,7 @@ def main(argv: list[str] | None = None) -> int:
             if not isinstance(trec, dict) or trec.get("status") != "ok" or not _num(trec.get("seq_gpu_ms")):
                 continue
             rec = dict(base)
+            _clear_stale_timing(rec)
             rec["backend"] = "libaji_cuda"
             rec["seq_ms"] = float(trec["seq_gpu_ms"])
             rec["seq_ms_median"] = float(trec["seq_gpu_ms"])
@@ -615,6 +634,7 @@ def main(argv: list[str] | None = None) -> int:
                     p95_val = float(auto_mr["seq_gpu_p95_ms"]) if _num(auto_mr.get("seq_gpu_p95_ms")) else None
             if seq_val is None:
                 continue
+            _clear_stale_timing(rec)
             rec["seq_ms"] = seq_val
             rec["seq_ms_median"] = seq_val
             if p95_val is not None:
@@ -700,6 +720,7 @@ def main(argv: list[str] | None = None) -> int:
                         merged[(hw, dst_be, rmat, rmod)] = rec_il
                         cnt_il += 1
                     elif existing is not None and existing.get("status") == "ok" and not existing.get("latency_only"):
+                        _clear_stale_timing(existing)
                         existing["seq_ms"] = round(seq_v, 3)
                         existing["seq_ms_median"] = round(seq_v, 3)
                         if p95_v is not None:
@@ -805,6 +826,7 @@ def main(argv: list[str] | None = None) -> int:
                     aj_cnt += 1
                 else:
                     rec_aj = dict(base)
+                    _clear_stale_timing(rec_aj)
                     rec_aj["backend"] = "libaji_cuda"
                     rec_aj["seq_ms"] = round(seq_v, 3)
                     rec_aj["seq_ms_median"] = round(seq_v, 3)
@@ -822,7 +844,7 @@ def main(argv: list[str] | None = None) -> int:
                     rec_aj["timing_source"] = tsrc
                     rec_aj["quality_measured"] = False
                     rec_aj["latency_only"] = False
-                    rec_aj["quality_ref"] = "延迟与能效实测 (5070 Ti Laptop libaji v0.35.1, 1× encode)；本后端未重测画质，纵轴引用同权重同尺度参考"
+                    rec_aj["quality_ref"] = "延迟与能效实测 (5070 Ti Laptop libaji v0.35.1 独立 50 ms NVML 测程，1× encode 含 NV12↔RGB 转换)；本后端未重测画质，纵轴引用同权重同尺度参考"
                     rec_aj["parity_note"] = rec_aj["quality_ref"]
                     merged[("5070ti", "libaji_cuda", rmat, rmod)] = rec_aj
                     aj_cnt += 1
@@ -892,6 +914,7 @@ def main(argv: list[str] | None = None) -> int:
                 if not base or base.get("status") != "ok":
                     continue
                 rec = dict(base)
+                _clear_stale_timing(rec)
                 rec["hardware"] = "a100"
                 rec["backend"] = "neo_rife_fused"
                 rec["material"] = rmat
@@ -925,6 +948,7 @@ def main(argv: list[str] | None = None) -> int:
                 if not base or base.get("status") != "ok":
                     continue
                 rec = dict(base)
+                _clear_stale_timing(rec)
                 rec["hardware"] = "a100"
                 rec["backend"] = "tas_kernel"
                 rec["material"] = rmat
@@ -981,6 +1005,7 @@ def main(argv: list[str] | None = None) -> int:
                 if not base or base.get("status") != "ok":
                     continue
                 rec = dict(base)
+                _clear_stale_timing(rec)
                 rec["hardware"] = "a100"
                 rec["backend"] = "libaji_cuda"
                 rec["material"] = rmat
@@ -1140,7 +1165,7 @@ def main(argv: list[str] | None = None) -> int:
     # 6) Unify Apple M3 Air measured status (verified latency-only benchmark from v0.2.0 Metal release)
     m3_added = 0
     for be_id, seq_v, src_note in (
-        ("neo_rife_metal", 11.14, "Apple M3 Air 实测 73 KB 原生 Metal/MPSGraph 1080p (scale=0.5) 纯延迟（179.5 FPS，7.52× PyTorch MPS；未在 M3 上跑全量 VMAF）"),
+        ("neo_rife_metal", 11.14, "Apple M3 Air 实测 73 KB 原生 Metal/MPSGraph 1080p (scale=0.5) 纯延迟（89.8 补帧 FPS，7.52× PyTorch MPS；未在 M3 上跑全量 VMAF）"),
         ("torch_mps", 83.80, "Apple M3 Air 同机 PyTorch MPS 1080p (scale=0.5) 纯延迟基线"),
     ):
         merged[("m3", be_id, "live_action", "4.26")] = _make_latency_rec(

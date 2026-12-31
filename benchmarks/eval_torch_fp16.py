@@ -1,10 +1,9 @@
 """PyTorch FP16 baseline evaluator (same protocol as eval_pareto.py --backend neo_rife).
 
-Run with a Python that has torch + CUDA (system Python 3.12 here):
+Run with a Python that has torch + CUDA:
 
-    C:\\Users\\Castle25\\AppData\\Local\\Programs\\Python\\Python312\\python.exe ^
-        benchmarks\\eval_torch_fp16.py --hardware 5070ti --material live_action ^
-        --models all --out benchmarks\\results\\stage2_5070ti_torch_fp16.json
+    python benchmarks/eval_torch_fp16.py --hardware 5070ti --material live_action \
+        --models all --out benchmarks/results/stage2_5070ti_torch_fp16.json
 
 All numbers are measured: quality = FFmpeg PSNR/SSIM/libvmaf on the lossless
 FFV1 prediction stream vs. the odd-frame GT; latency = CUDA-synchronised

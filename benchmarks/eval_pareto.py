@@ -22,10 +22,9 @@ All numbers in the output JSON are measurements from this run.  Unsupported
 models are recorded with ``status: "unsupported"`` and null metrics.
 
 Usage (GPU venv):
-    set NEO_RIFE_TRT_PATH=D:\\VSCODE\\TensorRT\\runtime\\cuda13\\bin;D:\\VSCODE\\TensorRT\\runtime\\vapoursynth\\vs-plugins\\vsmlrt-cuda
-    D:\\VSCODE\\TensorRIFE\\.venv\\Scripts\\python.exe benchmarks\\eval_pareto.py ^
-        --backend neo_rife --stage stage1 --hardware 5070ti --material live_action ^
-        --models all --out benchmarks\\results\\stage1_5070ti.json
+    python benchmarks/eval_pareto.py \
+        --backend neo_rife --stage stage1 --hardware 5070ti --material live_action \
+        --models all --out benchmarks/results/stage1_5070ti.json
 """
 from __future__ import annotations
 
@@ -52,7 +51,7 @@ for _p in (str(REPO_ROOT), str(BENCH_DIR)):
 
 WORK = REPO_ROOT / "benchmarks" / "_work"
 RESULTS = REPO_ROOT / "benchmarks" / "results"
-TENSORVMAF_MODELS = Path(os.environ.get("TENSORVMAF_MODELS", r"D:\VSCODE\TensorVMAF\models"))
+TENSORVMAF_MODELS = Path(os.environ.get("TENSORVMAF_MODELS", str(REPO_ROOT / "models" / "vmaf")))
 
 from check_weights import MODELS as WEIGHT_MODELS  # noqa: E402
 

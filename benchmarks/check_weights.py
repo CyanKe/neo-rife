@@ -16,10 +16,9 @@ Each inference probe runs in a child process (so a TensorRT crash cannot lose
 the report) and its result is merged into ``benchmarks/results/weights_check.json``.
 
 Usage (GPU venv):
-    set NEO_RIFE_TRT_PATH=D:\\VSCODE\\TensorRT\\runtime\\cuda13\\bin;D:\\VSCODE\\TensorRT\\runtime\\vapoursynth\\vs-plugins\\vsmlrt-cuda
-    D:\\VSCODE\\TensorRIFE\\.venv\\Scripts\\python.exe benchmarks\\check_weights.py
-    ... check_weights.py --only rife418.pth
-    ... check_weights.py --no-probe          # static metadata only (fast)
+    python benchmarks/check_weights.py
+    python benchmarks/check_weights.py --only rife418.pth
+    python benchmarks/check_weights.py --no-probe          # static metadata only (fast)
 """
 from __future__ import annotations
 
