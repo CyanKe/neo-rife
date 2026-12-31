@@ -675,9 +675,13 @@ class TestRootComfyImport(unittest.TestCase):
         from neon_rife.backends._tactics import resolve_autotune_mode, resolve_tactics_cache_path
         from neon_rife.comfy_nodes import _resolve_cache_key
 
-        # Canonical package & legacy shim share identical classes and module objects
-        self.assertEqual(neon_rife.__version__, "0.5.1")
-        self.assertEqual(neo_rife.__version__, "0.5.1")
+        # Canonical package & legacy shim share identical classes, version, and module objects
+        import re as _re
+        pyproject_text = (REPO_ROOT / "pyproject.toml").read_text(encoding="utf-8")
+        m_ver = _re.search(r'^version\s*=\s*"([^"]+)"', pyproject_text, _re.M)
+        self.assertIsNotNone(m_ver)
+        self.assertEqual(neon_rife.__version__, m_ver.group(1))
+        self.assertEqual(neo_rife.__version__, neon_rife.__version__)
         self.assertIs(neon_rife.NeonRife, neo_rife.NeoRife)
         self.assertIs(neon_rife.NeonRife, neo_rife.NeonRife)
         self.assertIs(legacy_cf, canon_cf)

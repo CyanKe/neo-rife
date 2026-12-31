@@ -236,7 +236,7 @@ def download_model(
             flush=True,
         )
 
-    req = urllib.request.Request(url, headers={"User-Agent": "neon-rife/0.5.1"})
+    req = urllib.request.Request(url, headers={"User-Agent": "neon-rife/0.5.2"})
     h = hashlib.sha256()
     written = 0
     last_pct = -1

@@ -183,8 +183,12 @@ with NeonRife("4.26", scale="auto") as rife:
 - **Verification Status & ComfyUI**: Python SDK & CLI verified end-to-end across 6 real GPUs; **ComfyUI custom node (`NeonRifeVFI`)** verified end-to-end on live **ComfyUI v0.47.3** (Python 3.13, PyTorch 2.12+cu130, RTX 5070 Ti Laptop: `0.0 s` plugin import, `0.17 s` cold start, `5.81 ms/pair` 720p CPU `IMAGE` / `2.96 ms/pair` zero-copy CUDA, live `/prompt` graph `LoadImage → ImageBatch → NeonRifeVFI → SaveImage`). Clone into `ComfyUI/custom_nodes/neon-rife`, install `requirements.txt` (includes `ProgressBar`, cancel-interrupt support, and `soft_empty_cache()` VRAM coexistence), and drag [`examples/comfyui_neon_rife_workflow.json`](examples/comfyui_neon_rife_workflow.json) onto the canvas.
 
 <details>
-<summary>📝 Recent Release Changelog (v0.1.0 → v0.5.1 <code>2f8e916</code>)</summary>
+<summary>📝 Recent Release Changelog (v0.1.0 → v0.5.2)</summary>
 
+- **v0.5.2 — Out-of-the-Box CLI, Auto-Cached Weights, Apple VideoToolbox & Built-in `--bench`**:
+  - Added zero-dependency model alias resolver & SHA-256 verified auto-downloader (`neon_rife.hub`, stdlib only) for `4.26` (default), `4.26_heavy`, `4.25`, `4.25_lite`, and `4.25_heavy` via `Comfy-Org/frame_interpolation` (`HF_ENDPOINT` & `NEON_RIFE_OFFLINE=1` supported); CLI `-m` now defaults to `4.26` for 2-line quick start.
+  - Added `blocks.{k}.` → `block{k}.` key normalization in `weights.py` for bit-exact compatibility with official ComfyUI `.safetensors` checkpoints.
+  - Added macOS `h264_videotoolbox` / `hevc_videotoolbox` hardware encoding in `neon-rife --codec auto`, plus built-in `neon-rife --bench` (VRAM-resident ring, D2D bandwidth, NVML/nvidia-smi telemetry & actual-clock Roofline table) and `--list-models`.
 - **v0.5.1 (`2f8e916` & `f627e28`) — Official `neon_rife` Package, 6-Arch Native Turing `sm_75` & Zero-TRT/ONNX Decoupling**:
   - Migrated Python package, class, and CLI to `neon_rife` / `NeonRife` / `neon-rife` with dual `NEON_RIFE_*` + legacy `NEO_RIFE_*` env support; decoupled `pip install neon-rife[cuda]` from TensorRT and ONNX (`cuda-python` + `numpy` only).
   - Added native Turing `sm_75` Tensor Core shim (`2× mma.m16n8k8`) + non-TC GTX 16 hardware guard + T4 low-TDP `4x16` guard + `sm_75` small-encoder `enc_d2s2` FP32 fast path (**1.74×–2.76×** TRT, **6.3×–14.6×** PyTorch FP16 on RTX 2060 Laptop & Tesla T4).

@@ -183,8 +183,12 @@ with NeonRife("4.26", scale="auto") as rife:
 - **实测状态与 ComfyUI 节点**：Python SDK 与 CLI 已在 6 款真实硬件上端到端验证通过；**ComfyUI 自定义节点（`NeonRifeVFI`）** 已在真实 **ComfyUI v0.47.3**（Python 3.13 + PyTorch 2.12+cu130，RTX 5070 Ti Laptop）上完成端到端实测验证（插件导入 `0.0 s`、冷启动 `0.17 s`、720p CPU `IMAGE` `5.81 ms/对` / 零拷贝 CUDA `2.96 ms/对`，真实 `/prompt` 服务器图 `LoadImage → ImageBatch → NeonRifeVFI → SaveImage` 实测导出）。克隆至 `ComfyUI/custom_nodes/neon-rife` 并安装 `requirements.txt` 后，可直接把示例工作流 [`examples/comfyui_neon_rife_workflow.json`](examples/comfyui_neon_rife_workflow.json) 拖进画布使用（内置进度条、取消中断与 `soft_empty_cache()` 显存共存）。
 
 <details>
-<summary>📝 近期版本更新日志（v0.1.0 → v0.5.1 <code>2f8e916</code>）</summary>
+<summary>📝 近期版本更新日志（v0.1.0 → v0.5.2）</summary>
 
+- **v0.5.2 — 2 行开箱即用、权重自动缓存校验、macOS VideoToolbox 与内置 `--bench`**：
+  - 新增纯标准库零依赖权重解析与 SHA-256 校验下载模块（`neon_rife.hub`），内置 `4.26`（默认）、`4.26_heavy`、`4.25`、`4.25_lite`、`4.25_heavy` 五款简称（支持 `HF_ENDPOINT` 镜像与 `NEON_RIFE_OFFLINE=1`）；CLI `-m` 默认设为 `4.26`。
+  - 在 `weights.py` 新增 `blocks.{k}.` → `block{k}.` 键名归一化，原生逐位兼容 ComfyUI 官方 `.safetensors` 权重。
+  - CLI `--codec auto` 补齐 macOS `h264_videotoolbox` / `hevc_videotoolbox` 硬编；新增 `neon-rife --bench`（零拷贝显存环 + 256 MiB D2D 带宽 + Roofline 表）与 `--list-models`。
 - **v0.5.1（`2f8e916` & `f627e28`）— 正式 `neon_rife` 包名、全 6 架构 Turing `sm_75` 与零 TRT/ONNX 解耦**：
   - 正式完成 Python 包名、核心类与 CLI 迁移（`neon_rife` / `NeonRife` / `neon-rife`），支持 `NEON_RIFE_*` 与旧 `NEO_RIFE_*` 双读；`pip install neon-rife[cuda]` 彻底解耦 TensorRT 与 ONNX 依赖（仅需 `cuda-python` + `numpy`）。
   - 新增 Turing `sm_75` 原生 Tensor Core 垫片（`2× mma.m16n8k8`）、非 TC（GTX 16 系）硬件守卫、T4 低功耗 `4x16` 保护与 `sm_75` 小编码器 `enc_d2s2` FP32 加速路径（RTX 2060 Laptop & Tesla T4 领先 TRT **`1.74×–2.76×`**、领先 PyTorch FP16 **`6.3×–14.6×`**）。
