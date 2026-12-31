@@ -154,17 +154,23 @@ Zero-intrusion bit-exact (`max_abs_diff = 0.0`) audit over **692.5B** intermedia
 ## Install & Quick Start
 
 ```bash
-pip install neon-rife[cuda]   # NVIDIA RTX 20–50 / T4 / L4 / A100 / H100 (only cuda-python + numpy)
-pip install neon-rife[trt]    # Optional fallback for non-Tensor-Core GTX 16 / pre-Turing GPUs or .onnx inputs
-pip install neon-rife         # Apple Silicon (macOS arm64, 73 KB Metal dylib, zero ML deps)
+# 1. Install (NVIDIA RTX 20–50 / T4 / L4 / A100 / H100 — only cuda-python + numpy)
+pip install neon-rife[cuda]   # Apple Silicon (73 KB native Metal): pip install neon-rife
+                              # Non-TC GTX 16 / pre-Turing fallback: pip install neon-rife[trt]
+
+# 2. Out-of-the-box CLI (auto-downloads & SHA-256 verifies RIFE 4.26 once on first use)
+neon-rife -i input.mp4 -o output_60fps.mp4   # 2× default, auto NVENC / Apple VideoToolbox / libx264
+neon-rife --bench                            # 20-second GPU / Metal quick benchmark + Roofline table
+neon-rife --list-models                      # show built-in aliases (4.26, 4.26_heavy, 4.25, 4.25_lite, 4.25_heavy)
 ```
 
 ```python
 import numpy as np
 from neon_rife import NeonRife
 
-# Optional env vars: NEON_RIFE_ACC_MODE=fp32, NEON_RIFE_COARSE_MIP=0 (legacy NEO_RIFE_* still supported)
-with NeonRife("weights/rife426.pth", scale="auto") as rife:
+# Pass a built-in alias ("4.26" default, auto-cached) or any local .pth / .pkl / .safetensors path
+# Optional env vars: NEON_RIFE_ACC_MODE=fp32, NEON_RIFE_COARSE_MIP=0, HF_ENDPOINT=https://hf-mirror.com
+with NeonRife("4.26", scale="auto") as rife:
     f0 = np.zeros((1080, 1920, 3), dtype=np.uint8)
     f1 = np.zeros((1080, 1920, 3), dtype=np.uint8)
     mid = rife.interpolate_pair(f0, f1, timesteps=0.5)
@@ -172,11 +178,7 @@ with NeonRife("weights/rife426.pth", scale="auto") as rife:
     mid_drba = rife.interpolate_pair(f0, f1, 0.5, t_map=np.full((1080, 1920), 0.5, np.float32))
 ```
 
-```bash
-neon-rife -i input.mp4 -o output_60fps.mp4 -m rife426.pth -x 2 --scale auto
-```
-
-- **Supported Models & Weights**: All 15 official Practical-RIFE 4.x checkpoints (`4.7`, `4.8.1`, `4.9`, `4.13_lite`, `4.15_lite`, `4.17_lite`, `4.18`, `4.20`, `4.22`, `4.22_lite`, `4.25_lite`, `4.25`, `4.25_heavy`, `4.26`, `4.26_heavy`). No third-party weights are bundled—download official `.pth` / `.pkl` checkpoints from upstream [`hzwer/Practical-RIFE`](https://github.com/hzwer/Practical-RIFE) (model links in its README).
+- **Supported Models & Auto-Cached Weights**: All 15 official Practical-RIFE 4.x checkpoints (`4.7`, `4.8.1`, `4.9`, `4.13_lite`, `4.15_lite`, `4.17_lite`, `4.18`, `4.20`, `4.22`, `4.22_lite`, `4.25_lite`, `4.25`, `4.25_heavy`, `4.26`, `4.26_heavy`). No third-party weights are bundled in the wheel: built-in aliases (`4.26`, `4.26_heavy`, `4.25`, `4.25_lite`, `4.25_heavy`) auto-download & SHA-256 verify MIT `.safetensors` from [`Comfy-Org/frame_interpolation`](https://huggingface.co/Comfy-Org/frame_interpolation) into `~/.cache/neon_rife/weights/` (also supports `blocks.{k}.` ComfyUI safetensors directly; set `NEON_RIFE_OFFLINE=1` to disable downloads), and any of the 15 checkpoints can be passed via local file path from upstream [`hzwer/Practical-RIFE`](https://github.com/hzwer/Practical-RIFE).
 - **2D Anime DRBA Example**: [`examples/drba_tmap_demo.py`](examples/drba_tmap_demo.py).
 - **Verification Status & ComfyUI**: Python SDK & CLI verified end-to-end across 6 real GPUs; **ComfyUI custom node (`NeonRifeVFI`)** verified end-to-end on live **ComfyUI v0.47.3** (Python 3.13, PyTorch 2.12+cu130, RTX 5070 Ti Laptop: `0.0 s` plugin import, `0.17 s` cold start, `5.81 ms/pair` 720p CPU `IMAGE` / `2.96 ms/pair` zero-copy CUDA, live `/prompt` graph `LoadImage → ImageBatch → NeonRifeVFI → SaveImage`). Clone into `ComfyUI/custom_nodes/neon-rife`, install `requirements.txt` (includes `ProgressBar`, cancel-interrupt support, and `soft_empty_cache()` VRAM coexistence), and drag [`examples/comfyui_neon_rife_workflow.json`](examples/comfyui_neon_rife_workflow.json) onto the canvas.
 

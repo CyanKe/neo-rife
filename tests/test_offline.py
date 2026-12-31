@@ -765,6 +765,81 @@ class TestRootComfyImport(unittest.TestCase):
                 self.assertEqual(Path(resolved).name, "rife426.pth")
                 self.assertTrue(Path(resolved).is_file())
 
+    def test_hub_aliases_offline_and_comfy_safetensors_blocks_prefix(self):
+        from unittest import mock
+        from neon_rife import cli, hub
+
+        # Alias normalization (never treats file paths or extensions as aliases)
+        self.assertEqual(hub.canonical_model_name("4.26"), "4.26")
+        self.assertEqual(hub.canonical_model_name("rife426"), "4.26")
+        self.assertEqual(hub.canonical_model_name("rife_v4.26_heavy"), "4.26_heavy")
+        self.assertEqual(hub.canonical_model_name("default"), "4.26")
+        self.assertEqual(hub.canonical_model_name("425heavy"), "4.25_heavy")
+        self.assertIsNone(hub.canonical_model_name("weights/rife426.pth"))
+        self.assertIsNone(hub.canonical_model_name("rife426.pth"))
+        self.assertIsNone(hub.canonical_model_name("4.15_lite"))
+
+        # HF_ENDPOINT override
+        self.assertTrue(
+            hub.MODEL_REGISTRY["4.26"]
+            .url("https://hf-mirror.com/")
+            .startswith("https://hf-mirror.com/Comfy-Org/frame_interpolation/resolve/main/")
+        )
+
+        # Cached hit + offline miss + nonexistent path error
+        with tempfile.TemporaryDirectory() as td:
+            asset = hub.MODEL_REGISTRY["4.26"]
+            wdir = Path(td) / "weights"
+            wdir.mkdir(parents=True)
+            cached_file = wdir / asset.filename
+            # Write exact expected size via sparse/zero file for cache-hit path check
+            with cached_file.open("wb") as f:
+                f.truncate(asset.size_bytes)
+            resolved = hub.resolve_weights_path("4.26", cache_dir=td, auto_download=False)
+            self.assertEqual(resolved, cached_file.resolve())
+
+            with mock.patch.dict(os.environ, {"NEON_RIFE_OFFLINE": "1"}):
+                with self.assertRaises(FileNotFoundError):
+                    hub.resolve_weights_path("4.26_heavy", cache_dir=td, auto_download=True)
+
+            with self.assertRaises(FileNotFoundError):
+                hub.resolve_weights_path(Path(td) / "missing.pth", cache_dir=td)
+
+            # Comfy-Org safetensors 'blocks.0.*' -> 'block0.*' normalization
+            st_path = Path(td) / "comfy_rife.safetensors"
+            _write_safetensors(
+                st_path,
+                {
+                    "blocks.0.conv0.0.0.weight": ("F32", np.ones((4, 3, 3, 3), dtype=np.float32)),
+                    "blocks.4.lastconv.0.bias": ("F32", np.zeros((16,), dtype=np.float32)),
+                },
+            )
+            sd = load_safetensors_state_dict(st_path)
+            self.assertIn("block0.conv0.0.0.weight", sd)
+            self.assertIn("block4.lastconv.0.bias", sd)
+            self.assertNotIn("blocks.0.conv0.0.0.weight", sd)
+
+        # CLI VideoToolbox encoder commands & --list-models
+        from fractions import Fraction
+        vt_h264 = cli._build_encoder_cmd(
+            "ffmpeg", 1920, 1080, Fraction(60, 1), Path("out.mp4"), Path("in.mp4"),
+            has_audio=False, codec="h264_videotoolbox", crf=18,
+        )
+        self.assertIn("h264_videotoolbox", vt_h264)
+        self.assertIn("-q:v", vt_h264)
+
+        vt_hevc = cli._build_encoder_cmd(
+            "ffmpeg", 1920, 1080, Fraction(60, 1), Path("out.mp4"), Path("in.mp4"),
+            has_audio=True, codec="hevc_videotoolbox", crf=18,
+        )
+        self.assertIn("hevc_videotoolbox", vt_hevc)
+        self.assertIn("hvc1", vt_hevc)
+        import contextlib
+        buf = io.StringIO()
+        with contextlib.redirect_stdout(buf):
+            self.assertEqual(cli.main(["--list-models"]), 0)
+        self.assertIn("4.26*", buf.getvalue())
+
 
 if __name__ == "__main__":
     unittest.main()

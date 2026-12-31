@@ -6,6 +6,14 @@ from pathlib import Path
 from typing import Any, Iterable, Iterator, Sequence
 
 from .backends import VfiBackend, create_backend
+from .hub import (
+    DEFAULT_MODEL,
+    MODEL_REGISTRY,
+    ModelAsset,
+    download_model,
+    list_models,
+    resolve_weights_path,
+)
 from .spec import (
     MODEL_SPECS,
     RifeSpec,
@@ -21,6 +29,12 @@ __version__ = "0.5.1"
 __all__ = [
     "NeonRife",
     "NeoRife",
+    "DEFAULT_MODEL",
+    "MODEL_REGISTRY",
+    "ModelAsset",
+    "download_model",
+    "list_models",
+    "resolve_weights_path",
     "RifeSpec",
     "MODEL_SPECS",
     "VfiBackend",
@@ -45,7 +59,7 @@ class NeonRife:
 
     def __init__(
         self,
-        weights_path: str | Path,
+        weights_path: str | Path = DEFAULT_MODEL,
         *,
         spec: str | RifeSpec | None = None,
         scale: str | float = "auto",
@@ -55,7 +69,7 @@ class NeonRife:
         acc_mode: str | None = None,
         autotune: bool | str | None = None,
     ):
-        self.weights_path = Path(weights_path).expanduser().resolve()
+        self.weights_path = resolve_weights_path(weights_path, cache_dir=cache_dir)
         self._backend: VfiBackend = create_backend(
             self.weights_path,
             backend=backend,

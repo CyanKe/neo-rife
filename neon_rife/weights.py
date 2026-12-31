@@ -51,6 +51,11 @@ def _strip_module_prefix(sd: dict[str, np.ndarray]) -> dict[str, np.ndarray]:
     out: dict[str, np.ndarray] = {}
     for k, v in sd.items():
         nk = k[7:] if k.startswith("module.") else k
+        # Normalize Comfy-Org/frame_interpolation safetensors naming (blocks.0.* -> block0.*)
+        if nk.startswith("blocks."):
+            parts = nk.split(".", 2)
+            if len(parts) == 3 and parts[1].isdigit():
+                nk = f"block{parts[1]}.{parts[2]}"
         out[nk] = v
     # Normalize RIFE 4.13_lite nn.Sequential encoder keys (encode.{0,2,4,6}) to encode.cnn{0,1,2,3}
     if "encode.cnn3.bias" not in out and "encode.6.bias" in out:

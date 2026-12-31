@@ -154,17 +154,23 @@ python benchmarks/eval_mip2_quality_spotcheck.py --hardware my_gpu --davis-scene
 ## 安装与快速上手
 
 ```bash
-pip install neon-rife[cuda]   # NVIDIA RTX 20–50 / T4 / L4 / A100 / H100（仅需 cuda-python + numpy）
-pip install neon-rife[trt]    # 可选回退：非 Tensor Core 显卡（GTX 16 及更老型号）或 .onnx 输入
-pip install neon-rife         # Apple Silicon（macOS arm64，73 KB 原生 Metal 动态库，零额外 ML 依赖）
+# 1. 安装（NVIDIA RTX 20–50 / T4 / L4 / A100 / H100 — 仅需 cuda-python + numpy）
+pip install neon-rife[cuda]   # Apple Silicon（73 KB 原生 Metal，零额外 ML 依赖）：pip install neon-rife
+                              # 非 TC 显卡（GTX 16 及更老型号）可选回退：pip install neon-rife[trt]
+
+# 2. 真正开箱即用（首次运行自动拉取并 SHA-256 校验 RIFE 4.26；国内可配 HF_ENDPOINT=https://hf-mirror.com）
+neon-rife -i input.mp4 -o output_60fps.mp4   # 默认 2× 补帧，自动选 NVENC / Apple VideoToolbox / libx264
+neon-rife --bench                            # 20 秒内置 GPU / Metal 自检跑分（输出耗时、FPS 与 Roofline 占比）
+neon-rife --list-models                      # 查看内置自动下载模型简称（4.26 / 4.26_heavy / 4.25 / 4.25_lite / 4.25_heavy）
 ```
 
 ```python
 import numpy as np
 from neon_rife import NeonRife
 
-# 可选环境变量：NEON_RIFE_ACC_MODE=fp32、NEON_RIFE_COARSE_MIP=0（向后兼容旧 NEO_RIFE_*）
-with NeonRife("weights/rife426.pth", scale="auto") as rife:
+# 支持直接传内置简称（默认 "4.26"，首次自动缓存）或任意本地 .pth / .pkl / .safetensors 路径
+# 可选环境变量：NEON_RIFE_ACC_MODE=fp32、NEON_RIFE_COARSE_MIP=0、HF_ENDPOINT=https://hf-mirror.com
+with NeonRife("4.26", scale="auto") as rife:
     f0 = np.zeros((1080, 1920, 3), dtype=np.uint8)
     f1 = np.zeros((1080, 1920, 3), dtype=np.uint8)
     mid = rife.interpolate_pair(f0, f1, timesteps=0.5)
@@ -172,11 +178,7 @@ with NeonRife("weights/rife426.pth", scale="auto") as rife:
     mid_drba = rife.interpolate_pair(f0, f1, 0.5, t_map=np.full((1080, 1920), 0.5, np.float32))
 ```
 
-```bash
-neon-rife -i input.mp4 -o output_60fps.mp4 -m rife426.pth -x 2 --scale auto
-```
-
-- **支持模型与权重获取**：全覆盖 15 款官方 Practical-RIFE 4.x 权重（`4.7`、`4.8.1`、`4.9`、`4.13_lite`、`4.15_lite`、`4.17_lite`、`4.18`、`4.20`、`4.22`、`4.22_lite`、`4.25_lite`、`4.25`、`4.25_heavy`、`4.26`、`4.26_heavy`）。本仓库不附带第三方权重，请从上游官方仓库 [`hzwer/Practical-RIFE`](https://github.com/hzwer/Practical-RIFE)（其 README 附有官方下载链接）获取 `.pth` / `.pkl` 权重文件。
+- **支持模型与自动缓存权重**：全覆盖 15 款官方 Practical-RIFE 4.x 权重（`4.7`、`4.8.1`、`4.9`、`4.13_lite`、`4.15_lite`、`4.17_lite`、`4.18`、`4.20`、`4.22`、`4.22_lite`、`4.25_lite`、`4.25`、`4.25_heavy`、`4.26`、`4.26_heavy`）。安装包本身不捆绑第三方权重：内置简称（`4.26`、`4.26_heavy`、`4.25`、`4.25_lite`、`4.25_heavy`）首次使用时自动从 Hugging Face [`Comfy-Org/frame_interpolation`](https://huggingface.co/Comfy-Org/frame_interpolation) 拉取 MIT 协议 `.safetensors` 并校验 SHA-256 缓存到 `~/.cache/neon_rife/weights/`（同步原生兼容 ComfyUI `blocks.{k}.` 命名；设 `NEON_RIFE_OFFLINE=1` 可禁网），其余 15 款权重均支持从上游 [`hzwer/Practical-RIFE`](https://github.com/hzwer/Practical-RIFE) 下载后传本地路径使用。
 - **2D 动漫 DRBA 接入示例**：[`examples/drba_tmap_demo.py`](examples/drba_tmap_demo.py)。
 - **实测状态与 ComfyUI 节点**：Python SDK 与 CLI 已在 6 款真实硬件上端到端验证通过；**ComfyUI 自定义节点（`NeonRifeVFI`）** 已在真实 **ComfyUI v0.47.3**（Python 3.13 + PyTorch 2.12+cu130，RTX 5070 Ti Laptop）上完成端到端实测验证（插件导入 `0.0 s`、冷启动 `0.17 s`、720p CPU `IMAGE` `5.81 ms/对` / 零拷贝 CUDA `2.96 ms/对`，真实 `/prompt` 服务器图 `LoadImage → ImageBatch → NeonRifeVFI → SaveImage` 实测导出）。克隆至 `ComfyUI/custom_nodes/neon-rife` 并安装 `requirements.txt` 后，可直接把示例工作流 [`examples/comfyui_neon_rife_workflow.json`](examples/comfyui_neon_rife_workflow.json) 拖进画布使用（内置进度条、取消中断与 `soft_empty_cache()` 显存共存）。
 

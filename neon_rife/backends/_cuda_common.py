@@ -118,7 +118,7 @@ def _import_cuda():
         from cuda.bindings import driver as drv, runtime as rt
     except ImportError as exc:
         raise ImportError(
-            "NeoRIFE CUDA backend requires 'cuda-python' (pip install neo-rife[cuda])."
+            "NeonRIFE CUDA backend requires 'cuda-python' (pip install neon-rife[cuda])."
         ) from exc
     return drv, rt
 
