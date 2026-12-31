@@ -54,6 +54,18 @@
 - **5 个通用 Tensor Core 融合原语**：`EncConv0` + 融合下采样、`FusedWarpConv0`（把上层光流采样、特征 Warp 与首层卷积融为单核，消除跨块 HBM 流量）、`ResConv`（2D L2 Swizzle + `cp.async.ca` 2-stage 流水 + `100 KB` SMEM carveout + 动态 Split-K，默认 `fp16` 核在 **`sm_80`–`sm_120` 达成 0 寄存器溢出**；`sm_75` 采用 1-stage 同步加载）、`LastConvD2S4`（`ConvTranspose 4×4 s=2` 代数改写为 `Conv 3×3 + DepthToSpace`）与零拷贝 `tc_final_warp_blend_coarse`（`ΔPSNR = 0.000 dB`），整帧压入单一 CUDA Graph。
 - **Turing `sm_75` 专属优化**：原生 `2× mma.m16n8k8` 兼容垫片 + 非 TC GTX 16 硬件自检守卫 + Tesla T4 70W 低功耗 `4x16` 保护 + `sm_75` 小编码器 `enc_d2s2` FP32 加速路径。
 
+**5 张原厂 GPU 实测 Roofline 与剩余瓶颈（1080p 顺序 `1× encode + 1× synth`）**
+
+| 显卡 *（原厂 SM · 架构 · 实测稳态频率）* | 实测带宽 | 实测频率 `FP16-acc` TC 理论上限 | `4.26` *(86.5 GF)* | `4.25_heavy` *(287.5 GF)* | 主要剩余瓶颈 |
+|---|---:|---:|---:|---:|---|
+| **RTX 5070 Ti Laptop** *(46 SM, `sm_120`, 2.49 / 2.38 GHz)* | 511 GB/s | 117.1 / 112.3 TF | 40.3 TF (**34.4%**) | **61.0 TF (54.3%)** | 算力/带宽均衡（`ResConv` 48.7% · `FusedWarpConv0` 17.3%） |
+| **NVIDIA L4** *(58 SM, `sm_89`, 72W, 1.14 GHz)* | 230 GB/s | 67.4 / 67.7 TF | 23.9 TF (**35.4%**) | **36.2 TF (53.5%)** | 230 GB/s 显存带宽墙 + 72W 功耗墙 |
+| **NVIDIA A100** *(108 SM, `sm_80`, 1.41 GHz)* | 1374 GB/s | 311.9 TF | 54.4 TF (**17.4%**) | **92.9 TF (29.8%)** | 108 SM 跑 1080p 粗层（`17×30`）并行度与尾波受限 |
+| **RTX 2060 Laptop** *(30 SM, `sm_75`, 110W, 1.71 / 1.61 GHz)* | 225 GB/s | 52.4 / 49.4 TF *(`FP32-acc` GEMM 26.2 TF)* | 13.8 TF (**26.3%**) | **19.8 TF (40.1%)** | `sm_75` 缺 `cp.async` 同步加载延迟（2-stage 预取约 6–14% 空间） |
+| **Tesla T4** *(40 SM, `sm_75`, 70W, 0.94 / 0.82 GHz)* | 236 GB/s | 38.4 / 33.8 TF *(`FP32-acc` GEMM 23.4 TF)* | 10.3 TF (**26.8%**) | **14.4 TF (42.5%)** | 70W 功耗降频 + `sm_75` 1-stage 加载延迟 |
+
+> *Roofline 口径说明*：稠密 `FP16-acc` TC 理论上限按对应模型的实测稳态核心频率计算（`SM × FLOPs/SM/cycle × clock_GHz`）；消费级 Turing/Ada/Blackwell 卡上 `torch.matmul` 默认使用半速 `FP32-acc`，因此在 RTX 2060 Laptop 上 `4.25_heavy` 占原生 `FP16-acc` 硅片峰值为 `40.1%`，占本卡 cuBLAS 8192² `FP32-acc` GEMM 实测峰值为 `75.6%`。
+
 </details>
 
 ---
@@ -94,8 +106,9 @@
 - **Xiph-4K 全量 8 场景画质（`scale=0.5`，4,131 对，`TensorVMAF CUDA`）**：`4.15_lite` **42.95**（Torch 42.02）、`4.18` **43.18**（41.81）、`4.25` **42.54**（40.91）、`4.26` **42.34**（41.12）、`4.26_heavy` **42.73**（41.13）。
 
 ```bash
-# 同进程 3 轮 A/B/A/B 交错终测（50 ms NVML，输出 ms 与 mJ/frame）
-python benchmarks/eval_final_interleaved.py --hardware my_gpu --out benchmarks/results/final_my_gpu.json
+# 同进程 3 轮 A/B/A/B 交错终测（50 ms NVML，自动输出 ms、mJ/frame、硬件 Roofline 与可选逐原语耗时拆解）
+# 运行前请将官方 RIFE 权重（rife415_lite / rife425 / rife426 / rife426_heavy .pth）放入 weights/ 目录
+python benchmarks/eval_final_interleaved.py --hardware my_gpu --profile-primitives --out benchmarks/results/final_my_gpu.json
 
 # mip2 真实视频画质抽检（实拍 1080p + DAVIS-90）
 python benchmarks/eval_mip2_quality_spotcheck.py --hardware my_gpu --davis-scenes 15 --with-davis-vmaf

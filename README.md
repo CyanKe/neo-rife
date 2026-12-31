@@ -54,6 +54,18 @@
 - **5 Universal Tensor Core Primitives**: `EncConv0` + fused downsample, `FusedWarpConv0` (fuses flow sampling + warp + block conv0 to eliminate inter-block HBM traffic), `ResConv` (2D L2 CTA swizzle + `cp.async.ca` 2-stage pipeline + `100 KB` SMEM carveout + dynamic Split-K, achieving **`0 register spill` in default `fp16` kernels on `sm_80`–`sm_120`**; `sm_75` uses 1-stage synchronous loads), `LastConvD2S4` (algebraic `ConvTranspose 4×4 s=2 → Conv 3×3 + DepthToSpace`), and zero-copy `tc_final_warp_blend_coarse` (`ΔPSNR = 0.000 dB`), captured inside a single full-frame CUDA Graph.
 - **Turing `sm_75` Details**: Native `2× mma.m16n8k8` compatibility shim + non-TC GTX 16 hardware probe guard + Tesla T4 70W low-TDP `4x16` tile guard + `sm_75` small-encoder `enc_d2s2` FP32 fast path.
 
+**Measured 5-GPU Hardware Roofline & Bottlenecks (Stock Clocks, 1080p `1× encode + 1× synth`)**
+
+| GPU *(Stock SM · Arch · Steady Clock)* | D2D BW | Actual-Clock `FP16-acc` TC Ceiling | `4.26` *(86.5 GF)* | `4.25_heavy` *(287.5 GF)* | Primary Remaining Bottleneck |
+|---|---:|---:|---:|---:|---|
+| **RTX 5070 Ti Laptop** *(46 SM, `sm_120`, 2.49 / 2.38 GHz)* | 511 GB/s | 117.1 / 112.3 TF | 40.3 TF (**34.4%**) | **61.0 TF (54.3%)** | Compute/BW balanced (`ResConv` 48.7% · `FusedWarpConv0` 17.3%) |
+| **NVIDIA L4** *(58 SM, `sm_89`, 72W, 1.14 GHz)* | 230 GB/s | 67.4 / 67.7 TF | 23.9 TF (**35.4%**) | **36.2 TF (53.5%)** | 230 GB/s memory BW + 72W TDP envelope |
+| **NVIDIA A100** *(108 SM, `sm_80`, 1.41 GHz)* | 1374 GB/s | 311.9 TF | 54.4 TF (**17.4%**) | **92.9 TF (29.8%)** | Coarse-block wave starvation (`17×30` across 108 SMs at 1080p) |
+| **RTX 2060 Laptop** *(30 SM, `sm_75`, 110W, 1.71 / 1.61 GHz)* | 225 GB/s | 52.4 / 49.4 TF *(26.2 TF `FP32-acc` GEMM)* | 13.8 TF (**26.3%**) | **19.8 TF (40.1%)** | `sm_75` lacks `cp.async` (1-stage sync load latency; ~6–14% headroom) |
+| **Tesla T4** *(40 SM, `sm_75`, 70W, 0.94 / 0.82 GHz)* | 236 GB/s | 38.4 / 33.8 TF *(23.4 TF `FP32-acc` GEMM)* | 10.3 TF (**26.8%**) | **14.4 TF (42.5%)** | 70W TDP throttling + `sm_75` 1-stage load latency |
+
+> *Roofline Note*: Theoretical dense `FP16-acc` TC ceiling is computed at each model's measured steady-state SM clock (`SM × FLOPs/SM/cycle × clock_GHz`; on consumer Turing/Ada/Blackwell GPUs, `torch.matmul` defaults to half-rate `FP32-acc`, so `4.25_heavy` on RTX 2060 Laptop reaches `40.1%` of native `FP16-acc` silicon peak and `75.6%` of measured cuBLAS 8192² `FP32-acc` GEMM).
+
 </details>
 
 ---
@@ -94,8 +106,9 @@
 - **Xiph-4K Full 8-Scene Quality (`scale=0.5`, 4,131 pairs, `TensorVMAF CUDA`)**: `4.15_lite` **42.95** (Torch 42.02), `4.18` **43.18** (41.81), `4.25` **42.54** (40.91), `4.26` **42.34** (41.12), `4.26_heavy` **42.73** (41.13).
 
 ```bash
-# Same-process 3-round A/B/A/B interleaved verification (50 ms NVML, ms + mJ/frame)
-python benchmarks/eval_final_interleaved.py --hardware my_gpu --out benchmarks/results/final_my_gpu.json
+# Same-process 3-round A/B/A/B interleaved verification (50 ms NVML: ms, mJ/frame, hardware Roofline & optional per-primitive breakdown)
+# Place official RIFE weights (rife415_lite / rife425 / rife426 / rife426_heavy .pth) in weights/ first
+python benchmarks/eval_final_interleaved.py --hardware my_gpu --profile-primitives --out benchmarks/results/final_my_gpu.json
 
 # mip2 real-video quality spot-check (Live-Action 1080p + DAVIS-90)
 python benchmarks/eval_mip2_quality_spotcheck.py --hardware my_gpu --davis-scenes 15 --with-davis-vmaf
