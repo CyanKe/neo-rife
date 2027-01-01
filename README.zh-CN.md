@@ -183,8 +183,13 @@ with NeonRife("4.26", scale="auto") as rife:
 - **实测状态与 ComfyUI 节点**：Python SDK 与 CLI 已在 6 款真实硬件上端到端验证通过；**ComfyUI 自定义节点（`NeonRifeVFI`）** 已在真实 **ComfyUI v0.47.3**（Python 3.13 + PyTorch 2.12+cu130，RTX 5070 Ti Laptop）上完成端到端实测验证（插件导入 `0.0 s`、冷启动 `0.17 s`、720p CPU `IMAGE` `5.81 ms/对` / 零拷贝 CUDA `2.96 ms/对`，真实 `/prompt` 服务器图 `LoadImage → ImageBatch → NeonRifeVFI → SaveImage` 实测导出）。克隆至 `ComfyUI/custom_nodes/neon-rife` 并安装 `requirements.txt` 后，可直接把示例工作流 [`examples/comfyui_neon_rife_workflow.json`](examples/comfyui_neon_rife_workflow.json) 拖进画布使用（内置进度条、取消中断与 `soft_empty_cache()` 显存共存）。
 
 <details>
-<summary>📝 近期版本更新日志（v0.1.0 → v0.5.2）</summary>
+<summary>📝 近期版本更新日志（v0.1.0 → v0.5.3）</summary>
 
+- **v0.5.3 — 全 6 架构零溢出微内核优化（`sm_75` 两级寄存器预取、宽层 K 循环轮转 SMEM Skip 复用与 `sm_80+` 小通道调优）**：
+  - 为全部宽层 `f16` ResConv 核（`wide32`、`wide48_8x16`、`wide64_4x16`、`wide64_8x16`、`splitk`）新增 **Turing `sm_75` 两级半程交错寄存器预取**，在缺少硬件 `cp.async` 时用 MMA 计算掩盖显存加载延迟：原厂 70W **Tesla T4** 单核提速 **`6.4%–12.7%`**，`4.18` / `4.25_heavy` / `4K s=1.0` 端到端净提速 **`1.3%–2.6%`** 且单帧能耗最多降低 **`3.3%`**。
+  - 全架构宽层 `f16` ResConv 引入 **K 循环轮转 SMEM Skip 复用**，使主循环收尾时输出通道对应的残差切片直接驻留 SMEM，零额外 SMEM 开销彻底消除尾声 GMEM `__ldg` 二次读取。
+  - 对 `tc_resconv_32_f16` 做架构分治（`<sm_80` 保留 `2×4`、`>=sm_80` 切 `4×2`），并为 `tc_resconv_64_4x16_f16` 引入零额外 SMEM 两半流水线加载（逐 bit 恒等 `bit_diff=0`，`sm_120` 单核提速 **`5.2%–8.1%`**，`sm_75` 零回退）。
+  - 重新编译 6 架构（`sm_75–sm_120` + `compute_80` PTX）生产 `neo_rife_tc_kernels.fatbin`，全部 `f16` ResConv 核在 6 大架构均验证 **0 字节寄存器溢出**。
 - **v0.5.2 — 2 行开箱即用、权重自动缓存校验、macOS VideoToolbox 与内置 `--bench`**：
   - 新增纯标准库零依赖权重解析与 SHA-256 校验下载模块（`neon_rife.hub`），内置 `4.26`（默认）、`4.26_heavy`、`4.25`、`4.25_lite`、`4.25_heavy` 五款简称（支持 `HF_ENDPOINT` 镜像与 `NEON_RIFE_OFFLINE=1`）；CLI `-m` 默认设为 `4.26`。
   - 在 `weights.py` 新增 `blocks.{k}.` → `block{k}.` 键名归一化，原生逐位兼容 ComfyUI 官方 `.safetensors` 权重。

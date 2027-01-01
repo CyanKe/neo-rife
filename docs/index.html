@@ -259,6 +259,28 @@
   pre.code .c { color: var(--faint); }
   .status-note { margin-top: 26px; font-size: 12.5px; color: var(--faint); }
 
+  /* ---------- releases ---------- */
+  .rel-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 18px; margin-bottom: 24px; }
+  .rel-card { border: 1px solid var(--rule); padding: 20px 20px 18px; background: var(--bg); display: flex; flex-direction: column; gap: 12px; }
+  .rel-card.is-latest { border-top: 2px solid var(--purple); }
+  .rel-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+  .rel-ver { font-family: var(--font-mono); font-size: 17px; font-weight: 650; color: var(--ink); }
+  .rel-tag { font-family: var(--font-mono); font-size: 10.5px; letter-spacing: 0.06em; padding: 2px 7px; border: 1px solid var(--rule-2); color: var(--muted); }
+  .rel-card.is-latest .rel-tag { border-color: var(--purple); color: var(--purple); }
+  .rel-sub { font-size: 13.5px; font-weight: 600; color: var(--ink); margin: 0; line-height: 1.45; }
+  .rel-kpis { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); padding: 10px 0; }
+  .rel-kpi { display: flex; flex-direction: column; gap: 1px; }
+  .rel-kpi b { font-family: var(--font-mono); font-size: 14px; font-weight: 650; color: var(--ink); font-variant-numeric: tabular-nums; }
+  .rel-card.is-latest .rel-kpi b { color: var(--purple); }
+  .rel-kpi span { font-size: 11px; color: var(--faint); line-height: 1.3; }
+  .rel-list { margin: 0; padding: 0 0 0 16px; font-size: 12.5px; color: var(--muted); line-height: 1.6; }
+  .rel-list li { margin-bottom: 5px; }
+  .rel-list li:last-child { margin-bottom: 0; }
+  .rel-subhead { font-family: var(--font-mono); font-size: 12px; letter-spacing: 0.06em; color: var(--faint); margin: 28px 0 10px; }
+  .rel-footnote { margin-top: 12px; font-size: 12px; color: var(--faint); line-height: 1.6; }
+  .eyebrow-link { color: var(--muted); text-decoration: none; border-bottom: 1px solid var(--rule-2); margin-left: 10px; padding-bottom: 1px; letter-spacing: 0.04em; }
+  .eyebrow-link:hover { color: var(--ink); border-bottom-color: var(--ink); }
+
   footer.site { border-top: 1px solid var(--rule); padding: 26px 0 40px; }
   footer.site .wrap { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 10px 24px; font-size: 12.5px; color: var(--faint); }
   footer.site a { text-decoration: none; color: var(--muted); }
@@ -274,6 +296,7 @@
     .section-head { grid-template-columns: 1fr; gap: 6px; margin-bottom: 28px; }
     .section-kicker { padding-top: 0; }
     .notes-grid { grid-template-columns: 1fr; gap: 32px; }
+    .rel-grid { grid-template-columns: 1fr; }
     .loop { grid-template-columns: 1fr; }
     .triple { grid-template-columns: 1fr; }
     .hero h1 { font-size: clamp(38px, 11vw, 56px); }
@@ -304,10 +327,10 @@
 <main id="main">
   <section class="hero" id="top">
     <div class="wrap">
-      <p class="eyebrow" data-i18n="hero.eyebrow">NEON RIFE · v0.5.1 · MIT</p>
+      <p class="eyebrow"><span data-i18n="hero.eyebrow">NEON RIFE · v0.5.3 · MIT</span><a class="eyebrow-link" href="#releases" data-i18n="hero.relLink">v0.5.1 → v0.5.3 性能增量 ↓</a></p>
       <h1 data-i18n="hero.title">不依赖 PyTorch 的
 RIFE 推理引擎</h1>
-      <p class="lede" data-i18n="hero.lede">面向 NVIDIA 显卡（RTX 20–50 / T4 / L4 / A100 / H100）与 Apple Silicon 的独立 RIFE 4.x 视频补帧引擎。无需安装 PyTorch 或等待 TensorRT 编译——热上下文模型加载 &lt;0.2 秒（冷进程首启 ~0.9 秒），一套预编译内核动态支持全部 15 款官方模型与任意分辨率。</p>
+      <p class="lede" data-i18n="hero.lede">面向 NVIDIA 显卡（RTX 20–50 / T4 / L4 / A100 / H100，6 架构零溢出预编译核）与 Apple Silicon 的独立 RIFE 4.x 视频补帧引擎。2 行开箱即用、SHA-256 自动缓存权重、无需 PyTorch 或等待 TensorRT 编译——热上下文加载 &lt;0.2 秒（冷进程首启 ~0.9 秒）。</p>
       <div class="install">
         <div class="install-tabs" role="tablist">
           <button class="install-tab" id="tabNvidia" type="button" role="tab" aria-selected="true" data-i18n="hero.tabNvidia">NVIDIA / CUDA</button>
@@ -503,22 +526,153 @@ RIFE 推理引擎</h1>
         <div>
           <div class="quick">
             <h3>PYTHON SDK</h3>
-<pre class="code"><span class="c"># mid = RIFE(frame0, frame1, t=0.5)</span>
+<pre class="code"><span class="c"># Auto-downloads SHA-256 verified weights ("4.26" default)</span>
 import numpy as np
 from neon_rife import NeonRife
 
-with NeonRife("weights/rife426.pth", scale="auto") as rife:
+with NeonRife("4.26", scale="auto") as rife:
     f0 = np.zeros((1080, 1920, 3), dtype=np.uint8)
     f1 = np.zeros((1080, 1920, 3), dtype=np.uint8)
     mid = rife.interpolate_pair(f0, f1, 0.5)</pre>
           </div>
           <div class="quick">
-            <h3>CLI</h3>
-<pre class="code">neon-rife -i input.mp4 -o output_60fps.mp4 -m rife426.pth -x 2 --scale auto</pre>
+            <h3>CLI &amp; BENCHMARK</h3>
+<pre class="code"><span class="c"># 2-line video interpolation (auto-caches 4.26; NVENC / VideoToolbox)</span>
+neon-rife -i input.mp4 -o output_60fps.mp4 -x 2 --scale auto
+
+<span class="c"># Built-in GPU benchmark &amp; Roofline self-check</span>
+neon-rife --bench</pre>
           </div>
-          <p class="status-note"><span data-i18n="notes.statusNote">SDK · CLI · ComfyUI v0.47.3 节点均已端到端实测通过 · 官方 RIFE 4.x 权重请从上游获取：</span> <a href="https://github.com/hzwer/Practical-RIFE" target="_blank" rel="noopener">hzwer/Practical-RIFE ↗</a></p>
+          <p class="status-note"><span data-i18n="notes.statusNote">SDK · CLI · ComfyUI v0.47.3 节点均已端到端实测通过 · 内置 5 款主流模型自动校验下载，完整 15 款官方权重见：</span> <a href="https://github.com/hzwer/Practical-RIFE" target="_blank" rel="noopener">hzwer/Practical-RIFE ↗</a></p>
         </div>
       </div>
+    </div>
+  </section>
+
+  <section class="section" id="releases">
+    <div class="wrap">
+      <header class="section-head">
+        <div class="section-kicker" data-i18n="rel.kicker">04 / 性能演进</div>
+        <div>
+          <h2 data-i18n="rel.title">v0.5.1 → v0.5.3 内核性能增量</h2>
+          <p class="section-desc" data-i18n="rel.desc">上方主图严格锁定 v0.5.1 原厂 6 卡同源基准（避免跨温/改装卡口径混杂）；下表聚焦有真实内核提速的 v0.5.1 → v0.5.3 同进程交错实测增量（v0.5.2 为纯 CLI/自动权重缓存版本，CUDA 核与 v0.5.1 一致）。</p>
+        </div>
+      </header>
+
+      <div class="rel-grid">
+        <article class="rel-card">
+          <div class="rel-head">
+            <span class="rel-ver">v0.5.1</span>
+            <span class="rel-tag" data-i18n="rel.v51.tag">6 卡主基准</span>
+          </div>
+          <p class="rel-sub" data-i18n="rel.v51.sub">官方 neon_rife 包名、6 架构原生 Turing sm_75 与零 TRT 解耦</p>
+          <div class="rel-kpis">
+            <div class="rel-kpi"><b>6 GPUs</b><span data-i18n="rel.v51.k1">5070Ti · L4 · A100 · 2060M · T4 · M3</span></div>
+            <div class="rel-kpi"><b>692.5B</b><span data-i18n="rel.v51.k2">FP16 MMA 白盒审计 · 0 NaN</span></div>
+            <div class="rel-kpi"><b>1.74–2.76×</b><span data-i18n="rel.v51.k3">sm_75 相对 TRT FP16 提速</span></div>
+            <div class="rel-kpi"><b>≥164×</b><span data-i18n="rel.v51.k4">最差工况 FP16 动态余量</span></div>
+          </div>
+          <ul class="rel-list">
+            <li data-i18n="rel.v51.l1">pip install neon-rife[cuda] 彻底解耦 TensorRT / ONNX（仅需 cuda-python + numpy）。</li>
+            <li data-i18n="rel.v51.l2">新增 Turing sm_75 原生 Tensor Core 垫片（2× mma.m16n8k8）与 GTX 16 非 TC 守卫。</li>
+            <li data-i18n="rel.v51.l3">5070 Ti Laptop 与 L4 完成 3 轮同进程 A/B/A/B + 50 ms NVML 终测（上方主图同源基线）。</li>
+          </ul>
+        </article>
+
+        <article class="rel-card is-latest">
+          <div class="rel-head">
+            <span class="rel-ver">v0.5.3</span>
+            <span class="rel-tag" data-i18n="rel.v53.tag">最新版本</span>
+          </div>
+          <p class="rel-sub" data-i18n="rel.v53.sub">全 6 架构 0 溢出微内核优化（sm_75 两级预取 · K 轮转 Skip 复用 · sm_80+ 调优）</p>
+          <div class="rel-kpis">
+            <div class="rel-kpi"><b>0 / 0 B</b><span data-i18n="rel.v53.k1">6 架构全部 f16 ResConv 溢出</span></div>
+            <div class="rel-kpi"><b>−6.4% ~ −12.7%</b><span data-i18n="rel.v53.k2">原厂 T4 sm_75 宽层单核耗时</span></div>
+            <div class="rel-kpi"><b>−1.3% ~ −2.6%</b><span data-i18n="rel.v53.k3">原厂 70W T4 重模型整帧（能耗 −3.3%）</span></div>
+            <div class="rel-kpi"><b>−5.2% ~ −8.1%</b><span data-i18n="rel.v53.k4">sm_120 C=32/64 &amp; 宽层单核</span></div>
+          </div>
+          <ul class="rel-list">
+            <li data-i18n="rel.v53.l1">sm_75 全部宽层核新增 2-stage 半程交错寄存器预取，无硬件 cp.async 下掩盖访存延迟。</li>
+            <li data-i18n="rel.v53.l2">全架构宽层 K 循环轮转复用 SMEM 残差切片，零额外 SMEM 消除尾声 GMEM Skip 二次读取。</li>
+            <li data-i18n="rel.v53.l3">tc_resconv_32_f16 按架构分治（&lt;sm_80 2×4 / ≥sm_80 4×2）与 64_4x16 两半流水线（bit_diff=0）。</li>
+          </ul>
+        </article>
+      </div>
+
+      <h3 class="rel-subhead" data-i18n="rel.tblTitle">v0.5.3 vs v0.5.1 同进程交错实测增量（原厂 70W Tesla T4 热平衡 + sm_120 单核微基准）</h3>
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th data-i18n="rel.th.target">平台 · 测项</th>
+              <th data-i18n="rel.th.scope">模型 / 内核形状</th>
+              <th class="num" data-i18n="rel.th.base">v0.5.1 基线</th>
+              <th class="num" data-i18n="rel.th.new">v0.5.3 新核</th>
+              <th class="num" data-i18n="rel.th.delta">实测变化</th>
+              <th data-i18n="rel.th.note">能耗 / 精度与口径说明</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr class="is-neon">
+              <td>Tesla T4 (70W, sm_75)</td>
+              <td><code>4.18</code> · 1080p (auto)</td>
+              <td class="num">18.235 ms</td>
+              <td class="num">17.769 ms</td>
+              <td class="num"><span class="win-tag">−2.56%</span></td>
+              <td data-i18n="rel.r1">72°C 热平衡 3 轮 A/B/A/B · 1218 → 1197 mJ/f · 71.27 dB</td>
+            </tr>
+            <tr class="is-neon">
+              <td>Tesla T4 (70W, sm_75)</td>
+              <td><code>4.25_heavy</code> · 1080p (auto)</td>
+              <td class="num">25.178 ms</td>
+              <td class="num">24.558 ms</td>
+              <td class="num"><span class="win-tag">−2.46%</span></td>
+              <td data-i18n="rel.r2">79°C 稳态（频率反低 7.5 MHz）· 1652 → 1605 mJ/f (−2.9%) · 70.38 dB</td>
+            </tr>
+            <tr class="is-neon">
+              <td>Tesla T4 (70W, sm_75)</td>
+              <td><code>4.26</code> · 4K s=1.0 (auto)</td>
+              <td class="num">35.631 ms</td>
+              <td class="num">34.918 ms</td>
+              <td class="num"><span class="win-tag">−2.00%</span></td>
+              <td data-i18n="rel.r3">63°C 3 轮 A/B/A/B · 2423 → 2368 mJ/f (−2.3%)</td>
+            </tr>
+            <tr class="is-neon">
+              <td>Tesla T4 (70W, sm_75)</td>
+              <td><code>4.18</code> · 4K s=0.5 / s=1.0</td>
+              <td class="num">20.15 / 84.19 ms</td>
+              <td class="num">20.10 / 82.60 ms</td>
+              <td class="num"><span class="win-tag">−0.2% / −1.89%</span></td>
+              <td data-i18n="rel.r4">77–79°C 稳态 · 4K s=0.5 能耗 1373 → 1328 mJ/f (−3.3%)</td>
+            </tr>
+            <tr>
+              <td>Tesla T4 (sm_75 单核)</td>
+              <td><code>wide48 / wide32 / wide64</code></td>
+              <td class="num">0.068–0.565 ms</td>
+              <td class="num">0.059–0.520 ms</td>
+              <td class="num"><span class="win-tag">−6.4% ~ −12.7%</span></td>
+              <td data-i18n="rel.r5">8 轮同进程交错（对照组 64_f16 误差 −0.2%）；0 B spill</td>
+            </tr>
+            <tr>
+              <td>Blackwell (sm_120 单核)</td>
+              <td><code>resconv_32</code> · 272×480 / 8L 4K</td>
+              <td class="num">0.0298 / 0.939 ms</td>
+              <td class="num">0.0274 / 0.881 ms</td>
+              <td class="num"><span class="win-tag">−8.1% / −6.15%</span></td>
+              <td data-i18n="rel.r6">4×2 vs 2×4 架构分治 · bit_diff=0（逐 bit 恒等）</td>
+            </tr>
+            <tr>
+              <td>Blackwell (sm_120 单核)</td>
+              <td><code>64_4x16</code> / <code>wide48 &amp; wide64</code></td>
+              <td class="num">0.017–0.100 ms</td>
+              <td class="num">0.015–0.096 ms</td>
+              <td class="num"><span class="win-tag">−3.3% ~ −8.1%</span></td>
+              <td data-i18n="rel.r7">两半流水线 (bit_diff=0) + K 轮转 Skip 复用；6 架构 0 B spill</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="rel-footnote" data-i18n="rel.footnote">口径说明：上方「01 / 基准」6 卡柱状图与帕累托散点仍严格锁定 v0.5.1 (2f8e916) 原厂功耗同源 JSON；Tesla T4 上表为 15 秒预热后 72–79°C 70W 稳态同进程 3 轮 A/B/A/B 实测（因热态频率低于冷启动，不与主图冷态基线直接混排）；sm_120 仅列 8 轮同进程微内核相对提速，不将超功耗/解锁测试机的绝对毫秒混入公开主表。</p>
     </div>
   </section>
 </main>
@@ -564,9 +718,10 @@ with NeonRife("weights/rife426.pth", scale="auto") as rife:
   var I18N = {
     zh: {
       'nav.theme': '切换亮 / 暗主题', 'nav.lang': 'Switch to English',
-      'hero.eyebrow': 'NEON RIFE · v0.5.1 · MIT',
+      'hero.eyebrow': 'NEON RIFE · v0.5.3 · MIT',
+      'hero.relLink': 'v0.5.1 → v0.5.3 性能增量 ↓',
       'hero.title': '不依赖 PyTorch 的\nRIFE 推理引擎',
-      'hero.lede': '面向 NVIDIA 显卡（RTX 20–50 / T4 / L4 / A100 / H100）与 Apple Silicon 的独立 RIFE 4.x 视频补帧引擎。无需安装 PyTorch 或等待 TensorRT 编译——热上下文模型加载 <0.2 秒（冷进程首启 ~0.9 秒），一套预编译内核动态支持全部 15 款官方模型与任意分辨率。',
+      'hero.lede': '面向 NVIDIA 显卡（RTX 20–50 / T4 / L4 / A100 / H100，6 架构零溢出预编译核）与 Apple Silicon 的独立 RIFE 4.x 视频补帧引擎。2 行开箱即用、SHA-256 自动缓存权重、无需 PyTorch 或等待 TensorRT 编译——热上下文加载 <0.2 秒（冷进程首启 ~0.9 秒）。',
       'hero.tabNvidia': 'NVIDIA / CUDA', 'hero.tabMac': 'Apple Silicon',
       'hero.copy': '复制', 'hero.copied': '已复制',
       'hero.metaNone': '实测数据未加载',
@@ -609,13 +764,46 @@ with NeonRife("weights/rife426.pth", scale="auto") as rife:
       'notes.b4': '启动与免编译：RTX 20–50 / T4 / L4 / A100 / H100（sm_75–sm_120）全部走预编译内核，CUDA 上下文就绪后加载模型 <0.2 秒（新进程含 CUDA 初始化约 ~0.9 秒），无需 TensorRT；GTX 16 及更老显卡可安装 neon-rife[trt] 回退路径。',
       'notes.b5': '数值安全与边界：v0.5.1 经过 692.5B 个中间 FP16 MMA 累加输出白盒审计（0 NaN / 0 Inf，极端场景安全余量 ≥164×，Warp 与终局混合全程 FP32）。对 1.5px 合成极细动漫线稿慢平移若追求最高 FP32 一致性，可设 NEON_RIFE_COARSE_MIP=0（76.67 dB vs 默认 60.59 dB）。',
       'notes.auditLink': '查看白盒审计报告 →',
-      'notes.statusNote': 'SDK · CLI · ComfyUI v0.47.3 节点均已端到端实测通过 · 官方 RIFE 4.x 权重请从上游获取：'
+      'notes.statusNote': 'SDK · CLI · ComfyUI v0.47.3 节点均已端到端实测通过 · 内置 5 款主流模型自动校验下载，完整 15 款官方权重见：',
+      'rel.kicker': '04 / 性能演进',
+      'rel.title': 'v0.5.1 → v0.5.3 内核性能增量',
+      'rel.desc': '上方主图严格锁定 v0.5.1 原厂 6 卡同源基准（避免跨温/改装卡口径混杂）；下表聚焦有真实内核提速的 v0.5.1 → v0.5.3 同进程交错实测增量（v0.5.2 为纯 CLI/自动权重缓存版本，CUDA 核与 v0.5.1 一致）。',
+      'rel.v51.tag': '6 卡主基准',
+      'rel.v51.sub': '官方 neon_rife 包名、6 架构原生 Turing sm_75 与零 TRT 解耦',
+      'rel.v51.k1': '5070Ti · L4 · A100 · 2060M · T4 · M3',
+      'rel.v51.k2': 'FP16 MMA 白盒审计 · 0 NaN',
+      'rel.v51.k3': 'sm_75 相对 TRT FP16 提速',
+      'rel.v51.k4': '最差工况 FP16 动态余量',
+      'rel.v51.l1': 'pip install neon-rife[cuda] 彻底解耦 TensorRT / ONNX（仅需 cuda-python + numpy）。',
+      'rel.v51.l2': '新增 Turing sm_75 原生 Tensor Core 垫片（2× mma.m16n8k8）与 GTX 16 非 TC 守卫。',
+      'rel.v51.l3': '5070 Ti Laptop 与 L4 完成 3 轮同进程 A/B/A/B + 50 ms NVML 终测（上方主图同源基线）。',
+      'rel.v53.tag': '最新版本',
+      'rel.v53.sub': '全 6 架构 0 溢出微内核优化（sm_75 两级预取 · K 轮转 Skip 复用 · sm_80+ 调优）',
+      'rel.v53.k1': '6 架构全部 f16 ResConv 溢出',
+      'rel.v53.k2': '原厂 T4 sm_75 宽层单核耗时',
+      'rel.v53.k3': '原厂 70W T4 重模型整帧（能耗 −3.3%）',
+      'rel.v53.k4': 'sm_120 C=32/64 & 宽层单核',
+      'rel.v53.l1': 'sm_75 全部宽层核新增 2-stage 半程交错寄存器预取，无硬件 cp.async 下掩盖访存延迟。',
+      'rel.v53.l2': '全架构宽层 K 循环轮转复用 SMEM 残差切片，零额外 SMEM 消除尾声 GMEM Skip 二次读取。',
+      'rel.v53.l3': 'tc_resconv_32_f16 按架构分治（<sm_80 2×4 / ≥sm_80 4×2）与 64_4x16 两半流水线（bit_diff=0）。',
+      'rel.tblTitle': 'v0.5.3 vs v0.5.1 同进程交错实测增量（原厂 70W Tesla T4 热平衡 + sm_120 单核微基准）',
+      'rel.th.target': '平台 · 测项', 'rel.th.scope': '模型 / 内核形状', 'rel.th.base': 'v0.5.1 基线',
+      'rel.th.new': 'v0.5.3 新核', 'rel.th.delta': '实测变化', 'rel.th.note': '能耗 / 精度与口径说明',
+      'rel.r1': '72°C 热平衡 3 轮 A/B/A/B · 1218 → 1197 mJ/f · 71.27 dB',
+      'rel.r2': '79°C 稳态（频率反低 7.5 MHz）· 1652 → 1605 mJ/f (−2.9%) · 70.38 dB',
+      'rel.r3': '63°C 3 轮 A/B/A/B · 2423 → 2368 mJ/f (−2.3%)',
+      'rel.r4': '77–79°C 稳态 · 4K s=0.5 能耗 1373 → 1328 mJ/f (−3.3%)',
+      'rel.r5': '8 轮同进程交错（对照组 64_f16 误差 −0.2%）；0 B spill',
+      'rel.r6': '4×2 vs 2×4 架构分治 · bit_diff=0（逐 bit 恒等）',
+      'rel.r7': '两半流水线 (bit_diff=0) + K 轮转 Skip 复用；6 架构 0 B spill',
+      'rel.footnote': '口径说明：上方「01 / 基准」6 卡柱状图与帕累托散点仍严格锁定 v0.5.1 (2f8e916) 原厂功耗同源 JSON；Tesla T4 上表为 15 秒预热后 72–79°C 70W 稳态同进程 3 轮 A/B/A/B 实测（因热态频率低于冷启动，不与主图冷态基线直接混排）；sm_120 仅列 8 轮同进程微内核相对提速，不将超功耗/解锁测试机的绝对毫秒混入公开主表。'
     },
     en: {
       'nav.theme': 'Toggle light / dark', 'nav.lang': 'Switch to 中文',
-      'hero.eyebrow': 'NEON RIFE · v0.5.1 · MIT',
+      'hero.eyebrow': 'NEON RIFE · v0.5.3 · MIT',
+      'hero.relLink': 'v0.5.1 → v0.5.3 perf deltas ↓',
       'hero.title': 'RIFE inference,\nwithout the PyTorch stack.',
-      'hero.lede': 'Standalone RIFE 4.x video frame interpolation engine for NVIDIA GPUs (RTX 20–50, T4, L4, A100, H100) and Apple Silicon. No PyTorch or TensorRT engine builds required—loads models in <0.2 s on a warm CUDA context (~0.9 s fresh process) across all 15 official checkpoints and dynamic resolutions.',
+      'hero.lede': 'Standalone RIFE 4.x video frame interpolation engine for NVIDIA GPUs (RTX 20–50, T4, L4, A100, H100 — 6-arch 0-spill precompiled kernels) and Apple Silicon. 2-line quick start with SHA-256 auto-cached weights, no PyTorch or TensorRT builds—<0.2 s warm load (~0.9 s fresh process).',
       'hero.tabNvidia': 'NVIDIA / CUDA', 'hero.tabMac': 'Apple Silicon',
       'hero.copy': 'Copy', 'hero.copied': 'Copied',
       'hero.metaNone': 'No measurement data loaded',
@@ -658,7 +846,39 @@ with NeonRife("weights/rife426.pth", scale="auto") as rife:
       'notes.b4': 'Startup & zero compile: RTX 20–50 / T4 / L4 / A100 / H100 (sm_75–sm_120) load precompiled kernels in <0.2 s on a warm CUDA context (~0.9 s fresh process including CUDA init) without TensorRT; GTX 16 and older GPUs can install neon-rife[trt] for fallback.',
       'notes.b5': 'Numerical safety & mip2 caveat: v0.5.1 passes a 692.5B-output white-box FP16 MMA audit (0 NaN / 0 Inf, ≥164× worst-case headroom; warp/flow/blend stay strictly FP32). For synthetic 1.5px razor-sharp anime line pans where maximum FP32 parity is preferred over speed, set NEON_RIFE_COARSE_MIP=0 (76.67 dB vs 60.59 dB default).',
       'notes.auditLink': 'Read white-box audit →',
-      'notes.statusNote': 'SDK · CLI · ComfyUI v0.47.3 E2E verified · download official RIFE 4.x weights from:'
+      'notes.statusNote': 'SDK · CLI · ComfyUI v0.47.3 E2E verified · 5 core models auto-download with SHA-256 verification; full 15 official checkpoints at:',
+      'rel.kicker': '04 / Perf Deltas',
+      'rel.title': 'v0.5.1 → v0.5.3 kernel progression',
+      'rel.desc': 'The Section 01 charts stay strictly anchored to stock-clock v0.5.1 6-GPU JSONs (zero cross-thermal or modded mixing); below focuses on the v0.5.1 → v0.5.3 same-process interleaved kernel deltas (v0.5.2 was a CLI/auto-weights/VideoToolbox release with identical CUDA kernels).',
+      'rel.v51.tag': '6-GPU BASELINE',
+      'rel.v51.sub': 'Official neon_rife package, 6-arch native Turing sm_75 & zero-TRT decoupling',
+      'rel.v51.k1': '5070Ti · L4 · A100 · 2060M · T4 · M3',
+      'rel.v51.k2': 'FP16 MMA white-box audit · 0 NaN',
+      'rel.v51.k3': 'sm_75 speedup over TRT FP16',
+      'rel.v51.k4': 'Worst-case FP16 dynamic headroom',
+      'rel.v51.l1': 'Decoupled pip install neon-rife[cuda] from TensorRT and ONNX (cuda-python + numpy only).',
+      'rel.v51.l2': 'Added native Turing sm_75 Tensor Core shim (2× mma.m16n8k8) and non-TC GTX 16 guard.',
+      'rel.v51.l3': 'Same-process 3-round A/B/A/B + 50 ms NVML final eval on 5070 Ti Laptop & L4 (Section 01 baseline).',
+      'rel.v53.tag': 'LATEST',
+      'rel.v53.sub': '6-arch 0-spill micro-kernels (sm_75 2-stage prefetch · K-loop SMEM skip · sm_80+ tuning)',
+      'rel.v53.k1': 'Spills on all f16 ResConv across 6 archs',
+      'rel.v53.k2': 'Stock T4 sm_75 wide-kernel latency',
+      'rel.v53.k3': 'Stock 70W T4 heavy E2E (energy −3.3%)',
+      'rel.v53.k4': 'sm_120 C=32/64 & wide single-kernel',
+      'rel.v53.l1': 'Added sm_75 2-stage half-interleaved register prefetch on all wide ResConv kernels without cp.async.',
+      'rel.v53.l2': 'All-arch K-loop rotation keeps output skip slices resident in SMEM, eliminating epilogue GMEM reads.',
+      'rel.v53.l3': 'Arch-specialized tc_resconv_32_f16 (2×4 <sm_80, 4×2 ≥sm_80) & 2-half pipelined 64_4x16 (bit_diff=0).',
+      'rel.tblTitle': 'v0.5.3 vs v0.5.1 Same-Process Interleaved Deltas (Stock 70W Thermal-Steady T4 + sm_120 Micro-Kernels)',
+      'rel.th.target': 'GPU · Scope', 'rel.th.scope': 'Model / Kernel Shape', 'rel.th.base': 'v0.5.1 Base',
+      'rel.th.new': 'v0.5.3 New', 'rel.th.delta': 'Measured Delta', 'rel.th.note': 'Energy / Parity & Protocol',
+      'rel.r1': '72°C steady 3-round A/B/A/B · 1218 → 1197 mJ/f · 71.27 dB',
+      'rel.r2': '79°C steady (7.5 MHz lower clk) · 1652 → 1605 mJ/f (−2.9%) · 70.38 dB',
+      'rel.r3': '63°C 3-round A/B/A/B · 2423 → 2368 mJ/f (−2.3%)',
+      'rel.r4': '77–79°C steady · 4K s=0.5 energy 1373 → 1328 mJ/f (−3.3%)',
+      'rel.r5': '8-round interleaved (control 64_f16 delta −0.2%); 0 B spill',
+      'rel.r6': '4×2 vs 2×4 arch split · bit_diff=0 (bit-exact)',
+      'rel.r7': '2-half pipeline (bit_diff=0) + K-loop SMEM skip; 6-arch 0 B spill',
+      'rel.footnote': 'Protocol note: Section 01 charts stay strictly anchored to stock-clock v0.5.1 (2f8e916) JSONs. Stock Colab Tesla T4 numbers above were measured after 15 s pre-warmup at 72–79°C 70W thermal equilibrium via 3-round same-process A/B/A/B (intentionally separated from colder baseline bars); sm_120 rows report relative 8-round same-process micro-kernel speedups only so unlocked test-bench absolute ms never mix into stock charts.'
     }
   };
 

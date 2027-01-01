@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "neon-rife"
-version = "0.5.2"
+version = "0.5.3"
 description = "Clean-room, zero-PyTorch, zero-TensorRT, zero-CuPy universal RIFE 4.x video frame interpolation engine (NVIDIA sm_75..sm_120 fused Tensor Core CUDA + CUDA Graph & Apple Silicon native Metal/MPSGraph; Python SDK, CLI, and ComfyUI custom node)."
 readme = "README.md"
 license = "MIT"

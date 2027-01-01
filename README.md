@@ -183,8 +183,13 @@ with NeonRife("4.26", scale="auto") as rife:
 - **Verification Status & ComfyUI**: Python SDK & CLI verified end-to-end across 6 real GPUs; **ComfyUI custom node (`NeonRifeVFI`)** verified end-to-end on live **ComfyUI v0.47.3** (Python 3.13, PyTorch 2.12+cu130, RTX 5070 Ti Laptop: `0.0 s` plugin import, `0.17 s` cold start, `5.81 ms/pair` 720p CPU `IMAGE` / `2.96 ms/pair` zero-copy CUDA, live `/prompt` graph `LoadImage → ImageBatch → NeonRifeVFI → SaveImage`). Clone into `ComfyUI/custom_nodes/neon-rife`, install `requirements.txt` (includes `ProgressBar`, cancel-interrupt support, and `soft_empty_cache()` VRAM coexistence), and drag [`examples/comfyui_neon_rife_workflow.json`](examples/comfyui_neon_rife_workflow.json) onto the canvas.
 
 <details>
-<summary>📝 Recent Release Changelog (v0.1.0 → v0.5.2)</summary>
+<summary>📝 Recent Release Changelog (v0.1.0 → v0.5.3)</summary>
 
+- **v0.5.3 — 6-Arch Zero-Spill Micro-Kernel Optimizations (`sm_75` 2-Stage Prefetch, K-Loop SMEM Skip Reuse & `sm_80+` `C=32/64` Tuning)**:
+  - Added **Turing `sm_75` 2-stage half-interleaved register prefetch** across all wide `f16` ResConv kernels (`wide32`, `wide48_8x16`, `wide64_4x16`, `wide64_8x16`, `splitk`) to overlap GMEM loads with Tensor Core MMA without hardware `cp.async`: **`-6.4%` to `-12.7%`** per-kernel speedups and **`-1.3%` to `-2.6%`** end-to-end latency reduction (with up to **`-3.3%`** lower `mJ/frame`) on stock 70W Tesla T4 (`4.18` / `4.25_heavy` / `4K s=1.0`).
+  - Added **all-arch K-loop rotation SMEM skip reuse** across wide `f16` ResConv kernels, keeping each CTA's output-channel skip slice resident in SMEM at loop exit and eliminating all epilogue GMEM `__ldg` skip reads at zero extra SMEM.
+  - Architecture-specialized `tc_resconv_32_f16` (`2×4` on `<sm_80`, `4×2` on `>=sm_80`) and added zero-extra-SMEM 2-half pipelined loading to `tc_resconv_64_4x16_f16` (bit-exact `bit_diff=0`, **`-5.2%` to `-8.1%`** single-kernel gains on `sm_120`, zero regression on `sm_75`).
+  - Rebuilt precompiled 6-arch (`sm_75–sm_120` + `compute_80` PTX) `neo_rife_tc_kernels.fatbin` with **0 bytes register spill** verified across every `f16` ResConv kernel on all 6 architectures.
 - **v0.5.2 — Out-of-the-Box CLI, Auto-Cached Weights, Apple VideoToolbox & Built-in `--bench`**:
   - Added zero-dependency model alias resolver & SHA-256 verified auto-downloader (`neon_rife.hub`, stdlib only) for `4.26` (default), `4.26_heavy`, `4.25`, `4.25_lite`, and `4.25_heavy` via `Comfy-Org/frame_interpolation` (`HF_ENDPOINT` & `NEON_RIFE_OFFLINE=1` supported); CLI `-m` now defaults to `4.26` for 2-line quick start.
   - Added `blocks.{k}.` → `block{k}.` key normalization in `weights.py` for bit-exact compatibility with official ComfyUI `.safetensors` checkpoints.

@@ -24,7 +24,7 @@ from .spec import (
 )
 from .weights import load_weights_to_split_onnx
 
-__version__ = "0.5.2"
+__version__ = "0.5.3"
 
 __all__ = [
     "NeonRife",
